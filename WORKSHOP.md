@@ -1,6 +1,8 @@
 # Night Shift | Operator workbook
 
-Pair an investigator with an approver. Swap roles for the exam. Your deliverable is a decision another team could act on without rereading the chat. The offline path takes about 90 minutes. Add the [live agent exercises](AZURE.md) for Azure practice.
+This 90-minute offline replay is optional practice. The [hands-on Azure SRE Agent exercises](AZURE.md) require the official [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab) deployed with its SRE Agent stage enabled.
+
+Pair an investigator with an approver. Swap roles for the exam. Your deliverable is a decision another team could act on without rereading the chat.
 
 ## 1. Read the page, not just the alert (10 minutes)
 

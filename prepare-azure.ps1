@@ -1,12 +1,12 @@
-# Fetch only. Does not sign in to Azure, assign roles or start a deployment.
+# Prepare local files only. Does not sign in to Azure or start a deployment.
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-$revision = 'a8c2d9d5e7f087a971dc400bdbd5eca17ff949f7'
+$revision = '6be48cb3f7e4a49aee65cb08318b02abdc83a7a6'
 $folder = Join-Path $PSScriptRoot 'azure-monitor-lab'
 if (Test-Path -LiteralPath $folder) {
-    throw "Not overwriting $folder. Use a fresh copy of this workshop or verify the existing checkout."
+    throw "Not overwriting $folder. Preserve your config and use a fresh workshop folder. See AZURE.md."
 }
-git clone --quiet --no-checkout https://github.com/HendrikTilleman/azure-monitor-lab.git $folder
+git clone --quiet --no-checkout https://github.com/Azure-Samples/azure-monitor-lab.git $folder
 if ($LASTEXITCODE -ne 0) { throw 'Could not clone the public lab.' }
 git -C $folder checkout --quiet --detach $revision
 if ($LASTEXITCODE -ne 0) { throw "Could not check out $revision." }
@@ -15,5 +15,8 @@ foreach ($item in 'scripts\deploy.ps1','scripts\setup-sre-agent.ps1','scripts\te
         throw "Missing required lab file: $item"
     }
 }
-Copy-Item -LiteralPath (Join-Path $folder 'lab.config.json.example') -Destination (Join-Path $folder 'lab.config.json')
-Write-Host "Prepared $revision. No Azure changes. Follow AZURE.md before proceeding."
+$config = Get-Content -LiteralPath (Join-Path $folder 'lab.config.json.example') -Raw | ConvertFrom-Json
+$config.advancedConfiguration.stageToggles.enableStageSreAgent = $true
+$config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $folder 'lab.config.json') -Encoding utf8
+Write-Host "Prepared Azure-Samples/azure-monitor-lab at $revision with the SRE Agent stage enabled."
+Write-Host "Nothing deployed. Edit $folder\lab.config.json and follow the instructor preflight in AZURE.md."

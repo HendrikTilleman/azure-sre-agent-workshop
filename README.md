@@ -4,21 +4,31 @@
 
 **You're on call.** The health probe returns `200 OK`, but one in four checkout attempts fails. The ticket says, *"Web CPU is high. Scale the web tier immediately."* Would you approve the change?
 
-Start with the evidence below. Then run the incident locally or work with **Azure SRE Agent** in a live Azure lab. In both tracks, your job is to explain what happened, decide what to change and prove whether customers recovered.
+> [!IMPORTANT]
+> **The hands-on Azure SRE Agent workshop requires a deployed [Azure-Samples/azure-monitor-lab](https://github.com/Azure-Samples/azure-monitor-lab) with the SRE Agent stage enabled.** The core lab alone is not enough. Use your instructor's environment or [deploy your own](AZURE.md#0-instructor-preflight). The browser challenge and local replay are optional practice, not substitutes for the live lab.
 
 | Start here | What you'll do | What you need |
 |---|---|---|
 | **[Take the on-call challenge](#would-you-scale-the-web-tier)** | Make your first decision in two minutes. | Just this page |
 | **[Run Night Shift](#run-night-shift)** | Investigate a guided incident, then take a blind assessment. | 90 minutes, Python 3.10+, no Azure account |
-| **[Work with Azure SRE Agent](#work-with-azure-sre-agent)** | Follow a real alert into an investigation in Review mode. | An isolated Azure lab with billing enabled |
+| **[Work with Azure SRE Agent](#work-with-azure-sre-agent)** | Follow a real alert into an investigation in Review mode. | Deployed Azure Monitor Lab + SRE Agent stage |
 | **[Lead a workshop](#lead-a-workshop)** | Run a paired exercise and score the handoff. | An investigator and an approver per team |
 
 ## Prerequisites
 
-**The [on-call challenge](#would-you-scale-the-web-tier) needs only a browser.** For hands-on exercises, choose the setup that matches your role.
+### What needs to be deployed?
 
-- **Local replay:** Install [Python 3.10 or later](https://www.python.org/downloads/) and check `python --version` in a terminal. Use [Git](https://git-scm.com/downloads) to clone the repository or get the files from your instructor. No Azure account or extra Python packages are required.
-- **Instructor-provided Azure lab:** Sign in with your assigned account. Confirm you can open the lab agent at [sre.azure.com](https://sre.azure.com/) and run a query in the lab's Log Analytics workspace. Ask your instructor for access if either step fails. You can skip the deployment tools below.
+The official sample is also called **Azure Observability Lab**. Use its one-shot Bicep deployment with the following configuration:
+
+| Component | Workshop requirement |
+|---|---|
+| Core lab and Lab Control Center | **Required.** VMs, AKS, web app, synthetic traffic, Azure Monitor alerts, Log Analytics and Application Insights. |
+| Azure SRE Agent | **Required.** Enable `advancedConfiguration.stageToggles.enableStageSreAgent`. The sample deploys the agent in Sweden Central, its identities, role assignments and monitoring connectors. |
+| Other extensions | **Not required.** Leave AI, Fabric, Observability Agent, Health Model Demo, slot failure and customer dependencies off. |
+
+**Joining a class?** Ask for the lab resource group, Control Center URL, agent name and Log Analytics workspace. [Check your access](AZURE.md#ready-for-the-workshop) instead of deploying a second environment.
+
+**Practicing offline?** The [on-call challenge](#would-you-scale-the-web-tier) needs only a browser. For the replay, install [Python 3.10 or later](https://www.python.org/downloads/) and use [Git](https://git-scm.com/downloads) to clone the repository or get the files from your instructor.
 
 <details>
 <summary><strong>Deploying your own Azure lab? Check tools and permissions</strong></summary>
@@ -27,7 +37,7 @@ Start with the evidence below. Then run the incident locally or work with **Azur
 - **Azure:** Use an isolated subscription with an approved budget and a cleanup owner. You need permission to deploy resources, create custom roles and assign roles at subscription scope.
 - **Microsoft Entra:** Confirm you can manage the Control Center application and service principal and validate operator accounts. Azure subscription ownership alone does not grant these permissions.
 
-Review the [pinned lab requirements](https://github.com/HendrikTilleman/azure-monitor-lab/tree/a8c2d9d5e7f087a971dc400bdbd5eca17ff949f7#prerequisites) and complete the [instructor preflight](AZURE.md#0-instructor-preflight) before deploying billable resources.
+Review the [official lab requirements](https://github.com/Azure-Samples/azure-monitor-lab/tree/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6#prerequisites) and complete the [instructor preflight](AZURE.md#0-instructor-preflight) before deploying billable resources.
 
 </details>
 
@@ -125,16 +135,16 @@ flowchart LR
     H -->|Verify recovery| M
 ```
 
-**Already have an instructor-provided lab?** Start with [access and telemetry](AZURE.md#1-access-telemetry-and-investigations). Run [the trace coverage query](trace-coverage.kql) in Log Analytics, then compare your findings with the agent's explanation.
+**Already have an instructor-provided lab?** Start with the [readiness checklist](AZURE.md#ready-for-the-workshop), then run [the trace coverage query](trace-coverage.kql) in Log Analytics.
 
-**Preparing a lab?** From the cloned repository, run this in PowerShell 7. It downloads a pinned lab revision and prepares a local configuration. It does **not** deploy resources.
+**Preparing a lab?** From the workshop repository root, run this in PowerShell 7. It downloads the official sample and enables the SRE Agent stage in the local configuration. It does **not** deploy resources.
 
 ```powershell
 .\prepare-azure.ps1
 ```
 
 > [!IMPORTANT]
-> Follow the [instructor preflight](AZURE.md#0-instructor-preflight) before deploying. The connector requires subscription-level Monitoring Contributor access. Deployment incurs charges. Use a dedicated subscription and agree on a cleanup owner first.
+> Next, [configure, deploy and verify the lab](AZURE.md#configure-the-lab). The connector requires subscription-level Monitoring Contributor access. Deployment incurs charges. Use a dedicated subscription and agree on a cleanup owner first.
 
 | Live exercise | Question to answer |
 |---|---|
@@ -154,4 +164,4 @@ Use the [instructor guide](FACILITATOR.md) to assign different faults, run an es
 
 </details>
 
-The Azure track uses a [pinned fork](https://github.com/HendrikTilleman/azure-monitor-lab/tree/a8c2d9d5e7f087a971dc400bdbd5eca17ff949f7) of [Azure-Samples/azure-monitor-lab](https://github.com/Azure-Samples/azure-monitor-lab), downloaded separately under its own license.
+The workshop downloads [Azure-Samples/azure-monitor-lab at revision `6be48cb`](https://github.com/Azure-Samples/azure-monitor-lab/tree/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6) separately under its own license.
