@@ -18,20 +18,22 @@
 
 Choose one exercise. The two Lite labs are independent and do not require the full sample, AKS or a Control Center.
 
-| Lab | What you deploy alongside SRE Agent | What you demonstrate |
+| Lab | Resources and investigation | Launch |
 |---|---|---|
-| **[Lite: start here](lite/README.md)** | One Consumption Logic App and one metric alert | Deployment correlation, root cause, rollback and optional automatic incident routing |
-| **[Lite: VM deep dive](lite/vm/README.md)** | One Ubuntu VM with its disk and network | Why the service can be active while work stalls. Correlate platform metrics with operator-provided guest evidence. |
-| **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab with the SRE Agent stage | Multi-resource investigation, custom agents, response plans and optional Observability Agent comparison |
+| **[Lite: start here](lite/README.md)** | Logic App and metric alert. Investigate a failed release and verify rollback. | [![Deploy now: Logic App in Codespaces](docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Forders%2Fdevcontainer.json) |
+| **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, disk and network. Correlate platform metrics with guest evidence. | [![Deploy now: Ubuntu VM in Codespaces](docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Fvm%2Fdevcontainer.json) |
+| **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
 
-For Lite, clone the workshop and follow **only** the selected lab guide. Do not run `prepare-azure.ps1`.
+**Lite:** Select **Create codespace**, then run `pwsh -NoExit -File ./lite/deploy.ps1` in the terminal. Sign in to your Azure tenant, select a subscription and region, and review the plan before typing `DEPLOY`. This creates the workload, not the SRE Agent. Optionally grant its existing user-assigned identity Reader on the new group. Copy the printed commands into PowerShell and continue in the selected lab guide. Do not deploy twice.
+
+Codespaces requires repository access and may incur charges. After the lab, run `az logout` and delete the codespace. Clean up Azure resources separately. If Codespaces is unavailable, clone the workshop locally and follow the lab guide:
 
 ```powershell
 git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
 cd azure-sre-agent-workshop
 ```
 
-**Full workshop only:** the remaining setup, agenda and Control Center instructions apply to Azure Monitor Lab.
+**Full workshop:** check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) before launching. Complete the Cloud Shell configuration after the wizard. The remaining agenda and Control Center instructions apply only to this path.
 
 | Your situation | First step |
 |---|---|

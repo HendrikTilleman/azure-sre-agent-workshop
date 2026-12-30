@@ -6,6 +6,12 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 ## 1. Prepare the lab
 
+[![Deploy now: Logic App in Codespaces](../docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Forders%2Fdevcontainer.json)
+
+**Guided deployment:** Create the Codespace and run `pwsh -NoExit -File ./lite/deploy.ps1` in its terminal. Locally, use `pwsh -NoExit -File ./lite/deploy.ps1 -Lab orders` instead. Sign in, confirm the subscription and review the resources. After `DEPLOY`, run the printed commands to select your subscription and set `$rg`. Skip the manual deployment and [check agent access](#check-agent-access).
+
+### Manual deployment
+
 Use an isolated Azure subscription and an existing lab SRE Agent, or [create an agent in the portal](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Keep the agent separate from the disposable workload group. **The template creates only the workflow and alert.** Agent setup, permissions and billing are separate. The workflow runs continuously until disabled or removed.
 
 Use PowerShell 7 with Azure CLI and Bicep from the workshop repository root. Sign in with `az login` if needed. Select the intended subscription with `az account set --subscription <subscription-id>` and confirm the displayed account before deploying. You need permission to create a resource group and deploy Logic Apps and metric alerts. Use a region permitted for Consumption Logic Apps.
@@ -23,7 +29,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Check the failed deployment before continuing'
 $rg
 ```
 
-Keep this session open. In [SRE Agent](https://sre.azure.com/), give the agent's Azure resource identity read access to **only this lab group** for the exercise. Have the scope owner grant access if necessary. Use **Review** mode. The deployment creates no role assignments or external notifications.
+### Check agent access
+
+Keep this session open. In [SRE Agent](https://sre.azure.com/), verify that the agent can read **only this lab group** for the exercise. If you skipped the optional Reader assignment in the launcher, have the scope owner grant access. Use **Review** mode. Automatic incident routing is separate.
 
 <details>
 <summary><strong>Optional: start the investigation automatically from the alert</strong></summary>

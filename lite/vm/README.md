@@ -6,6 +6,12 @@ This is a standalone live exercise. You don't need the Logic App, AKS or the ful
 
 ## 1. Operator setup
 
+[![Deploy now: Ubuntu VM in Codespaces](../../docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Fvm%2Fdevcontainer.json)
+
+**Guided deployment:** Create the Codespace and run `pwsh -NoExit -File ./lite/deploy.ps1` in its terminal. Locally, use `pwsh -NoExit -File ./lite/deploy.ps1 -Lab vm` instead. Review the subscription, region, public IP and optional Reader grant before typing `DEPLOY`. Run the printed commands to set the subscription, `$vmGroup` and `$vm`, then skip the manual deployment and [check the worker](#check-the-worker).
+
+### Manual deployment
+
 Use PowerShell 7 and Azure CLI from the repository root, with an isolated subscription selected. Check the account before proceeding. This creates a billable Ubuntu VM, disk, network and Standard public IP for outbound connectivity, with no SSH allow rule. The CLI generates SSH keys locally if absent. No SSH session is required. If public IPs are prohibited, use an approved outbound network instead or skip this exercise.
 
 ```powershell
@@ -25,7 +31,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Check VM provisioning, regional SKU availabili
 $vmGroup
 ```
 
-Grant the SRE Agent read access to the new group through the [agent setup](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Keep the [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. It executes as root. Use only the fixed lab commands below, not agent-generated scripts. Keep this PowerShell session open.
+### Check the worker
+
+If you skipped the optional Reader grant, configure the new group through [agent setup](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Keep the [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. It executes as root. Use only the fixed lab commands below, not agent-generated scripts. Keep this PowerShell session open.
 
 ```powershell
 function Invoke-WorkshopVM {

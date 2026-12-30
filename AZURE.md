@@ -10,6 +10,34 @@ Use an isolated, disposable subscription with an approved budget, region and end
 
 Check the [deployment tools and permissions](README.md#prerequisites) first. Confirm **Sweden Central** is allowed for the agent, even if the workloads run elsewhere. The deployment needs permission to create resources and assign roles at subscription scope. The connector identity receives Monitoring Contributor on the subscription, separate from the agent's workload read permissions.
 
+### Deploy in the Azure portal
+
+Use this path **or** the scripted deployment below, not both. First confirm Network Watcher is available in your chosen region using the [official portal prerequisites](https://github.com/Azure-Samples/azure-monitor-lab/tree/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6#option-1-deploy-to-azure-portal-no-local-setup).
+
+[![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json)
+
+1. Select the isolated subscription, new resource group and region. Enter the requested values. In **Optional stages**, check **Enable SRE Agent stage (incident investigation)**. It defaults to off. Review costs and permissions before selecting **Create**.
+2. When deployment succeeds, open [Cloud Shell](https://shell.azure.com/) in PowerShell. In a fresh directory, run the matching configuration script with the same tenant, subscription, group and prefix as the wizard:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+git clone https://github.com/Azure-Samples/azure-monitor-lab.git azure-monitor-workshop
+Set-Location .\azure-monitor-workshop
+git checkout --detach 6be48cb3f7e4a49aee65cb08318b02abdc83a7a6
+$tenant = Read-Host 'Tenant ID'
+$sub = Read-Host 'Subscription ID'
+$group = Read-Host 'Lab resource group'
+$prefix = Read-Host 'Name prefix used in the wizard (default amlab)'
+if (!$prefix) { $prefix = 'amlab' }
+az account set --subscription $sub
+if ((az account show --query tenantId -o tsv) -ne $tenant) { throw 'Wrong Azure tenant' }
+.\scripts\post-cloud-shell-deploy.ps1 -TenantId $tenant -SubscriptionId $sub -ResourceGroup $group -NamePrefix $prefix
+.\scripts\setup-sre-agent.ps1 -SubscriptionId $sub -ResourceGroup $group
+```
+
+3. Continue with [the readiness checklist](#ready-for-the-workshop). For cleanup, use `$group` instead of the scripted path's `$c.resourceGroup`.
+
 ### Prepare the official sample
 
 In PowerShell 7, start at the workshop repository root. This step only prepares local files. If you previously downloaded the personal fork, preserve its configuration and use a fresh workshop folder. The helper will not overwrite an existing checkout or migrate deployed resources.
