@@ -3,18 +3,35 @@
 </h1>
 
 <p align="center">
-  <a href="WORKSHOP.md"><strong>Participant workbook</strong></a> &nbsp; · &nbsp;
-  <a href="AZURE.md#0-instructor-preflight"><strong>Deploy the lab</strong></a> &nbsp; · &nbsp;
-  <a href="FACILITATOR.md"><strong>Instructor guide</strong></a> &nbsp; · &nbsp;
+  <a href="lite/README.md"><strong>Start Lite</strong></a> &nbsp; · &nbsp;
+  <a href="lite/vm/README.md"><strong>VM deep dive</strong></a> &nbsp; · &nbsp;
+  <a href="WORKSHOP.md"><strong>Full workshop</strong></a> &nbsp; · &nbsp;
   <a href="https://sre.azure.com/">Open SRE Agent</a>
 </p>
 
-**CPU spikes on two virtual machines. Are users affected?** Ask Azure SRE Agent to investigate, then check its explanation against the Activity Log and application telemetry. Later, you'll route a live alert to a custom agent and decide whether its proposed fix is justified.
+**A deployment succeeds, but orders stop processing.** Ask Azure SRE Agent to investigate a real Azure workload, check the evidence behind its diagnosis and verify recovery after a controlled rollback.
 
 > [!IMPORTANT]
-> **Required:** the official [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab) with the **Azure SRE Agent stage deployed**. The core lab alone is not enough. Azure Copilot Observability Agent is optional.
+> **All paths use a live Azure SRE Agent.** For Lite, reuse a lab agent or [create one](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab) with its SRE Agent stage. Azure charges apply.
 
 ## Start here
+
+Choose one exercise. The two Lite labs are independent and do not require the full sample, AKS or a Control Center.
+
+| Lab | What you deploy alongside SRE Agent | What you demonstrate |
+|---|---|---|
+| **[Lite: start here](lite/README.md)** | One Consumption Logic App and one metric alert | Deployment correlation, root cause, rollback and optional automatic incident routing |
+| **[Lite: VM deep dive](lite/vm/README.md)** | One Ubuntu VM with its disk and network | Why the service can be active while work stalls. Correlate platform metrics with operator-provided guest evidence. |
+| **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab with the SRE Agent stage | Multi-resource investigation, custom agents, response plans and optional Observability Agent comparison |
+
+For Lite, clone the workshop and follow **only** the selected lab guide. Do not run `prepare-azure.ps1`.
+
+```powershell
+git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
+cd azure-sre-agent-workshop
+```
+
+**Full workshop only:** the remaining setup, agenda and Control Center instructions apply to Azure Monitor Lab.
 
 | Your situation | First step |
 |---|---|
