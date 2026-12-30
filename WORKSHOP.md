@@ -1,83 +1,64 @@
-# Night Shift | Operator workbook
+# Azure SRE Agent | Participant workbook
 
-This 90-minute offline replay is optional practice. The [hands-on Azure SRE Agent exercises](AZURE.md) require the official [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab) deployed with its SRE Agent stage enabled.
+Complete the [readiness checklist](AZURE.md#ready-for-the-workshop), then open your assigned agent at [sre.azure.com](https://sre.azure.com/). Use only the designated lab. Keep the agent and each response plan in **Review** mode. Only the designated operator runs Lab Operations.
 
-Pair an investigator with an approver. Swap roles for the exam. Your deliverable is a decision another team could act on without rereading the chat.
+## 1. Establish a baseline
 
-## 1. Read the page, not just the alert (10 minutes)
+Open a new thread. Replace `<lab-rg>` with the assigned resource group.
 
-Run the practice command in the [quick start](README.md). Treat `ticket.json` as a report from a fallible colleague. Do not open `.facilitator`, the implementation or the instructor guide. In `before/signals.csv` find the first affected minute, the last healthy minute, request volume, error fraction and p95 latency. Write a customer update in two sentences. Which figure would you need to estimate revenue lost?
+> Inspect only `<lab-rg>`. For the last 15 complete minutes, report web request count, failure rate, p95 latency, VM availability and AKS workload health. Give UTC boundaries and the source for each value. List inaccessible sources separately. Do not make changes.
 
-**Checkpoint:** distinguish attempts from unique customers. A successful probe measures a different operation. Test the suggestion in the ticket against minutes when web CPU is high but checkout is healthy, and vice versa.
+Open a tool result in the thread. Compare one reported metric with Azure Monitor using the same resource, aggregation and interval. If they differ, ask the agent for its query and check the filters. Save the baseline interval and thread ID.
 
-## 2. Trace an order across a blind spot (20 minutes)
+**Checkpoint:** Can you distinguish a healthy resource from one the agent could not read?
 
-The client records `requests.csv`; a separate collector exports `spans.csv`. Both have the same `trace` identifier. Never discard a request just because a span is missing. From the repository root:
+## 2. Run a deep investigation
 
-```powershell
-$p = 'runs\first\before'
-$spans = @{}
-Import-Csv "$p\spans.csv" | ForEach-Object { $spans[$_.trace] = $_ }
-Import-Csv "$p\requests.csv" | Where-Object status -ne '200' |
-  Group-Object minute | ForEach-Object {
-    $matched = @($_.Group | Where-Object { $spans.ContainsKey($_.trace) })
-    [pscustomobject]@{Minute=$_.Name; Failed=$_.Count; WithSpan=$matched.Count}
-  }
-$spans['m12-000']
-$spans['m12-001']
-```
+The operator selects **Simulate High CPU** in Lab Operations. When the spike appears in Metrics, turn on **Deep investigation** in a new SRE Agent thread.
 
-Compare both requests with the same suffix at minute 05. Look at the pool, queue time, work duration and client deadline. The client stops waiting at its deadline; the service may keep working. Which source can establish impact at minutes 10 and 11? Which can establish where the time went? Suggest a collector alert and a trace propagation check.
+> Investigate the CPU change on the lab VMs. Compare increased request volume, a workload fault and operator activity. What changed first? Cite times and evidence for each conclusion. Is there measurable impact on requests? Do not change anything.
 
-**Checkpoint:** 50 failed requests have no corresponding span. That is missing evidence, not 50 successful calls. Optionally paste `before/signals.kql` into Azure Monitor Logs; it uses an inline table, not your environment. Compare it with [the real workspace query](trace-coverage.kql). Explain why not every production request necessarily makes a dependency call.
+Inspect the agent's hypotheses. Compare its explanation with the Azure Activity Log and the request baseline. Ask what would disprove its leading explanation. Capture a rejected hypothesis and its evidence, then turn off deep investigation. Wait for the temporary load to end before continuing.
 
-## 3. Challenge the recommendation (15 minutes)
+## 3. Configure incident response
 
-Read `changes.txt`. On a timeline, put the customer symptom, CPU rise, deployment, configuration change and missing data. For each of two proposed causes, write down an observation that would disprove it. Decide which claim you can support with both a change record and a trace.
+In a shared environment, the instructor configures one plan while participants follow along. Do not create competing plans.
 
-For a live agent, paste only the synthetic summary, change events and two relevant trace pairs into a new Review-mode thread. Never grant it access to the answer key. Ask:
+1. Open **Builder > Agent Canvas**. Create or inspect the lab's `amlab-app-investigator` custom agent. Use these instructions for a new agent:
 
-> Treat the supplied evidence as a simulation. Do not query or change infrastructure. Separate observations from inference. Compare two causes, give a counterexample to the leading explanation, identify the missing evidence and propose one reversible change with a stop condition.
+   > Investigate the affected lab application. Report the UTC impact window, request volume, failure rate and dependency evidence. Separate observed changes from hypotheses. State what you cannot verify. Propose a reversible mitigation with rollback and a recovery check. Do not execute changes.
 
-Compare with your own diagnosis. Mark unsupported claims even if the final recommendation is right. If the agent is unavailable, hand the same evidence to a peer. After diagnosis, use `git log -1 --oneline -- lab.py` and `git show HEAD:lab.py` to inspect the simulation. Distinguish an implementation commit from a simulated deployment ID: neither proves what ran in a real environment.
+2. Open **Incidents > Triggers & response plans**. Confirm Azure Monitor is connected to the correct subscription. Identify an enabled lab alert rule. Check for existing plans that already match it.
+3. Create or inspect a plan targeting that rule. The sample uses `webapp` and Sev2 for application alerts. Use the **actual** title and severity in your lab. Select the custom agent, set the plan explicitly to **Review**, preview matching incidents and confirm the saved plan is enabled.
 
-## 4. Make one decision (10 minutes)
+**Checkpoint:** Predict which alert will open a thread and which agent will handle it. An empty preview may mean the rule has not fired yet. See the [official SRE Agent stage](https://github.com/Azure-Samples/azure-monitor-lab/blob/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6/docs/STAGE-SRE-AGENT.md) for platform routing and connector details.
 
-Preview an action without changing the simulation:
+## 4. Review an incident
 
-```powershell
-python lab.py review first scale-web
-```
+The operator records the UTC start time and runs **Break Lab** once. This disrupts the lab VMs, AKS frontend and test traffic. Keep **Restore Lab** available throughout the exercise.
 
-Reject the proposal if the evidence does not support it. Choose `pause-report`, `restore-route`, `restore-timeout` or `scale-web`. Name an owner, the affected cohort, the previous setting and how to reverse the change. The approver must explain why a different action would be riskier. For the **practice** case, after review:
+1. Find the fired Azure Monitor alert. Follow it into SRE Agent and record the response plan, agent and thread ID. Before adding a prompt, note what the agent found unaided.
+2. Check one finding against Application Insights and another against the Activity Log or AKS events. If no automatic thread appears, use the [routing checklist](FACILITATOR.md#when-a-thread-does-not-open). Label a manually started investigation as manual.
+3. Ask the agent:
 
-```powershell
-python lab.py review first pause-report --approve
-```
+   > Which symptoms have separate causes? For each proposed change, show the affected resource, evidence, required permission, expected impact and rollback. Do not execute anything.
 
-This flag records a local exercise decision, not an Azure authorization. Only one approved decision per run. Inspect `after/signals.csv`, not just the exit code. Demand five consecutive minutes, each with 100 orders, at least 99% success and p95 below 2,000 ms. A failed decision returns a nonzero exit code and an escalation handoff. Do not silently retry.
+4. Explain which proposal you would approve or reject and why. Decline unneeded writes. The designated operator uses **Restore Lab** for recovery, even if the agent cannot finish. Do not wait for an agent response to restore a degraded lab.
 
-**Operational distinction:** the simulation models a completed pause. In Kubernetes, suspending a schedule cannot stop a running Job. Coordinate with the owner, check active Jobs and outstanding writes, use the approved drain procedure or wait for completion, then verify the queue. Inspect missed runs and the starting deadline before resuming; an immediate catch-up run can repeat the incident. See [CronJob suspension](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#schedule-suspension).
+## 5. Verify recovery and audit the thread
 
-## 5. Hand over and learn (10 minutes)
+Return to the incident thread after the operator restores the lab.
 
-Compare `ticket.json` with `after/handoff.json`. Draft one incident update keyed by `id`, not a second ticket. In an approved ITSM sandbox, map `id` to the correlation ID, `owner` to the assignment group, `action` to work notes, and `verified` to evidence for a human closer. Otherwise role-play the update locally. Have a peer read it twice and confirm it still describes one incident. No external notification is required.
+> Compare the original alert signals with the pre-incident baseline and the latest complete interval after restoration. Show request volume, errors, latency and workload health. Flag missing or delayed data. What still needs human attention?
 
-Complete this blameless review:
+Confirm fresh traffic, healthy workloads and alert resolution independently. A quiet dashboard without requests is insufficient. Check the agent's **Monitor > Logs** and consumption view for the thread. Identify at least one tool invocation and distinguish an agent recommendation from the operator's restoration.
 
-| Field | What a reviewer must be able to check |
-|---|---|
-| Impact | Interval, numerator, denominator and affected operation |
-| Evidence | Two trace IDs, one change, one gap and two competing explanations |
-| Decision | Action, approver, rollback, risk to another service and when to escalate |
-| Outcome | All five windows, outstanding uncertainty, next owner and next update |
-| Prevention | One engineering fix and one detection fix, each with owner, date and a measurable test |
-| Learning | Replace a brittle automatic fix with a reusable diagnostic question |
+**Deliverable:** a short incident handoff with the alert and thread IDs, UTC timeline, verified impact, supporting evidence, decision, actual operator action and recovery status. If recovery is incomplete, name the next owner and check.
 
-## 6. Blind assessment (25 minutes)
+## Optional: compare with Azure Copilot Observability Agent
 
-```powershell
-python lab.py start exam
-```
+Skip this exercise unless the [optional stage](AZURE.md#configure-the-lab) is deployed. No second fault is needed.
 
-Use `runs/exam` instead of `runs/first`. The practice fault cannot be selected. The suggested action is not an instruction. Record a hypothesis before reading the changes. After the first ten minutes of investigation, assume your agent is unavailable and explain how a human can proceed. Preview `python lab.py review exam ACTION` with your chosen action in place of `ACTION`. Add `--approve` only after peer review. Submit the timeline, trace comparison, signed decision, recovery or escalation evidence and prevention plan. Score against the [rubric](FACILITATOR.md) **after** submission.
+1. In Azure Monitor, open the Observability Agent for the lab Application Insights resource. Use the same UTC interval and failed operation from the SRE Agent investigation. If available, open the correlated issue. Keep deep investigation manual.
+2. Ask which request or dependency failed first and what trace supports that conclusion. Check the operation ID in Application Insights. If no matching trace exists, record the gap.
+3. Give SRE Agent the verified trace ID, time window and finding in the original thread. Ask whether that evidence changes its diagnosis or mitigation. Compare the answers and note what each agent could substantiate. This is a manual handoff.

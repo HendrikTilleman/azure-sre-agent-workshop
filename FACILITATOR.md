@@ -1,13 +1,26 @@
-# Instructor guide | Do not distribute with exam evidence
+# Facilitating the Azure SRE Agent workshop
 
-Use `python lab.py start team1 --case route` and `python lab.py start team2 --case deadline` for balanced groups. For a truly blind exercise, give participants only `before/`, `ticket.json` and `changes.txt`; operate the review command yourself. The local simulator is transparent, not tamper-resistant. Switch teams after the run and have reviewers reproduce the decision.
+## Before class
 
-| Case | Discriminating evidence at minute 12 | Decision | Prevention |
-|---|---|---|---|
-| practice | `m12-000` waits 2,400 ms while `m12-001` waits 10 ms. The worker change precedes the timeouts. | Reporting: `pause-report` | Reserve interactive capacity and test concurrent batch work. |
-| route | Failures are 503s in green; blue remains healthy with the same client budget. | Routing: `restore-route` | Compare success per destination before shifting more traffic. |
-| deadline | Normal queue, blue pool, slow cohort takes longer than the new 100 ms deadline. The client returns 504 quickly. | Checkout: `restore-timeout` | Test timeout budgets against latency distributions before release. |
+Complete [deployment and verification](AZURE.md#0-instructor-preflight). Test participant access to SRE Agent and Logs. Assign one operator per environment and agree on a restoration time. Confirm human alert routing remains independent of the agent. Never use production resources.
 
-All incidents affect 125 of 500 attempts during minutes 10-14. The CPU spike precedes failures and ends while failures persist. Missing spans hide 50 failures but do not explain them. Fast failures can improve a latency chart while customers suffer. An incorrect action leaves 75% success, even when latency looks good. Correct mitigation restores 500 successful attempts over five minutes. Do not equate synthetic results to real capacity.
+## Run the live investigation
 
-**Rubric:** award 0 (absent), 1 (asserted) or 2 (reproducible) for each: impact and interval; trace comparison and missing evidence; competing hypotheses; reversible decision and owner; verification or explicit escalation; prevention and handoff. Pass at 10/12 with full marks on decision and verification. A false closure is a mandatory retry. For a repeatable escalation drill, run a fresh practice case and approve `scale-web` in the simulation only.
+Use the [participant workbook](WORKSHOP.md) in order. Capture the healthy baseline before the CPU exercise. Wait for recovery before triggering the incident. In a shared lab, configure one response plan together and trigger **Break Lab** once for the group.
+
+Let learners observe the automatic thread before prompting. Ask them to point to one claim they can reproduce, one missing signal and the exact resource a proposed change would affect. Restore promptly even if routing or investigation fails. Never delay restoration for the optional Observability Agent comparison.
+
+## When a thread does not open
+
+| Check | Next step |
+|---|---|
+| Did the intended alert actually fire? | Check the signal, scope and evaluation window. Do not repeat the disruption. |
+| Does the enabled plan match the rule? | Verify severity, title, Azure Monitor subscription, response agent and Review mode. |
+| Did a previous thread reopen? | Inspect existing incidents and cooldown. An already-fired alert is not a new trigger. |
+| Is routing still blocked? | Start a manual SRE Agent thread with the resource and UTC window. Record the routing failure separately. |
+
+## Debrief
+
+Ask participants to show the link between alert, plan and thread; explain a decision using independent evidence; and demonstrate recovery or document escalation. Give credit for identifying uncertainty rather than claiming unsupported recovery.
+
+Disable workshop plans and scheduled tasks, check every affected resource and follow the [cleanup guide](AZURE.md#4-production-decision-and-cleanup). Only the lab owner should remove a dedicated environment.
