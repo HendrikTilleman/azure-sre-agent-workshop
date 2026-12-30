@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "2117513932879844318"
+      "templateHash": "16900407825627530327"
     }
   },
   "parameters": {
@@ -79,18 +79,31 @@
       "defaultValue": "primary",
       "minLength": 1,
       "maxLength": 80
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "createAgent": {
+      "type": "bool",
+      "defaultValue": false
+    },
+    "agentPrefix": {
+      "type": "string",
+      "defaultValue": "sreworker",
+      "minLength": 3,
+      "maxLength": 12
     }
   },
   "variables": {
-    "$fxv#0": "IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKdXNlcmFkZCAtLXN5c3RlbSAtLXVzZXItZ3JvdXAgLS1uby1jcmVhdGUtaG9tZSAtLXNoZWxsIC91c3Ivc2Jpbi9ub2xvZ2luIHNyZXdvcmtlcgppbnN0YWxsIC1kIC1vIHNyZXdvcmtlciAtZyBzcmV3b3JrZXIgLW0gMDc1MCAvdmFyL2xpYi9zcmUtb3JkZXJzCmluc3RhbGwgLWQgLW8gc3Jld29ya2VyIC1nIHNyZXdvcmtlciAtbSAwNzUwIC92YXIvbGliL3NyZS1vcmRlcnMvcmVjZWlwdHMKCmNhdCA+IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMgPDwnV09SS0VSJwojIS9iaW4vYmFzaApzZXQgLWV1byBwaXBlZmFpbAp3aGlsZSB0cnVlOyBkbwogICAgcmVjZWl2ZWQ9JChjYXQgcmVjZWl2ZWQpCiAgICBkb25lX2NvdW50PSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkKICAgIHJlY2VpdmVkPSQoKHJlY2VpdmVkICsgMSkpCiAgICBlY2hvICIkcmVjZWl2ZWQiID4gcmVjZWl2ZWQubmV3CiAgICBtdiByZWNlaXZlZC5uZXcgcmVjZWl2ZWQKICAgIG5leHQ9JCgoZG9uZV9jb3VudCArIDQpKQogICAgaWYgKChuZXh0ID4gcmVjZWl2ZWQpKTsgdGhlbiBuZXh0PSRyZWNlaXZlZDsgZmkKICAgIGlmIGVjaG8gIiRuZXh0IiA+IHJlY2VpcHRzL2NvbXBsZXRlZC5uZXcgJiYgbXYgcmVjZWlwdHMvY29tcGxldGVkLm5ldyByZWNlaXB0cy9jb21wbGV0ZWQ7IHRoZW4KICAgICAgICBkb25lX2NvdW50PSRuZXh0CiAgICBlbHNlCiAgICAgICAgZWNobyAiUmVjZWlwdCBjb21taXQgZmFpbGVkOyB3aWxsIHJldHJ5IiA+JjIKICAgIGZpCiAgICBlY2hvICJyZWNlaXZlZD0kcmVjZWl2ZWQgY29tcGxldGVkPSRkb25lX2NvdW50IHBlbmRpbmc9JCgocmVjZWl2ZWQgLSBkb25lX2NvdW50KSkiCiAgICBzbGVlcCAxMApkb25lCldPUktFUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMKY2QgL3Zhci9saWIvc3JlLW9yZGVycwplY2hvIDAgPiByZWNlaXZlZAplY2hvIDAgPiByZWNlaXB0cy9jb21wbGV0ZWQKY2hvd24gc3Jld29ya2VyOnNyZXdvcmtlciByZWNlaXZlZCByZWNlaXB0cy9jb21wbGV0ZWQKCmNhdCA+IC9ldGMvc3lzdGVtZC9zeXN0ZW0vc3JlLW9yZGVycy5zZXJ2aWNlIDw8J1VOSVQnCltVbml0XQpEZXNjcmlwdGlvbj1Xb3Jrc2hvcCBvcmRlciBwcm9jZXNzb3IKW1NlcnZpY2VdClVzZXI9c3Jld29ya2VyCldvcmtpbmdEaXJlY3Rvcnk9L3Zhci9saWIvc3JlLW9yZGVycwpFeGVjU3RhcnQ9L3Vzci9sb2NhbC9iaW4vc3JlLW9yZGVycwpSZXN0YXJ0PW9uLWZhaWx1cmUKUmVzdGFydFNlYz0xMApOb05ld1ByaXZpbGVnZXM9dHJ1ZQpbSW5zdGFsbF0KV2FudGVkQnk9bXVsdGktdXNlci50YXJnZXQKVU5JVAoKY2F0ID4gL3Vzci9sb2NhbC9zYmluL3NyZS1sYWIgPDwnT1BFUkFUT1InCiMhL2Jpbi9iYXNoCnNldCAtZXVvIHBpcGVmYWlsCmNkIC92YXIvbGliL3NyZS1vcmRlcnMKZGF0ZSAtdQpjYXNlICIkezE6LX0iIGluCiAgICByZWxlYXNlKSBjaG1vZCAwNTUwIHJlY2VpcHRzIDs7CiAgICByZXN0b3JlKSBjaG1vZCAwNzUwIHJlY2VpcHRzIDs7CiAgICBzdGF0dXMpIDs7CiAgICBldmlkZW5jZSkKICAgICAgICBzeXN0ZW1jdGwgc2hvdyBzcmUtb3JkZXJzIC1wIFVzZXIgLXAgQWN0aXZlU3RhdGUgLXAgTlJlc3RhcnRzIC1wIEFjdGl2ZUVudGVyVGltZXN0YW1wCiAgICAgICAgZGYgLWggLgogICAgICAgIHN0YXQgLWMgJyVuICVVOiVHICVhIGNoYW5nZWQ9JXonIC4gcmVjZWlwdHMgcmVjZWlwdHMvY29tcGxldGVkCiAgICAgICAgam91cm5hbGN0bCAtLXV0YyAtdSBzcmUtb3JkZXJzIC0tbm8tcGFnZXIgLW4gMTIgLW8gc2hvcnQtaXNvCiAgICAgICAgOzsKICAgICopIGVjaG8gJ0V4cGVjdGVkIHN0YXR1cywgZXZpZGVuY2UsIHJlbGVhc2Ugb3IgcmVzdG9yZScgPiYyOyBleGl0IDIgOzsKZXNhYwplY2hvICJyZWNlaXZlZD0kKGNhdCByZWNlaXZlZCkgY29tcGxldGVkPSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkiCnN5c3RlbWN0bCBpcy1hY3RpdmUgc3JlLW9yZGVycwpPUEVSQVRPUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvc2Jpbi9zcmUtbGFiCnN5c3RlbWN0bCBkYWVtb24tcmVsb2FkCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgc3JlLW9yZGVycy5zZXJ2aWNlCg==",
-    "location": "[resourceGroup().location]"
+    "$fxv#0": "IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKdXNlcmFkZCAtLXN5c3RlbSAtLXVzZXItZ3JvdXAgLS1uby1jcmVhdGUtaG9tZSAtLXNoZWxsIC91c3Ivc2Jpbi9ub2xvZ2luIHNyZXdvcmtlcgppbnN0YWxsIC1kIC1vIHNyZXdvcmtlciAtZyBzcmV3b3JrZXIgLW0gMDc1MCAvdmFyL2xpYi9zcmUtb3JkZXJzCmluc3RhbGwgLWQgLW8gc3Jld29ya2VyIC1nIHNyZXdvcmtlciAtbSAwNzUwIC92YXIvbGliL3NyZS1vcmRlcnMvcmVjZWlwdHMKCmNhdCA+IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMgPDwnV09SS0VSJwojIS9iaW4vYmFzaApzZXQgLWV1byBwaXBlZmFpbAp3aGlsZSB0cnVlOyBkbwogICAgcmVjZWl2ZWQ9JChjYXQgcmVjZWl2ZWQpCiAgICBkb25lX2NvdW50PSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkKICAgIHJlY2VpdmVkPSQoKHJlY2VpdmVkICsgMSkpCiAgICBlY2hvICIkcmVjZWl2ZWQiID4gcmVjZWl2ZWQubmV3CiAgICBtdiByZWNlaXZlZC5uZXcgcmVjZWl2ZWQKICAgIG5leHQ9JCgoZG9uZV9jb3VudCArIDQpKQogICAgaWYgKChuZXh0ID4gcmVjZWl2ZWQpKTsgdGhlbiBuZXh0PSRyZWNlaXZlZDsgZmkKICAgIGlmIGVjaG8gIiRuZXh0IiA+IHJlY2VpcHRzL2NvbXBsZXRlZC5uZXcgJiYgbXYgcmVjZWlwdHMvY29tcGxldGVkLm5ldyByZWNlaXB0cy9jb21wbGV0ZWQ7IHRoZW4KICAgICAgICBkb25lX2NvdW50PSRuZXh0CiAgICBlbHNlCiAgICAgICAgZWNobyAiUmVjZWlwdCBjb21taXQgZmFpbGVkOyB3aWxsIHJldHJ5IiA+JjIKICAgIGZpCiAgICBlY2hvICJyZWNlaXZlZD0kcmVjZWl2ZWQgY29tcGxldGVkPSRkb25lX2NvdW50IHBlbmRpbmc9JCgocmVjZWl2ZWQgLSBkb25lX2NvdW50KSkiCiAgICBzbGVlcCAxMApkb25lCldPUktFUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMKY2QgL3Zhci9saWIvc3JlLW9yZGVycwplY2hvIDAgPiByZWNlaXZlZAplY2hvIDAgPiByZWNlaXB0cy9jb21wbGV0ZWQKY2hvd24gc3Jld29ya2VyOnNyZXdvcmtlciByZWNlaXZlZCByZWNlaXB0cy9jb21wbGV0ZWQKCmNhdCA+IC9ldGMvc3lzdGVtZC9zeXN0ZW0vc3JlLW9yZGVycy5zZXJ2aWNlIDw8J1VOSVQnCltVbml0XQpEZXNjcmlwdGlvbj1Xb3Jrc2hvcCBvcmRlciBwcm9jZXNzb3IKW1NlcnZpY2VdClVzZXI9c3Jld29ya2VyCldvcmtpbmdEaXJlY3Rvcnk9L3Zhci9saWIvc3JlLW9yZGVycwpFeGVjU3RhcnQ9L3Vzci9sb2NhbC9iaW4vc3JlLW9yZGVycwpSZXN0YXJ0PW9uLWZhaWx1cmUKUmVzdGFydFNlYz0xMApOb05ld1ByaXZpbGVnZXM9dHJ1ZQpbSW5zdGFsbF0KV2FudGVkQnk9bXVsdGktdXNlci50YXJnZXQKVU5JVAoKY2F0ID4gL3Vzci9sb2NhbC9zYmluL3NyZS1sYWIgPDwnT1BFUkFUT1InCiMhL2Jpbi9iYXNoCnNldCAtZXVvIHBpcGVmYWlsCmNkIC92YXIvbGliL3NyZS1vcmRlcnMKZGF0ZSAtdQpjYXNlICIkezE6LX0iIGluCiAgICByZWxlYXNlKSBjaG1vZCAwNTUwIHJlY2VpcHRzIDs7CiAgICByZXN0b3JlKSBjaG1vZCAwNzUwIHJlY2VpcHRzIDs7CiAgICBzdGF0dXMpIDs7CiAgICBldmlkZW5jZSkKICAgICAgICBzeXN0ZW1jdGwgc2hvdyBzcmUtb3JkZXJzIC1wIFVzZXIgLXAgQWN0aXZlU3RhdGUgLXAgTlJlc3RhcnRzIC1wIEFjdGl2ZUVudGVyVGltZXN0YW1wCiAgICAgICAgZGYgLWggLgogICAgICAgIHN0YXQgLWMgJyVuICVVOiVHICVhIGNoYW5nZWQ9JXonIC4gcmVjZWlwdHMgcmVjZWlwdHMvY29tcGxldGVkCiAgICAgICAgam91cm5hbGN0bCAtLXV0YyAtdSBzcmUtb3JkZXJzIC0tbm8tcGFnZXIgLW4gMTIgLW8gc2hvcnQtaXNvCiAgICAgICAgOzsKICAgICopIGVjaG8gJ0V4cGVjdGVkIHN0YXR1cywgZXZpZGVuY2UsIHJlbGVhc2Ugb3IgcmVzdG9yZScgPiYyOyBleGl0IDIgOzsKZXNhYwplY2hvICJyZWNlaXZlZD0kKGNhdCByZWNlaXZlZCkgY29tcGxldGVkPSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkiCnN5c3RlbWN0bCBpcy1hY3RpdmUgc3JlLW9yZGVycwpPUEVSQVRPUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvc2Jpbi9zcmUtbGFiCnN5c3RlbWN0bCBkYWVtb24tcmVsb2FkCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgc3JlLW9yZGVycy5zZXJ2aWNlCg=="
   },
   "resources": [
     {
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2024-05-01",
       "name": "[parameters('vnetName')]",
-      "location": "[variables('location')]",
+      "location": "[parameters('location')]",
       "properties": {
         "addressSpace": {
           "addressPrefixes": [
@@ -111,7 +124,7 @@
       "type": "Microsoft.Network/networkSecurityGroups",
       "apiVersion": "2024-05-01",
       "name": "[parameters('nsgName')]",
-      "location": "[variables('location')]",
+      "location": "[parameters('location')]",
       "properties": {
         "securityRules": [
           {
@@ -134,7 +147,7 @@
       "type": "Microsoft.Network/publicIPAddresses",
       "apiVersion": "2024-05-01",
       "name": "[parameters('publicIpName')]",
-      "location": "[variables('location')]",
+      "location": "[parameters('location')]",
       "sku": {
         "name": "Standard"
       },
@@ -146,7 +159,7 @@
       "type": "Microsoft.Network/networkInterfaces",
       "apiVersion": "2024-05-01",
       "name": "[parameters('nicName')]",
-      "location": "[variables('location')]",
+      "location": "[parameters('location')]",
       "properties": {
         "networkSecurityGroup": {
           "id": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]"
@@ -176,7 +189,7 @@
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2024-07-01",
       "name": "[parameters('vmName')]",
-      "location": "[variables('location')]",
+      "location": "[parameters('location')]",
       "properties": {
         "hardwareProfile": {
           "vmSize": "[parameters('vmSize')]"
@@ -224,6 +237,228 @@
       "dependsOn": [
         "[resourceId('Microsoft.Network/networkInterfaces', parameters('nicName'))]"
       ]
+    },
+    {
+      "condition": "[parameters('createAgent')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "sre-lite-agent",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "prefix": {
+            "value": "[parameters('agentPrefix')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.46.1.21595",
+              "templateHash": "9030148828939385363"
+            }
+          },
+          "parameters": {
+            "prefix": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "location": "swedencentral",
+            "suffix": "[take(uniqueString(resourceGroup().id), 8)]",
+            "name": "[format('{0}-{1}', parameters('prefix'), variables('suffix'))]",
+            "roles": [
+              "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+              "43d0d8ad-25c7-4714-9337-8ba259a9fe05",
+              "73c42c96-874c-492b-b04d-ab87d138a893"
+            ],
+            "admin": "e79298df-d852-4c6d-84f9-5d13249d1e55"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.OperationalInsights/workspaces",
+              "apiVersion": "2023-09-01",
+              "name": "[format('logs-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "properties": {
+                "sku": {
+                  "name": "PerGB2018"
+                },
+                "retentionInDays": 30
+              }
+            },
+            {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[format('appinsights-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "kind": "web",
+              "properties": {
+                "Application_Type": "web",
+                "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2024-11-30",
+              "name": "[format('id-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "properties": {
+                "isolationScope": "Regional"
+              }
+            },
+            {
+              "copy": {
+                "name": "access",
+                "count": "[length(variables('roles'))]"
+              },
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "name": "[guid(resourceGroup().id, resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))), variables('roles')[copyIndex()])]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles')[copyIndex()])]",
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[variables('name')]",
+              "location": "[variables('location')]",
+              "tags": {
+                "hidden-link: /app-insights-resource-id": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]"
+              },
+              "identity": {
+                "type": "SystemAssigned, UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))))]": {}
+                }
+              },
+              "properties": {
+                "actionConfiguration": {
+                  "accessLevel": "Low",
+                  "mode": "Review",
+                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]"
+                },
+                "knowledgeGraphConfiguration": {
+                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
+                  "managedResources": [
+                    "[resourceGroup().id]"
+                  ]
+                },
+                "logConfiguration": {
+                  "applicationInsightsConfiguration": {
+                    "appId": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId]",
+                    "connectionString": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').ConnectionString]"
+                  }
+                },
+                "defaultModel": {
+                  "provider": "MicrosoftFoundry",
+                  "name": "Automatic"
+                },
+                "monthlyAgentUnitLimit": 1000,
+                "upgradeChannel": "Preview"
+              },
+              "dependsOn": [
+                "access",
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
+                "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "copy": {
+                "name": "systemAccess",
+                "count": "[length(variables('roles'))]"
+              },
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "name": "[guid(resourceGroup().id, resourceId('Microsoft.App/agents', variables('name')), variables('roles')[copyIndex()])]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles')[copyIndex()])]",
+                "principalId": "[reference(resourceId('Microsoft.App/agents', variables('name')), '2025-05-01-preview', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.App/agents', variables('name'))]",
+              "name": "[guid(resourceId('Microsoft.App/agents', variables('name')), deployer().objectId, variables('admin'))]",
+              "properties": {
+                "principalId": "[deployer().objectId]",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('admin'))]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents/connectors",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[format('{0}/{1}', variables('name'), 'app-insights')]",
+              "properties": {
+                "identity": "system",
+                "dataConnectorType": "AppInsights",
+                "dataSource": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                "extendedProperties": {
+                  "armResourceId": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                  "appId": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId]",
+                  "resource": {
+                    "name": "[format('appinsights-{0}', variables('name'))]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]",
+                "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                "systemAccess"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents/connectors",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[format('{0}/{1}', variables('name'), 'log-analytics')]",
+              "properties": {
+                "identity": "system",
+                "dataConnectorType": "LogAnalytics",
+                "dataSource": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]",
+                "extendedProperties": {
+                  "armResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]",
+                  "resource": {
+                    "name": "[format('logs-{0}', variables('name'))]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]",
+                "[resourceId('Microsoft.App/agents/connectors', variables('name'), 'app-insights')]",
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "portalUrl": {
+              "type": "string",
+              "value": "[format('https://sre.azure.com/#/agent{0}', resourceId('Microsoft.App/agents', variables('name')))]"
+            }
+          }
+        }
+      }
     }
   ],
   "outputs": {
@@ -234,6 +469,10 @@
     "vmName": {
       "type": "string",
       "value": "[parameters('vmName')]"
+    },
+    "agentPortal": {
+      "type": "string",
+      "value": "[if(parameters('createAgent'), reference(resourceId('Microsoft.Resources/deployments', 'sre-lite-agent'), '2025-04-01').outputs.portalUrl.value, '')]"
     }
   }
 }

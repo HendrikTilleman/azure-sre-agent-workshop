@@ -42,7 +42,17 @@ param nicName string = 'sre-orders-vm-nic'
 @maxLength(80)
 param ipConfigurationName string = 'primary'
 
-var location = resourceGroup().location
+param location string = resourceGroup().location
+param createAgent bool = false
+
+@minLength(3)
+@maxLength(12)
+param agentPrefix string = 'sreworker'
+
+module investigator '../agent.bicep' = if (createAgent) {
+  name: 'sre-lite-agent'
+  params: { prefix: agentPrefix }
+}
 
 resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
   name: vnetName
@@ -149,3 +159,4 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
 
 output vmId string = vm.id
 output vmName string = vmName
+output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''

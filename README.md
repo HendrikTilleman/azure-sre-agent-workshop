@@ -12,7 +12,7 @@
 **A deployment succeeds, but orders stop processing.** Ask Azure SRE Agent to investigate a real Azure workload, check the evidence behind its diagnosis and verify recovery after a controlled rollback.
 
 > [!IMPORTANT]
-> **All paths use a live Azure SRE Agent.** For Lite, reuse a lab agent or [create one](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab) with its SRE Agent stage. Azure charges apply.
+> **All paths use a live Azure SRE Agent.** The Lite portal wizards default to creating a billable agent. Clear that option to use an existing lab agent. Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab).
 
 ## Start here
 
@@ -20,13 +20,15 @@ Choose one exercise. The two Lite labs are independent and do not require the fu
 
 | Lab | Resources and investigation | Launch |
 |---|---|---|
-| **[Lite: start here](lite/README.md)** | Logic App and metric alert. Download [orders.json](lite/orders.json) first. | [![Deploy now: Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template) |
-| **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, worker, disk and network. Download [worker.json](lite/vm/worker.json) first. | [![Deploy now: Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template) |
+| **[Lite: start here](lite/README.md)** | Consumption Logic App and failed-run alert | [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
+| **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, order processor, network and Standard public IP | [![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json) |
 | **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
 
-**Lite in your Azure subscription:** Azure can't fetch a private GitHub template directly. Open the JSON link for your lab and select **Download raw file**. Click **Deploy now** and choose **Build your own template in the editor → Load file → Save**. Select your lab subscription and a new disposable resource group. Review costs, then select **Review + create → Create**. For the VM, supply an SSH **public** key. The Lite templates configure the workload, not the agent or its permissions.
+**Lite portal setup:** Select a subscription, new resource group and workload region. The VM requires an SSH **public** key. Review lab settings and costs before choosing **Review + create → Create**. No template upload is needed.
 
-**Local alternative:** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab vm`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
+With **Create a billable Azure SRE Agent** selected, the same deployment adds a Review-mode agent, managed identities, Application Insights, Log Analytics and their connectors in Sweden Central. The identities get read roles on this lab group and the deployer gets SRE Agent Administrator on the agent. You need permission to assign roles. Open the `agentPortal` deployment output. Subscription-wide incident routing is [a separate opt-in](lite/README.md#check-agent-access). If you reuse an agent, grant it read access to the group yourself.
+
+**Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab vm`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
 
 **Resource names are prefilled.** Keep the Lite template defaults or edit individual names before deploying. The full workshop uses the official wizard's **Name prefix** (`amlab` by default) rather than individual overrides. Participants select their subscription, region and resource group in Azure. The local launcher suggests a unique group unless you pass `-ResourceGroup`.
 

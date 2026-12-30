@@ -6,11 +6,9 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 ## 1. Prepare the lab
 
-Open [orders.json](orders.json) and select **Download raw file**. The template includes the Logic App and alert. Use an existing SRE Agent or [create one separately](https://learn.microsoft.com/azure/sre-agent/create-and-set-up).
+[![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json)
 
-[![Deploy now: Azure portal](../docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template)
-
-In Azure, choose **Build your own template in the editor → Load file → orders.json → Save**. Select your lab subscription and a new group in a region supporting Consumption Logic Apps. Review costs and select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
+Select your lab subscription and a new group in a region supporting Consumption Logic Apps. The [portal setup](../README.md#start-here) creates a billable SRE Agent in Sweden Central by default. Clear that option if reusing an agent. Review costs and select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
 
 Keep or edit the defaults for `workflowName` (`sre-lite-orders`), `alertName` (`sre-lite-orders-failed`) and `baselineDeploymentName` (`orders-baseline`). If you change names, substitute them in the prompts and alert filter below.
 
@@ -38,7 +36,14 @@ $rg
 
 ### Check agent access
 
-Keep this session open. In [SRE Agent](https://sre.azure.com/), verify that the agent can read **only this lab group** for the exercise. If you skipped the optional Reader assignment in the launcher, have the scope owner grant access. Use **Review** mode. Automatic incident routing is separate.
+Keep this session open. Open the `agentPortal` deployment output or your existing [SRE Agent](https://sre.azure.com/). Confirm read access to this lab group and **Review** mode. If you reused an agent without granting access, ask the scope owner. Automatic incident routing is separate.
+
+Read the actual workflow region before changing the feed. It can differ from the resource group's region.
+
+```powershell
+$workflowLocation = az resource show -g $rg --resource-type Microsoft.Logic/workflows -n $workflowName --query location -o tsv
+if ($LASTEXITCODE -ne 0 -or !$workflowLocation) { throw 'Check the subscription, group and workflow name' }
+```
 
 <details>
 <summary><strong>Optional: start the investigation automatically from the alert</strong></summary>
@@ -62,7 +67,7 @@ Check one timestamp against Run history. If the agent cannot see the resource, v
 The operator records UTC time and deploys a new feed version. This updates only the workshop workflow, leaving the alert intact.
 
 ```powershell
-az deployment group create -g $rg -n orders-release -f .\lite\orders.bicep --parameters "workflowName=$workflowName" feedVersion=v2 --query properties.provisioningState
+az deployment group create -g $rg -n orders-release -f .\lite\orders.bicep --parameters "workflowName=$workflowName" "location=$workflowLocation" feedVersion=v2 --query properties.provisioningState
 ```
 
 Wait for a **Failed** run. In **Monitor > Alerts**, check for `sre-lite-orders-failed`. Metric ingestion and rule evaluation can take several minutes. If using a response plan, inspect the investigation before adding a prompt. Otherwise open a new thread and select **Deep investigation**:
@@ -83,7 +88,7 @@ The recurrence still fires. `Read_order` produces a string (`"three"`) rather th
 Review the proposed change with the group. Do not approve unrelated writes. The operator restores the previous feed even if the investigation stalls:
 
 ```powershell
-az deployment group create -g $rg -n orders-rollback -f .\lite\orders.bicep --parameters "workflowName=$workflowName" feedVersion=v1 --query properties.provisioningState
+az deployment group create -g $rg -n orders-rollback -f .\lite\orders.bicep --parameters "workflowName=$workflowName" "location=$workflowLocation" feedVersion=v1 --query properties.provisioningState
 ```
 
 > Check the runs after the rollback. Show two fresh successful runs and compare RunsSucceeded and RunsFailed with the incident window. Is the alert resolved? Separate actions you suggested from actions the operator took.
@@ -92,6 +97,6 @@ Verify in Run history and Azure Monitor. The stateful alert can stay fired until
 
 ## 5. Clean up
 
-Disable any lab response plan. Remove the temporary group scope from the agent. In the Azure portal, verify the subscription and exact `$rg` name, then delete **only** the disposable group containing the workflow and alert. Confirm removal. If keeping the group, disable the recurrence by disabling the Logic App and turn off the alert.
+Disable any lab response plan. Remove any temporary scope from a reused agent. Verify the subscription and `$rg`, then delete **only** the disposable lab group. This also deletes the agent and monitoring resources created by the wizard. Confirm removal. If keeping the group, disable the workflow and alert and account for ongoing agent charges.
 
 An agent in a separate group remains billable. Keep shared agents intact. If the agent was created solely for this session, ask its owner to remove it and review any remaining monitoring resources and temporary permissions. See [agent billing](https://learn.microsoft.com/azure/sre-agent/pricing-billing).

@@ -1,3 +1,15 @@
+param location string = resourceGroup().location
+param createAgent bool = false
+
+@minLength(3)
+@maxLength(12)
+param agentPrefix string = 'sreorders'
+
+module investigator 'agent.bicep' = if (createAgent) {
+  name: 'sre-lite-agent'
+  params: { prefix: agentPrefix }
+}
+
 @minLength(1)
 @maxLength(80)
 param workflowName string = 'sre-lite-orders'
@@ -14,6 +26,7 @@ module orders 'orders.bicep' = {
   name: baselineDeploymentName
   params: {
     workflowName: workflowName
+    location: location
   }
 }
 
@@ -49,3 +62,4 @@ resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
 output workflowId string = orders.outputs.workflowId
 output workflowName string = workflowName
 output alertName string = alert.name
+output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''

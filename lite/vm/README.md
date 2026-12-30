@@ -6,11 +6,11 @@ This is a standalone live exercise. You don't need the Logic App, AKS or the ful
 
 ## 1. Operator setup
 
-Open [worker.json](worker.json) and select **Download raw file**. The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. Use a dedicated lab subscription that allows this configuration.
+[![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json)
 
-[![Deploy now: Azure portal](../../docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template)
+The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. The [portal setup](../../README.md#start-here) creates a billable SRE Agent in Sweden Central by default. Clear that option to use an existing agent.
 
-Choose **Build your own template in the editor → Load file → worker.json → Save**. Select your lab subscription, a new group and a supported VM size. Paste your OpenSSH **public** key only. Review costs and select **Review + create → Create**.
+Select your lab subscription, a new group and a supported VM size. Paste your OpenSSH **public** key only. Review costs and select **Review + create → Create**. Open the `agentPortal` deployment output if you created an agent.
 
 The VM, OS disk, virtual network, subnet, network security group, inbound rule, public IP, network interface and IP configuration each have an editable default name. Changing the VM name also sets its Linux hostname; the other names are independent.
 
@@ -97,4 +97,4 @@ Invoke-WorkshopVM evidence
 
 Ask the agent to compare successive readings. Pending orders should decrease by up to three per tick. Repeat `Invoke-WorkshopVM status` until two consecutive samples show increasing completions and no backlog. Check for **new** errors after restoration, not old journal entries. Have the agent summarize the evidence and propose an alert on stalled completions rather than process state.
 
-Remove the lab scope from the agent. Verify the subscription and `$vmGroup`, then delete only this dedicated VM resource group in Azure. Deallocating the VM alone leaves disk and networking costs. Keep shared agents intact.
+Remove the lab scope from any reused agent. Verify the subscription and `$vmGroup`, then delete only this dedicated group, including any agent and monitoring resources the wizard created. Deallocating the VM alone leaves disk, networking and agent costs. Keep shared agents intact.

@@ -5,10 +5,24 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "7006273483131261167"
+      "templateHash": "1655576830525363922"
     }
   },
   "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "createAgent": {
+      "type": "bool",
+      "defaultValue": false
+    },
+    "agentPrefix": {
+      "type": "string",
+      "defaultValue": "sreorders",
+      "minLength": 3,
+      "maxLength": 12
+    },
     "workflowName": {
       "type": "string",
       "defaultValue": "sre-lite-orders",
@@ -65,6 +79,228 @@
       ]
     },
     {
+      "condition": "[parameters('createAgent')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "sre-lite-agent",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "prefix": {
+            "value": "[parameters('agentPrefix')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.46.1.21595",
+              "templateHash": "9030148828939385363"
+            }
+          },
+          "parameters": {
+            "prefix": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "location": "swedencentral",
+            "suffix": "[take(uniqueString(resourceGroup().id), 8)]",
+            "name": "[format('{0}-{1}', parameters('prefix'), variables('suffix'))]",
+            "roles": [
+              "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+              "43d0d8ad-25c7-4714-9337-8ba259a9fe05",
+              "73c42c96-874c-492b-b04d-ab87d138a893"
+            ],
+            "admin": "e79298df-d852-4c6d-84f9-5d13249d1e55"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.OperationalInsights/workspaces",
+              "apiVersion": "2023-09-01",
+              "name": "[format('logs-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "properties": {
+                "sku": {
+                  "name": "PerGB2018"
+                },
+                "retentionInDays": 30
+              }
+            },
+            {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[format('appinsights-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "kind": "web",
+              "properties": {
+                "Application_Type": "web",
+                "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2024-11-30",
+              "name": "[format('id-{0}', variables('name'))]",
+              "location": "[variables('location')]",
+              "properties": {
+                "isolationScope": "Regional"
+              }
+            },
+            {
+              "copy": {
+                "name": "access",
+                "count": "[length(variables('roles'))]"
+              },
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "name": "[guid(resourceGroup().id, resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))), variables('roles')[copyIndex()])]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles')[copyIndex()])]",
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[variables('name')]",
+              "location": "[variables('location')]",
+              "tags": {
+                "hidden-link: /app-insights-resource-id": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]"
+              },
+              "identity": {
+                "type": "SystemAssigned, UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))))]": {}
+                }
+              },
+              "properties": {
+                "actionConfiguration": {
+                  "accessLevel": "Low",
+                  "mode": "Review",
+                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]"
+                },
+                "knowledgeGraphConfiguration": {
+                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
+                  "managedResources": [
+                    "[resourceGroup().id]"
+                  ]
+                },
+                "logConfiguration": {
+                  "applicationInsightsConfiguration": {
+                    "appId": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId]",
+                    "connectionString": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').ConnectionString]"
+                  }
+                },
+                "defaultModel": {
+                  "provider": "MicrosoftFoundry",
+                  "name": "Automatic"
+                },
+                "monthlyAgentUnitLimit": 1000,
+                "upgradeChannel": "Preview"
+              },
+              "dependsOn": [
+                "access",
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
+                "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "copy": {
+                "name": "systemAccess",
+                "count": "[length(variables('roles'))]"
+              },
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "name": "[guid(resourceGroup().id, resourceId('Microsoft.App/agents', variables('name')), variables('roles')[copyIndex()])]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles')[copyIndex()])]",
+                "principalId": "[reference(resourceId('Microsoft.App/agents', variables('name')), '2025-05-01-preview', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.App/agents', variables('name'))]",
+              "name": "[guid(resourceId('Microsoft.App/agents', variables('name')), deployer().objectId, variables('admin'))]",
+              "properties": {
+                "principalId": "[deployer().objectId]",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('admin'))]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents/connectors",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[format('{0}/{1}', variables('name'), 'app-insights')]",
+              "properties": {
+                "identity": "system",
+                "dataConnectorType": "AppInsights",
+                "dataSource": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                "extendedProperties": {
+                  "armResourceId": "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                  "appId": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId]",
+                  "resource": {
+                    "name": "[format('appinsights-{0}', variables('name'))]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]",
+                "[resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name')))]",
+                "systemAccess"
+              ]
+            },
+            {
+              "type": "Microsoft.App/agents/connectors",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[format('{0}/{1}', variables('name'), 'log-analytics')]",
+              "properties": {
+                "identity": "system",
+                "dataConnectorType": "LogAnalytics",
+                "dataSource": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]",
+                "extendedProperties": {
+                  "armResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]",
+                  "resource": {
+                    "name": "[format('logs-{0}', variables('name'))]"
+                  }
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]",
+                "[resourceId('Microsoft.App/agents/connectors', variables('name'), 'app-insights')]",
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "portalUrl": {
+              "type": "string",
+              "value": "[format('https://sre.azure.com/#/agent{0}', resourceId('Microsoft.App/agents', variables('name')))]"
+            }
+          }
+        }
+      }
+    },
+    {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "[parameters('baselineDeploymentName')]",
@@ -76,6 +312,9 @@
         "parameters": {
           "workflowName": {
             "value": "[parameters('workflowName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
           }
         },
         "template": {
@@ -85,10 +324,14 @@
             "_generator": {
               "name": "bicep",
               "version": "0.46.1.21595",
-              "templateHash": "15501947319889633300"
+              "templateHash": "11485551338428630984"
             }
           },
           "parameters": {
+            "location": {
+              "type": "string",
+              "defaultValue": "[resourceGroup().location]"
+            },
             "workflowName": {
               "type": "string",
               "defaultValue": "sre-lite-orders",
@@ -119,7 +362,7 @@
               "type": "Microsoft.Logic/workflows",
               "apiVersion": "2019-05-01",
               "name": "[parameters('workflowName')]",
-              "location": "[resourceGroup().location]",
+              "location": "[parameters('location')]",
               "properties": {
                 "state": "Enabled",
                 "definition": {
@@ -190,6 +433,10 @@
     "alertName": {
       "type": "string",
       "value": "[parameters('alertName')]"
+    },
+    "agentPortal": {
+      "type": "string",
+      "value": "[if(parameters('createAgent'), reference(resourceId('Microsoft.Resources/deployments', 'sre-lite-agent'), '2025-04-01').outputs.portalUrl.value, '')]"
     }
   }
 }
