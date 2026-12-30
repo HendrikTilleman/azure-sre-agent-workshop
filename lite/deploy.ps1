@@ -68,7 +68,8 @@ if ($autoKeys) {
     foreach ($key in $names.Keys) { Write-Host "${key}: $($names[$key])" }
 }
 if ($Lab -eq 'vm') {
-    Write-Host 'Ubuntu 22.04 Standard_B1s, disk, network, Standard public IP, no SSH allow rule.'
+    $vmSize = $parameters.vmSize.defaultValue
+    Write-Host "Ubuntu 22.04 $vmSize, disk, network, Standard public IP, no SSH allow rule."
     if ($autoKeys) {
         Write-Host 'Azure CLI generates local SSH keys if absent.'
     } else {
@@ -89,7 +90,7 @@ Invoke-Azure group create --subscription $subscription -n $group -l $location -o
 if ($autoKeys) {
     $bootstrap = Join-Path $PSScriptRoot 'vm/bootstrap.sh'
     Invoke-Azure vm create --subscription $subscription -g $group -n $names.vmName `
-        --image Ubuntu2204 --size Standard_B1s --admin-username labadmin --generate-ssh-keys `
+        --image Ubuntu2204 --size $vmSize --admin-username labadmin --generate-ssh-keys `
         --nsg-rule NONE --public-ip-sku Standard --storage-sku StandardSSD_LRS `
         --custom-data $bootstrap --output none
 } else {

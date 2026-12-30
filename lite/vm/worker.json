@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "16900407825627530327"
+      "templateHash": "3263474667281651647"
     }
   },
   "parameters": {
@@ -18,7 +18,7 @@
     },
     "vmSize": {
       "type": "string",
-      "defaultValue": "Standard_B1s",
+      "defaultValue": "Standard_B2ts_v2",
       "metadata": {
         "description": "Choose a supported Ubuntu x64 size in the lab region."
       }

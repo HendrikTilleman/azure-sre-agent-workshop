@@ -41,7 +41,7 @@
             "name": "vmSize",
             "type": "Microsoft.Common.TextBox",
             "label": "Vm size",
-            "defaultValue": "Standard_B1s",
+            "defaultValue": "Standard_B2ts_v2",
             "constraints": {
               "required": true
             }

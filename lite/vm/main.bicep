@@ -3,7 +3,7 @@
 param sshPublicKey string
 
 @description('Choose a supported Ubuntu x64 size in the lab region.')
-param vmSize string = 'Standard_B1s'
+param vmSize string = 'Standard_B2ts_v2'
 
 @description('Also used as the Linux hostname. Use letters, numbers and hyphens.')
 @minLength(1)
