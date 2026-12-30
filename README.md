@@ -13,6 +13,24 @@ Start with the evidence below. Then run the incident locally or work with **Azur
 | **[Work with Azure SRE Agent](#work-with-azure-sre-agent)** | Follow a real alert into an investigation in Review mode. | An isolated Azure lab with billing enabled |
 | **[Lead a workshop](#lead-a-workshop)** | Run a paired exercise and score the handoff. | An investigator and an approver per team |
 
+## Prerequisites
+
+**The [on-call challenge](#would-you-scale-the-web-tier) needs only a browser.** For hands-on exercises, choose the setup that matches your role.
+
+- **Local replay:** Install [Python 3.10 or later](https://www.python.org/downloads/) and check `python --version` in a terminal. Use [Git](https://git-scm.com/downloads) to clone the repository or get the files from your instructor. No Azure account or extra Python packages are required.
+- **Instructor-provided Azure lab:** Sign in with your assigned account. Confirm you can open the lab agent at [sre.azure.com](https://sre.azure.com/) and run a query in the lab's Log Analytics workspace. Ask your instructor for access if either step fails. You can skip the deployment tools below.
+
+<details>
+<summary><strong>Deploying your own Azure lab? Check tools and permissions</strong></summary>
+
+- **Tools:** Git, PowerShell 7+, Azure CLI 2.60+, Bicep CLI, `kubectl`, .NET 8 SDK, `npm` and `tar`.
+- **Azure:** Use an isolated subscription with an approved budget and a cleanup owner. You need permission to deploy resources, create custom roles and assign roles at subscription scope.
+- **Microsoft Entra:** Confirm you can manage the Control Center application and service principal and validate operator accounts. Azure subscription ownership alone does not grant these permissions.
+
+Review the [pinned lab requirements](https://github.com/HendrikTilleman/azure-monitor-lab/tree/a8c2d9d5e7f087a971dc400bdbd5eca17ff949f7#prerequisites) and complete the [instructor preflight](AZURE.md#0-instructor-preflight) before deploying billable resources.
+
+</details>
+
 ## Would you scale the web tier?
 
 Here are four snapshots from the practice run. The checkout service receives 100 orders a minute. A dependency span records work done downstream for an order.
