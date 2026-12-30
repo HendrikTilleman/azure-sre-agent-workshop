@@ -1,12 +1,12 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
+    [Parameter(Mandatory)]
     [ValidateSet('orders', 'vm')]
-    [string]$Lab = $env:SRE_LAB
+    [string]$Lab
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Lab -notin 'orders','vm') { throw 'Specify -Lab orders or -Lab vm.' }
 
 function Invoke-Azure {
     & az @args

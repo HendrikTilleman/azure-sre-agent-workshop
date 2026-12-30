@@ -6,9 +6,13 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 ## 1. Prepare the lab
 
-[![Deploy now: Logic App in Codespaces](../docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Forders%2Fdevcontainer.json)
+Open [orders.json](orders.json) and select **Download raw file**. The template includes the Logic App and alert. Use an existing SRE Agent or [create one separately](https://learn.microsoft.com/azure/sre-agent/create-and-set-up).
 
-**Guided deployment:** Create the Codespace and run `pwsh -NoExit -File ./lite/deploy.ps1` in its terminal. Locally, use `pwsh -NoExit -File ./lite/deploy.ps1 -Lab orders` instead. Sign in, confirm the subscription and review the resources. After `DEPLOY`, run the printed commands to select your subscription and set `$rg`. Skip the manual deployment and [check agent access](#check-agent-access).
+[![Deploy now: Azure portal](../docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template)
+
+In Azure, choose **Build your own template in the editor → Load file → orders.json → Save**. Select your lab subscription and a new group in a region supporting Consumption Logic Apps. Review costs and select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
+
+After deployment, open PowerShell from the workshop clone for the release and rollback exercises. Run `az account set --subscription <subscription-id>` and set `$rg` to the deployed group name. Skip the manual deployment and [check agent access](#check-agent-access).
 
 ### Manual deployment
 

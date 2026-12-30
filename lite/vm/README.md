@@ -6,9 +6,13 @@ This is a standalone live exercise. You don't need the Logic App, AKS or the ful
 
 ## 1. Operator setup
 
-[![Deploy now: Ubuntu VM in Codespaces](../../docs/deploy-now.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=1518093898&ref=main&devcontainer_path=.devcontainer%2Fvm%2Fdevcontainer.json)
+Open [worker.json](worker.json) and select **Download raw file**. The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. Use a dedicated lab subscription that allows this configuration.
 
-**Guided deployment:** Create the Codespace and run `pwsh -NoExit -File ./lite/deploy.ps1` in its terminal. Locally, use `pwsh -NoExit -File ./lite/deploy.ps1 -Lab vm` instead. Review the subscription, region, public IP and optional Reader grant before typing `DEPLOY`. Run the printed commands to set the subscription, `$vmGroup` and `$vm`, then skip the manual deployment and [check the worker](#check-the-worker).
+[![Deploy now: Azure portal](../../docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template)
+
+Choose **Build your own template in the editor → Load file → worker.json → Save**. Select your lab subscription, a new group and a supported VM size. Paste your OpenSSH **public** key only. Review costs and select **Review + create → Create**.
+
+After deployment, open Azure Cloud Shell in PowerShell. Run `az account set --subscription <subscription-id>`, set `$vmGroup` to your deployed group name and `$vm = 'sre-orders-vm'`. Skip the manual deployment and [check the worker](#check-the-worker).
 
 ### Manual deployment
 

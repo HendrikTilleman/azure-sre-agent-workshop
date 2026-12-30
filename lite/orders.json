@@ -1,0 +1,160 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.46.1.21595",
+      "templateHash": "203676727145516728"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Insights/metricAlerts",
+      "apiVersion": "2018-03-01",
+      "name": "sre-lite-orders-failed",
+      "location": "global",
+      "properties": {
+        "description": "Order processing failed. Compare the latest run with the last successful run.",
+        "enabled": true,
+        "severity": 2,
+        "scopes": [
+          "[reference(resourceId('Microsoft.Resources/deployments', 'orders-baseline'), '2025-04-01').outputs.workflowId.value]"
+        ],
+        "evaluationFrequency": "PT1M",
+        "windowSize": "PT5M",
+        "autoMitigate": true,
+        "criteria": {
+          "odata.type": "Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria",
+          "allOf": [
+            {
+              "name": "FailedRuns",
+              "criterionType": "StaticThresholdCriterion",
+              "metricNamespace": "Microsoft.Logic/workflows",
+              "metricName": "RunsFailed",
+              "timeAggregation": "Total",
+              "operator": "GreaterThan",
+              "threshold": 0
+            }
+          ]
+        },
+        "actions": []
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'orders-baseline')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "orders-baseline",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.46.1.21595",
+              "templateHash": "18032715374410736281"
+            }
+          },
+          "parameters": {
+            "feedVersion": {
+              "type": "string",
+              "defaultValue": "v1",
+              "allowedValues": [
+                "v1",
+                "v2"
+              ]
+            }
+          },
+          "variables": {
+            "feeds": {
+              "v1": {
+                "quantity": 3
+              },
+              "v2": {
+                "quantity": "three"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Logic/workflows",
+              "apiVersion": "2019-05-01",
+              "name": "sre-lite-orders",
+              "location": "[resourceGroup().location]",
+              "properties": {
+                "state": "Enabled",
+                "definition": {
+                  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+                  "contentVersion": "1.0.0.0",
+                  "triggers": {
+                    "Every_minute": {
+                      "type": "Recurrence",
+                      "recurrence": {
+                        "frequency": "Minute",
+                        "interval": 1
+                      }
+                    }
+                  },
+                  "actions": {
+                    "Read_order": {
+                      "type": "Compose",
+                      "inputs": "[variables('feeds')[parameters('feedVersion')]]",
+                      "runAfter": {}
+                    },
+                    "Validate_order": {
+                      "type": "ParseJson",
+                      "inputs": {
+                        "content": "@outputs('Read_order')",
+                        "schema": {
+                          "type": "object",
+                          "required": [
+                            "quantity"
+                          ],
+                          "properties": {
+                            "quantity": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Read_order": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "outputs": {}
+                }
+              }
+            }
+          ],
+          "outputs": {
+            "workflowId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Logic/workflows', 'sre-lite-orders')]"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "workflowId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'orders-baseline'), '2025-04-01').outputs.workflowId.value]"
+    },
+    "alertName": {
+      "type": "string",
+      "value": "sre-lite-orders-failed"
+    }
+  }
+}
