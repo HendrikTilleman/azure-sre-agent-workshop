@@ -1,0 +1,16 @@
+// Log Analytics workspace, not the Application Insights resource query surface.
+// Scope to one application role in a dedicated lab. These are observed rows, not sampling-adjusted counts.
+let finish = ago(5m);
+let begin = finish - 30m;
+let deps = AppDependencies
+    | where TimeGenerated between (begin .. now())
+    | where isnotempty(OperationId) and isnotempty(ParentId)
+    | summarize Calls=count(), SlowestMs=max(DurationMs) by OperationId, ParentId;
+AppRequests
+| where TimeGenerated between (begin .. finish)
+| where isnotempty(OperationId) and isnotempty(Id)
+| join kind=leftouter deps on OperationId, $left.Id == $right.ParentId
+| summarize Observed=count(), Failed=countif(Success == false),
+    WithoutDirectChild=countif(isnull(Calls)), P95ms=percentile(DurationMs, 95),
+    MaxChildMs=max(SlowestMs) by bin(TimeGenerated, 5m), AppRoleName, Name
+| order by TimeGenerated asc
