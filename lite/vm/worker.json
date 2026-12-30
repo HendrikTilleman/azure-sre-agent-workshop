@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "1935814891417420324"
+      "templateHash": "2117513932879844318"
     }
   },
   "parameters": {
@@ -22,18 +22,74 @@
       "metadata": {
         "description": "Choose a supported Ubuntu x64 size in the lab region."
       }
+    },
+    "vmName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm",
+      "minLength": 1,
+      "maxLength": 64,
+      "metadata": {
+        "description": "Also used as the Linux hostname. Use letters, numbers and hyphens."
+      }
+    },
+    "osDiskName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm-osdisk",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "vnetName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm-vnet",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "subnetName": {
+      "type": "string",
+      "defaultValue": "worker",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "nsgName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm-nsg",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "inboundRuleName": {
+      "type": "string",
+      "defaultValue": "DenyInbound",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "publicIpName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm-outbound",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "nicName": {
+      "type": "string",
+      "defaultValue": "sre-orders-vm-nic",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "ipConfigurationName": {
+      "type": "string",
+      "defaultValue": "primary",
+      "minLength": 1,
+      "maxLength": 80
     }
   },
   "variables": {
     "$fxv#0": "IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKdXNlcmFkZCAtLXN5c3RlbSAtLXVzZXItZ3JvdXAgLS1uby1jcmVhdGUtaG9tZSAtLXNoZWxsIC91c3Ivc2Jpbi9ub2xvZ2luIHNyZXdvcmtlcgppbnN0YWxsIC1kIC1vIHNyZXdvcmtlciAtZyBzcmV3b3JrZXIgLW0gMDc1MCAvdmFyL2xpYi9zcmUtb3JkZXJzCmluc3RhbGwgLWQgLW8gc3Jld29ya2VyIC1nIHNyZXdvcmtlciAtbSAwNzUwIC92YXIvbGliL3NyZS1vcmRlcnMvcmVjZWlwdHMKCmNhdCA+IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMgPDwnV09SS0VSJwojIS9iaW4vYmFzaApzZXQgLWV1byBwaXBlZmFpbAp3aGlsZSB0cnVlOyBkbwogICAgcmVjZWl2ZWQ9JChjYXQgcmVjZWl2ZWQpCiAgICBkb25lX2NvdW50PSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkKICAgIHJlY2VpdmVkPSQoKHJlY2VpdmVkICsgMSkpCiAgICBlY2hvICIkcmVjZWl2ZWQiID4gcmVjZWl2ZWQubmV3CiAgICBtdiByZWNlaXZlZC5uZXcgcmVjZWl2ZWQKICAgIG5leHQ9JCgoZG9uZV9jb3VudCArIDQpKQogICAgaWYgKChuZXh0ID4gcmVjZWl2ZWQpKTsgdGhlbiBuZXh0PSRyZWNlaXZlZDsgZmkKICAgIGlmIGVjaG8gIiRuZXh0IiA+IHJlY2VpcHRzL2NvbXBsZXRlZC5uZXcgJiYgbXYgcmVjZWlwdHMvY29tcGxldGVkLm5ldyByZWNlaXB0cy9jb21wbGV0ZWQ7IHRoZW4KICAgICAgICBkb25lX2NvdW50PSRuZXh0CiAgICBlbHNlCiAgICAgICAgZWNobyAiUmVjZWlwdCBjb21taXQgZmFpbGVkOyB3aWxsIHJldHJ5IiA+JjIKICAgIGZpCiAgICBlY2hvICJyZWNlaXZlZD0kcmVjZWl2ZWQgY29tcGxldGVkPSRkb25lX2NvdW50IHBlbmRpbmc9JCgocmVjZWl2ZWQgLSBkb25lX2NvdW50KSkiCiAgICBzbGVlcCAxMApkb25lCldPUktFUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMKY2QgL3Zhci9saWIvc3JlLW9yZGVycwplY2hvIDAgPiByZWNlaXZlZAplY2hvIDAgPiByZWNlaXB0cy9jb21wbGV0ZWQKY2hvd24gc3Jld29ya2VyOnNyZXdvcmtlciByZWNlaXZlZCByZWNlaXB0cy9jb21wbGV0ZWQKCmNhdCA+IC9ldGMvc3lzdGVtZC9zeXN0ZW0vc3JlLW9yZGVycy5zZXJ2aWNlIDw8J1VOSVQnCltVbml0XQpEZXNjcmlwdGlvbj1Xb3Jrc2hvcCBvcmRlciBwcm9jZXNzb3IKW1NlcnZpY2VdClVzZXI9c3Jld29ya2VyCldvcmtpbmdEaXJlY3Rvcnk9L3Zhci9saWIvc3JlLW9yZGVycwpFeGVjU3RhcnQ9L3Vzci9sb2NhbC9iaW4vc3JlLW9yZGVycwpSZXN0YXJ0PW9uLWZhaWx1cmUKUmVzdGFydFNlYz0xMApOb05ld1ByaXZpbGVnZXM9dHJ1ZQpbSW5zdGFsbF0KV2FudGVkQnk9bXVsdGktdXNlci50YXJnZXQKVU5JVAoKY2F0ID4gL3Vzci9sb2NhbC9zYmluL3NyZS1sYWIgPDwnT1BFUkFUT1InCiMhL2Jpbi9iYXNoCnNldCAtZXVvIHBpcGVmYWlsCmNkIC92YXIvbGliL3NyZS1vcmRlcnMKZGF0ZSAtdQpjYXNlICIkezE6LX0iIGluCiAgICByZWxlYXNlKSBjaG1vZCAwNTUwIHJlY2VpcHRzIDs7CiAgICByZXN0b3JlKSBjaG1vZCAwNzUwIHJlY2VpcHRzIDs7CiAgICBzdGF0dXMpIDs7CiAgICBldmlkZW5jZSkKICAgICAgICBzeXN0ZW1jdGwgc2hvdyBzcmUtb3JkZXJzIC1wIFVzZXIgLXAgQWN0aXZlU3RhdGUgLXAgTlJlc3RhcnRzIC1wIEFjdGl2ZUVudGVyVGltZXN0YW1wCiAgICAgICAgZGYgLWggLgogICAgICAgIHN0YXQgLWMgJyVuICVVOiVHICVhIGNoYW5nZWQ9JXonIC4gcmVjZWlwdHMgcmVjZWlwdHMvY29tcGxldGVkCiAgICAgICAgam91cm5hbGN0bCAtLXV0YyAtdSBzcmUtb3JkZXJzIC0tbm8tcGFnZXIgLW4gMTIgLW8gc2hvcnQtaXNvCiAgICAgICAgOzsKICAgICopIGVjaG8gJ0V4cGVjdGVkIHN0YXR1cywgZXZpZGVuY2UsIHJlbGVhc2Ugb3IgcmVzdG9yZScgPiYyOyBleGl0IDIgOzsKZXNhYwplY2hvICJyZWNlaXZlZD0kKGNhdCByZWNlaXZlZCkgY29tcGxldGVkPSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkiCnN5c3RlbWN0bCBpcy1hY3RpdmUgc3JlLW9yZGVycwpPUEVSQVRPUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvc2Jpbi9zcmUtbGFiCnN5c3RlbWN0bCBkYWVtb24tcmVsb2FkCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgc3JlLW9yZGVycy5zZXJ2aWNlCg==",
-    "location": "[resourceGroup().location]",
-    "vmName": "sre-orders-vm"
+    "location": "[resourceGroup().location]"
   },
   "resources": [
     {
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2024-05-01",
-      "name": "[format('{0}-vnet', variables('vmName'))]",
+      "name": "[parameters('vnetName')]",
       "location": "[variables('location')]",
       "properties": {
         "addressSpace": {
@@ -43,7 +99,7 @@
         },
         "subnets": [
           {
-            "name": "worker",
+            "name": "[parameters('subnetName')]",
             "properties": {
               "addressPrefix": "10.37.0.0/26"
             }
@@ -54,12 +110,12 @@
     {
       "type": "Microsoft.Network/networkSecurityGroups",
       "apiVersion": "2024-05-01",
-      "name": "[format('{0}-nsg', variables('vmName'))]",
+      "name": "[parameters('nsgName')]",
       "location": "[variables('location')]",
       "properties": {
         "securityRules": [
           {
-            "name": "DenyInbound",
+            "name": "[parameters('inboundRuleName')]",
             "properties": {
               "priority": 100,
               "direction": "Inbound",
@@ -77,7 +133,7 @@
     {
       "type": "Microsoft.Network/publicIPAddresses",
       "apiVersion": "2024-05-01",
-      "name": "[format('{0}-outbound', variables('vmName'))]",
+      "name": "[parameters('publicIpName')]",
       "location": "[variables('location')]",
       "sku": {
         "name": "Standard"
@@ -89,37 +145,37 @@
     {
       "type": "Microsoft.Network/networkInterfaces",
       "apiVersion": "2024-05-01",
-      "name": "[format('{0}-nic', variables('vmName'))]",
+      "name": "[parameters('nicName')]",
       "location": "[variables('location')]",
       "properties": {
         "networkSecurityGroup": {
-          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-nsg', variables('vmName')))]"
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]"
         },
         "ipConfigurations": [
           {
-            "name": "primary",
+            "name": "[parameters('ipConfigurationName')]",
             "properties": {
               "privateIPAllocationMethod": "Dynamic",
               "subnet": {
-                "id": "[format('{0}/subnets/worker', resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', variables('vmName'))))]"
+                "id": "[format('{0}/subnets/{1}', resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName')), parameters('subnetName'))]"
               },
               "publicIPAddress": {
-                "id": "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-outbound', variables('vmName')))]"
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName'))]"
               }
             }
           }
         ]
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-nsg', variables('vmName')))]",
-        "[resourceId('Microsoft.Network/virtualNetworks', format('{0}-vnet', variables('vmName')))]",
-        "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-outbound', variables('vmName')))]"
+        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName'))]"
       ]
     },
     {
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2024-07-01",
-      "name": "[variables('vmName')]",
+      "name": "[parameters('vmName')]",
       "location": "[variables('location')]",
       "properties": {
         "hardwareProfile": {
@@ -128,7 +184,7 @@
         "networkProfile": {
           "networkInterfaces": [
             {
-              "id": "[resourceId('Microsoft.Network/networkInterfaces', format('{0}-nic', variables('vmName')))]"
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', parameters('nicName'))]"
             }
           ]
         },
@@ -140,6 +196,7 @@
             "version": "latest"
           },
           "osDisk": {
+            "name": "[parameters('osDiskName')]",
             "createOption": "FromImage",
             "managedDisk": {
               "storageAccountType": "StandardSSD_LRS"
@@ -147,7 +204,7 @@
           }
         },
         "osProfile": {
-          "computerName": "[variables('vmName')]",
+          "computerName": "[parameters('vmName')]",
           "adminUsername": "labadmin",
           "customData": "[variables('$fxv#0')]",
           "linuxConfiguration": {
@@ -165,14 +222,18 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Network/networkInterfaces', format('{0}-nic', variables('vmName')))]"
+        "[resourceId('Microsoft.Network/networkInterfaces', parameters('nicName'))]"
       ]
     }
   ],
   "outputs": {
     "vmId": {
       "type": "string",
-      "value": "[resourceId('Microsoft.Compute/virtualMachines', variables('vmName'))]"
+      "value": "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]"
+    },
+    "vmName": {
+      "type": "string",
+      "value": "[parameters('vmName')]"
     }
   }
 }

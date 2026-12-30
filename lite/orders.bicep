@@ -1,3 +1,7 @@
+@minLength(1)
+@maxLength(80)
+param workflowName string = 'sre-lite-orders'
+
 @allowed([
   'v1'
   'v2'
@@ -10,7 +14,7 @@ var feeds = {
 }
 
 resource orders 'Microsoft.Logic/workflows@2019-05-01' = {
-  name: 'sre-lite-orders'
+  name: workflowName
   location: resourceGroup().location
   properties: {
     state: 'Enabled'

@@ -1,9 +1,24 @@
+@minLength(1)
+@maxLength(80)
+param workflowName string = 'sre-lite-orders'
+
+@minLength(1)
+@maxLength(260)
+param alertName string = 'sre-lite-orders-failed'
+
+@minLength(1)
+@maxLength(64)
+param baselineDeploymentName string = 'orders-baseline'
+
 module orders 'orders.bicep' = {
-  name: 'orders-baseline'
+  name: baselineDeploymentName
+  params: {
+    workflowName: workflowName
+  }
 }
 
 resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
-  name: 'sre-lite-orders-failed'
+  name: alertName
   location: 'global'
   properties: {
     description: 'Order processing failed. Compare the latest run with the last successful run.'
@@ -32,4 +47,5 @@ resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
 }
 
 output workflowId string = orders.outputs.workflowId
+output workflowName string = workflowName
 output alertName string = alert.name

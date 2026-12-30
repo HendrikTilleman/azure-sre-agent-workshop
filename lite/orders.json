@@ -5,21 +5,41 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "203676727145516728"
+      "templateHash": "7006273483131261167"
+    }
+  },
+  "parameters": {
+    "workflowName": {
+      "type": "string",
+      "defaultValue": "sre-lite-orders",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "alertName": {
+      "type": "string",
+      "defaultValue": "sre-lite-orders-failed",
+      "minLength": 1,
+      "maxLength": 260
+    },
+    "baselineDeploymentName": {
+      "type": "string",
+      "defaultValue": "orders-baseline",
+      "minLength": 1,
+      "maxLength": 64
     }
   },
   "resources": [
     {
       "type": "Microsoft.Insights/metricAlerts",
       "apiVersion": "2018-03-01",
-      "name": "sre-lite-orders-failed",
+      "name": "[parameters('alertName')]",
       "location": "global",
       "properties": {
         "description": "Order processing failed. Compare the latest run with the last successful run.",
         "enabled": true,
         "severity": 2,
         "scopes": [
-          "[reference(resourceId('Microsoft.Resources/deployments', 'orders-baseline'), '2025-04-01').outputs.workflowId.value]"
+          "[reference(resourceId('Microsoft.Resources/deployments', parameters('baselineDeploymentName')), '2025-04-01').outputs.workflowId.value]"
         ],
         "evaluationFrequency": "PT1M",
         "windowSize": "PT5M",
@@ -41,18 +61,23 @@
         "actions": []
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'orders-baseline')]"
+        "[resourceId('Microsoft.Resources/deployments', parameters('baselineDeploymentName'))]"
       ]
     },
     {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "orders-baseline",
+      "name": "[parameters('baselineDeploymentName')]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
         },
         "mode": "Incremental",
+        "parameters": {
+          "workflowName": {
+            "value": "[parameters('workflowName')]"
+          }
+        },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "1.0.0.0",
@@ -60,10 +85,16 @@
             "_generator": {
               "name": "bicep",
               "version": "0.46.1.21595",
-              "templateHash": "18032715374410736281"
+              "templateHash": "15501947319889633300"
             }
           },
           "parameters": {
+            "workflowName": {
+              "type": "string",
+              "defaultValue": "sre-lite-orders",
+              "minLength": 1,
+              "maxLength": 80
+            },
             "feedVersion": {
               "type": "string",
               "defaultValue": "v1",
@@ -87,7 +118,7 @@
             {
               "type": "Microsoft.Logic/workflows",
               "apiVersion": "2019-05-01",
-              "name": "sre-lite-orders",
+              "name": "[parameters('workflowName')]",
               "location": "[resourceGroup().location]",
               "properties": {
                 "state": "Enabled",
@@ -140,7 +171,7 @@
           "outputs": {
             "workflowId": {
               "type": "string",
-              "value": "[resourceId('Microsoft.Logic/workflows', 'sre-lite-orders')]"
+              "value": "[resourceId('Microsoft.Logic/workflows', parameters('workflowName'))]"
             }
           }
         }
@@ -150,11 +181,15 @@
   "outputs": {
     "workflowId": {
       "type": "string",
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'orders-baseline'), '2025-04-01').outputs.workflowId.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', parameters('baselineDeploymentName')), '2025-04-01').outputs.workflowId.value]"
+    },
+    "workflowName": {
+      "type": "string",
+      "value": "[parameters('workflowName')]"
     },
     "alertName": {
       "type": "string",
-      "value": "sre-lite-orders-failed"
+      "value": "[parameters('alertName')]"
     }
   }
 }

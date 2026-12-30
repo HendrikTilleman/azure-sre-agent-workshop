@@ -28,6 +28,20 @@ Choose one exercise. The two Lite labs are independent and do not require the fu
 
 **Local alternative:** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab vm`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
 
+**Resource names are prefilled.** Keep the Lite template defaults or edit individual names before deploying. The full workshop uses the official wizard's **Name prefix** (`amlab` by default) rather than individual overrides. Participants select their subscription, region and resource group in Azure. The local launcher suggests a unique group unless you pass `-ResourceGroup`.
+
+<details>
+<summary>Optional PowerShell name overrides</summary>
+
+Run from PowerShell 7. Omitted names keep their defaults. A custom VM deployment uses the portal template and prompts for an SSH public key; without name overrides Azure CLI handles supporting resource names and key generation.
+
+```powershell
+.\lite\deploy.ps1 -Lab orders -ResourceGroup rg-orders-demo -ResourceNames @{workflowName='demo-orders'; alertName='demo-failures'}
+.\lite\deploy.ps1 -Lab vm -ResourceNames @{vmName='demo-worker'; vnetName='demo-network'}
+```
+
+</details>
+
 **Full workshop:** check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) before launching. Complete the Cloud Shell configuration after the wizard. The remaining agenda and Control Center instructions apply only to this path.
 
 | Your situation | First step |

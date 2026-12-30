@@ -5,17 +5,53 @@ param sshPublicKey string
 @description('Choose a supported Ubuntu x64 size in the lab region.')
 param vmSize string = 'Standard_B1s'
 
+@description('Also used as the Linux hostname. Use letters, numbers and hyphens.')
+@minLength(1)
+@maxLength(64)
+param vmName string = 'sre-orders-vm'
+
+@minLength(1)
+@maxLength(80)
+param osDiskName string = 'sre-orders-vm-osdisk'
+
+@minLength(2)
+@maxLength(64)
+param vnetName string = 'sre-orders-vm-vnet'
+
+@minLength(1)
+@maxLength(80)
+param subnetName string = 'worker'
+
+@minLength(1)
+@maxLength(80)
+param nsgName string = 'sre-orders-vm-nsg'
+
+@minLength(1)
+@maxLength(80)
+param inboundRuleName string = 'DenyInbound'
+
+@minLength(1)
+@maxLength(80)
+param publicIpName string = 'sre-orders-vm-outbound'
+
+@minLength(1)
+@maxLength(80)
+param nicName string = 'sre-orders-vm-nic'
+
+@minLength(1)
+@maxLength(80)
+param ipConfigurationName string = 'primary'
+
 var location = resourceGroup().location
-var vmName = 'sre-orders-vm'
 
 resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
-  name: '${vmName}-vnet'
+  name: vnetName
   location: location
   properties: {
     addressSpace: { addressPrefixes: ['10.37.0.0/24'] }
     subnets: [
       {
-        name: 'worker'
+        name: subnetName
         properties: { addressPrefix: '10.37.0.0/26' }
       }
     ]
@@ -23,12 +59,12 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
 }
 
 resource firewall 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
-  name: '${vmName}-nsg'
+  name: nsgName
   location: location
   properties: {
     securityRules: [
       {
-        name: 'DenyInbound'
+        name: inboundRuleName
         properties: {
           priority: 100
           direction: 'Inbound'
@@ -45,23 +81,23 @@ resource firewall 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
 }
 
 resource outbound 'Microsoft.Network/publicIPAddresses@2024-05-01' = {
-  name: '${vmName}-outbound'
+  name: publicIpName
   location: location
   sku: { name: 'Standard' }
   properties: { publicIPAllocationMethod: 'Static' }
 }
 
 resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
-  name: '${vmName}-nic'
+  name: nicName
   location: location
   properties: {
     networkSecurityGroup: { id: firewall.id }
     ipConfigurations: [
       {
-        name: 'primary'
+        name: ipConfigurationName
         properties: {
           privateIPAllocationMethod: 'Dynamic'
-          subnet: { id: '${network.id}/subnets/worker' }
+          subnet: { id: '${network.id}/subnets/${subnetName}' }
           publicIPAddress: { id: outbound.id }
         }
       }
@@ -86,6 +122,7 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
         version: 'latest'
       }
       osDisk: {
+        name: osDiskName
         createOption: 'FromImage'
         managedDisk: { storageAccountType: 'StandardSSD_LRS' }
       }
@@ -111,3 +148,4 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
 }
 
 output vmId string = vm.id
+output vmName string = vmName

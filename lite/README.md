@@ -12,7 +12,9 @@ Open [orders.json](orders.json) and select **Download raw file**. The template i
 
 In Azure, choose **Build your own template in the editor → Load file → orders.json → Save**. Select your lab subscription and a new group in a region supporting Consumption Logic Apps. Review costs and select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
 
-After deployment, open PowerShell from the workshop clone for the release and rollback exercises. Run `az account set --subscription <subscription-id>` and set `$rg` to the deployed group name. Skip the manual deployment and [check agent access](#check-agent-access).
+Keep or edit the defaults for `workflowName` (`sre-lite-orders`), `alertName` (`sre-lite-orders-failed`) and `baselineDeploymentName` (`orders-baseline`). If you change names, substitute them in the prompts and alert filter below.
+
+After deployment, open PowerShell from the workshop clone, select the subscription with `az account set --subscription <subscription-id>` and set `$rg` to the deployed group name. Set `$workflowName` to the **workflowName** deployment output, then skip to [check agent access](#check-agent-access).
 
 ### Manual deployment
 
@@ -26,9 +28,10 @@ az account show --query '{subscription:id,name:name,tenant:tenantId}' -o table
 
 ```powershell
 $rg = "rg-sre-lite-$([guid]::NewGuid().ToString('N').Substring(0,8))"
+$workflowName = 'sre-lite-orders'
 az group create -n $rg -l westeurope --output none
 if ($LASTEXITCODE -ne 0) { throw 'Group creation failed' }
-az deployment group create -g $rg -n lite-start -f .\lite\main.bicep --query properties.outputs
+az deployment group create -g $rg -n lite-start -f .\lite\main.bicep --parameters "workflowName=$workflowName" --query properties.outputs
 if ($LASTEXITCODE -ne 0) { throw 'Check the failed deployment before continuing' }
 $rg
 ```
@@ -59,7 +62,7 @@ Check one timestamp against Run history. If the agent cannot see the resource, v
 The operator records UTC time and deploys a new feed version. This updates only the workshop workflow, leaving the alert intact.
 
 ```powershell
-az deployment group create -g $rg -n orders-release -f .\lite\orders.bicep --parameters feedVersion=v2 --query properties.provisioningState
+az deployment group create -g $rg -n orders-release -f .\lite\orders.bicep --parameters "workflowName=$workflowName" feedVersion=v2 --query properties.provisioningState
 ```
 
 Wait for a **Failed** run. In **Monitor > Alerts**, check for `sre-lite-orders-failed`. Metric ingestion and rule evaluation can take several minutes. If using a response plan, inspect the investigation before adding a prompt. Otherwise open a new thread and select **Deep investigation**:
@@ -80,7 +83,7 @@ The recurrence still fires. `Read_order` produces a string (`"three"`) rather th
 Review the proposed change with the group. Do not approve unrelated writes. The operator restores the previous feed even if the investigation stalls:
 
 ```powershell
-az deployment group create -g $rg -n orders-rollback -f .\lite\orders.bicep --parameters feedVersion=v1 --query properties.provisioningState
+az deployment group create -g $rg -n orders-rollback -f .\lite\orders.bicep --parameters "workflowName=$workflowName" feedVersion=v1 --query properties.provisioningState
 ```
 
 > Check the runs after the rollback. Show two fresh successful runs and compare RunsSucceeded and RunsFailed with the incident window. Is the alert resolved? Separate actions you suggested from actions the operator took.

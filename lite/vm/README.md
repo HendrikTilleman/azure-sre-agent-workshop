@@ -12,7 +12,9 @@ Open [worker.json](worker.json) and select **Download raw file**. The worker boo
 
 Choose **Build your own template in the editor → Load file → worker.json → Save**. Select your lab subscription, a new group and a supported VM size. Paste your OpenSSH **public** key only. Review costs and select **Review + create → Create**.
 
-After deployment, open Azure Cloud Shell in PowerShell. Run `az account set --subscription <subscription-id>`, set `$vmGroup` to your deployed group name and `$vm = 'sre-orders-vm'`. Skip the manual deployment and [check the worker](#check-the-worker).
+The VM, OS disk, virtual network, subnet, network security group, inbound rule, public IP, network interface and IP configuration each have an editable default name. Changing the VM name also sets its Linux hostname; the other names are independent.
+
+After deployment, open Azure Cloud Shell in PowerShell. Run `az account set --subscription <subscription-id>`, set `$vmGroup` to your deployed group name and `$vm` to the **vmName** output (default `sre-orders-vm`). Use that name in the investigation prompt. Skip the manual deployment and [check the worker](#check-the-worker).
 
 ### Manual deployment
 
