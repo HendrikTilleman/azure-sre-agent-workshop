@@ -1,12 +1,12 @@
-# Night Shift | SRE lab
+# Azure SRE Agent Workshop | Night Shift
 
 A checkout probe is green. One quarter of orders are failing. The incident ticket confidently recommends scaling the web tier. Can you show whether that will help?
 
 **Start locally.** Python 3.10+ and a terminal are enough. No install, Azure access, account keys or running services. The clock advances in simulated minutes, not wall time.
 
 ```powershell
-git clone https://github.com/HendrikTilleman/night-shift-sre-lab.git
-cd night-shift-sre-lab
+git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
+cd azure-sre-agent-workshop
 python lab.py start first --case practice
 ```
 
