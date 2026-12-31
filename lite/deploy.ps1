@@ -6,10 +6,14 @@ param(
     [string]$Lab,
     [ValidatePattern('^[a-zA-Z0-9_()-][a-zA-Z0-9_.()-]{0,89}(?<!\.)$')]
     [string]$ResourceGroup = "rg-sre-$Lab-$([guid]::NewGuid().ToString('N').Substring(0,8))",
-    [hashtable]$ResourceNames = @{}
+    [hashtable]$ResourceNames = @{},
+    [switch]$ReuseResourceGroup
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ReuseResourceGroup -and !$PSBoundParameters.ContainsKey('ResourceGroup')) {
+    throw 'Specify the existing Lite lab group with -ResourceGroup.'
+}
 
 function Invoke-Azure {
     & az @args
@@ -33,7 +37,7 @@ foreach ($key in $ResourceNames.Keys) {
 }
 $group = $ResourceGroup
 Write-Host "Azure SRE Agent Lite: $Lab"
-Write-Host 'Use a dedicated lab subscription. The SRE Agent is separate from this workload.'
+Write-Host 'Use a dedicated lab subscription. This launcher uses an existing SRE Agent.'
 $tenant = [guid]::Parse((Read-Host 'Azure tenant ID')).ToString()
 Invoke-Azure login --tenant $tenant --use-device-code --output none
 Invoke-Azure account list --query "[?tenantId=='$tenant' && state=='Enabled'].{Name:name,ID:id}" --output table
@@ -45,11 +49,20 @@ if ($account.id -ne $subscription -or $account.tenantId -ne $tenant -or $account
 $location = (Read-Host 'Azure region [westeurope]').Trim()
 if (!$location) { $location = 'westeurope' }
 if ($location -notmatch '^[a-z][a-z0-9]+$') { throw 'Use a region code such as westeurope.' }
-if ((Invoke-Azure group exists --subscription $subscription -n $group -o tsv) -ne 'false') {
-    throw "Could not confirm that $group is unused."
+$exists = Invoke-Azure group exists --subscription $subscription -n $group -o tsv
+if ($ReuseResourceGroup) {
+    if ($exists -ne 'true') { throw "Could not verify existing lab group $group." }
+    $inventory = Invoke-Azure resource list --subscription $subscription -g $group --query '[].name' -o json | ConvertFrom-Json
+    $conflicts = @($inventory | Where-Object { $_ -in $names.Values })
+    if ($conflicts.Count) { throw "Choose unused lab resource names. Already present: $($conflicts -join ', ')" }
+    Write-Host "Reusing $group. Existing agent access and role assignments will not be changed."
+} elseif ($exists -ne 'false') {
+    throw "Could not confirm that $group is unused. To add the other Lite lab, verify the group and specify -ReuseResourceGroup."
 }
 
-$identityId = (Read-Host 'Existing SRE Agent user-assigned identity resource ID [Enter to configure access manually]').Trim()
+$identityId = if (!$ReuseResourceGroup) {
+    (Read-Host 'Existing SRE Agent user-assigned identity resource ID [Enter to configure access manually]').Trim()
+}
 if ($identityId) {
     if ($identityId -notmatch "^/subscriptions/$subscription/resourceGroups/[^/]+/providers/Microsoft.ManagedIdentity/userAssignedIdentities/[^/]+$") {
         throw 'Use a user-assigned managed identity resource ID in the selected subscription.'
@@ -86,27 +99,33 @@ if ((Read-Host 'Type DEPLOY to create these resources') -cne 'DEPLOY') {
 }
 
 Write-Host "If setup fails, inspect $group before retrying. Partial resources can incur charges."
-Invoke-Azure group create --subscription $subscription -n $group -l $location -o none
+if (!$ReuseResourceGroup) {
+    Invoke-Azure group create --subscription $subscription -n $group -l $location -o none
+}
 if ($autoKeys) {
     $bootstrap = Join-Path $PSScriptRoot 'vm/bootstrap.sh'
+    $network = @()
+    if ($ReuseResourceGroup) {
+        $network = @('--vnet-name', $names.vnetName, '--subnet', $names.subnetName,
+            '--nsg', $names.nsgName, '--public-ip-address', $names.publicIpName, '--os-disk-name', $names.osDiskName)
+    }
     Invoke-Azure vm create --subscription $subscription -g $group -n $names.vmName `
         --image Ubuntu2204 --size $vmSize --admin-username labadmin --generate-ssh-keys `
-        --nsg-rule NONE --public-ip-sku Standard --storage-sku StandardSSD_LRS `
+        --location $location @network --nsg-rule NONE --public-ip-sku Standard --storage-sku StandardSSD_LRS `
         --custom-data $bootstrap --output none
 } else {
-    $overrides = @(foreach ($key in $ResourceNames.Keys) { "$key=$($names[$key])" })
+    $overrides = @("location=$location", 'createAgent=false')
+    $overrides += @(foreach ($key in $ResourceNames.Keys) { "$key=$($names[$key])" })
     if ($Lab -eq 'vm') { $overrides += "sshPublicKey=$publicKey" }
-    $options = @()
-    if ($overrides.Count) { $options = @('--parameters') + $overrides }
-    Invoke-Azure deployment group create --subscription $subscription -g $group -n lite-start `
-        --template-file $template @options --query properties.outputs -o json
+    Invoke-Azure deployment group create --subscription $subscription -g $group -n "lite-$Lab-start" `
+        --mode Incremental --template-file $template --parameters @overrides --query properties.outputs -o json
 }
 if ($identityId) {
     Invoke-Azure role assignment create --subscription $subscription --role Reader `
         --assignee-object-id $identity.principalId --assignee-principal-type ServicePrincipal `
         --scope "/subscriptions/$subscription/resourceGroups/$group" -o none
 } else {
-    Write-Host "Add read access to $group in the SRE Agent portal before investigating."
+    Write-Host "Verify the SRE Agent has read access to $group before investigating."
 }
 Write-Host "`nDeployment complete. Use these commands in PowerShell from the repository root:"
 Write-Host "az account set --subscription $subscription"

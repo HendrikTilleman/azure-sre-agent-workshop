@@ -8,7 +8,7 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json)
 
-Select your lab subscription and a new group in a region supporting Consumption Logic Apps. The [portal setup](../README.md#start-here) creates a billable SRE Agent in Sweden Central by default. Clear that option if reusing an agent. Review costs and select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
+Choose a region supporting Consumption Logic Apps. For a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the VM, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) to add only the workflow and alert. Check for name conflicts and review costs before selecting **Review + create → Create**. The workflow runs every minute until disabled or deleted.
 
 Keep or edit the defaults for `workflowName` (`sre-lite-orders`), `alertName` (`sre-lite-orders-failed`) and `baselineDeploymentName` (`orders-baseline`). If you change names, substitute them in the prompts and alert filter below.
 
@@ -16,7 +16,7 @@ After deployment, open PowerShell from the workshop clone, select the subscripti
 
 ### Manual deployment
 
-Use an isolated Azure subscription and an existing lab SRE Agent, or [create an agent in the portal](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Keep the agent separate from the disposable workload group. **The template creates only the workflow and alert.** Agent setup, permissions and billing are separate. The workflow runs continuously until disabled or removed.
+The following manual example creates a fresh group for the workflow and alert. Use an existing lab SRE Agent or [create one separately](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). For an existing Lite group, use the [reuse command](../README.md#share-one-group-across-both-lite-labs) instead.
 
 Use PowerShell 7 with Azure CLI and Bicep from the workshop repository root. Sign in with `az login` if needed. Select the intended subscription with `az account set --subscription <subscription-id>` and confirm the displayed account before deploying. You need permission to create a resource group and deploy Logic Apps and metric alerts. Use a region permitted for Consumption Logic Apps.
 
@@ -97,6 +97,8 @@ Verify in Run history and Azure Monitor. The stateful alert can stay fired until
 
 ## 5. Clean up
 
-Disable any lab response plan. Remove any temporary scope from a reused agent. Verify the subscription and `$rg`, then delete **only** the disposable lab group. This also deletes the agent and monitoring resources created by the wizard. Confirm removal. If keeping the group, disable the workflow and alert and account for ongoing agent charges.
+Disable the orders response plan. **Keeping the VM or adding it later?** Keep the group, agent, monitoring resources and permissions. Disable or remove only the orders workflow and its alert. The agent can still incur charges.
+
+Delete the entire group only after both labs are finished and you have verified that everything in `$rg` is disposable. Remove temporary access only when no remaining lab depends on it.
 
 An agent in a separate group remains billable. Keep shared agents intact. If the agent was created solely for this session, ask its owner to remove it and review any remaining monitoring resources and temporary permissions. See [agent billing](https://learn.microsoft.com/azure/sre-agent/pricing-billing).

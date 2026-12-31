@@ -5,9 +5,9 @@
   "parameters": {
     "config": {
       "basics": {
-        "description": "SRE Agent Lite: worker. Use a new disposable resource group. Azure charges apply. New agents and monitoring resources run in Sweden Central and require role assignment permissions.",
+        "description": "SRE Agent Lite: worker. Select your existing Lite lab group to add only this workload, or create a new group. Check for name conflicts. New agents run in Sweden Central and require role assignment permissions. Azure charges apply.",
         "resourceGroup": {
-          "allowExisting": false
+          "allowExisting": true
         }
       },
       "isWizard": true
@@ -17,6 +17,7 @@
         "type": "Microsoft.Common.CheckBox",
         "name": "createAgent",
         "label": "Create a billable Azure SRE Agent in Review mode",
+        "visible": "[equals(resourceGroup().mode, 'New')]",
         "defaultValue": true,
         "toolTip": "Clear to deploy the workload only and configure an existing agent manually."
       }
@@ -156,6 +157,7 @@
           },
           {
             "name": "agentPrefix",
+            "visible": "[equals(resourceGroup().mode, 'New')]",
             "type": "Microsoft.Common.TextBox",
             "label": "Agent prefix",
             "defaultValue": "sreworker",
@@ -171,7 +173,7 @@
     ],
     "outputs": {
       "location": "[location()]",
-      "createAgent": "[basics('createAgent')]",
+      "createAgent": "[if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false)]",
       "sshPublicKey": "[steps('workload').vmCredentials.sshPublicKey]",
       "vmSize": "[steps('workload').vmSize]",
       "vmName": "[steps('workload').vmName]",
@@ -183,7 +185,7 @@
       "publicIpName": "[steps('workload').publicIpName]",
       "nicName": "[steps('workload').nicName]",
       "ipConfigurationName": "[steps('workload').ipConfigurationName]",
-      "agentPrefix": "[steps('workload').agentPrefix]"
+      "agentPrefix": "[if(equals(resourceGroup().mode, 'New'), steps('workload').agentPrefix, 'sreworker')]"
     }
   }
 }

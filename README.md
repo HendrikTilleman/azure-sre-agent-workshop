@@ -12,7 +12,7 @@
 **A deployment succeeds, but orders stop processing.** Ask Azure SRE Agent to investigate a real Azure workload, check the evidence behind its diagnosis and verify recovery after a controlled rollback.
 
 > [!IMPORTANT]
-> **All paths use a live Azure SRE Agent.** The Lite portal wizards default to creating a billable agent. Clear that option to use an existing lab agent. Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab).
+> **All paths use a live Azure SRE Agent.** Either Lite lab can go first. Both can share one dedicated lab resource group and one agent. Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab).
 
 ## Start here
 
@@ -24,11 +24,19 @@ Choose one exercise. The two Lite labs are independent and do not require the fu
 | **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, order processor, network and Standard public IP | [![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json) |
 | **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
 
-**Lite portal setup:** Select a subscription, new resource group and workload region. For the VM, choose **Generate new key pair** or reuse an existing SSH public key. Review lab settings and costs before choosing **Review + create → Create**. No template upload is needed.
+### Share one group across both Lite labs
+
+1. **First lab:** deploy either workload into a new, dedicated group. Leave **Create a billable Azure SRE Agent** selected unless you already have an agent. Save the subscription, group name and agent link.
+2. **Second lab, now or later:** open the other button and select the same subscription and **existing** group. The wizard deploys only the workload. It skips agent creation, monitoring infrastructure and new role assignments. Check for resource name conflicts before selecting **Create**.
+3. **Use the first agent:** open the original agent link and ask it to list both workloads. The first wizard's read permissions cover new resources in the group. If you supplied your own agent, verify its scope. Selecting an existing group does not discover or configure an agent.
+
+For the VM, choose **Generate new key pair** or reuse an existing SSH public key. Review lab settings and costs before choosing **Review + create → Create**. Keep the group, agent, monitoring resources and shared access until both labs are finished.
 
 With **Create a billable Azure SRE Agent** selected, the same deployment adds a Review-mode agent, managed identities, Application Insights, Log Analytics and their connectors in Sweden Central. The identities get read roles on this lab group and the deployer gets SRE Agent Administrator on the agent. You need permission to assign roles. Open the `agentPortal` deployment output. Subscription-wide incident routing is [a separate opt-in](lite/README.md#check-agent-access). If you reuse an agent, grant it read access to the group yourself.
 
 **Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab vm`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
+
+To add the other workload to an existing group, use `.\lite\deploy.ps1 -Lab vm -ResourceGroup rg-sre-workshop -ReuseResourceGroup` (or `-Lab orders`). Substitute your group name. The launcher checks for conflicting resource names and leaves group permissions unchanged.
 
 **Resource names are prefilled.** Keep the Lite template defaults or edit individual names before deploying. The full workshop uses the official wizard's **Name prefix** (`amlab` by default) rather than individual overrides. Participants select their subscription, region and resource group in Azure. The local launcher suggests a unique group unless you pass `-ResourceGroup`.
 

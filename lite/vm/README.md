@@ -8,9 +8,9 @@ This is a standalone live exercise. You don't need the Logic App, AKS or the ful
 
 [![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json)
 
-The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. The [portal setup](../../README.md#start-here) creates a billable SRE Agent in Sweden Central by default. Clear that option to use an existing agent.
+The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. In a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the Logic App, [select its existing lab group](../../README.md#share-one-group-across-both-lite-labs) to add the VM and its supporting resources without creating another agent.
 
-Select your lab subscription and a new group. The default is `Standard_B2ats_v2` (Basv2, 2 vCPUs, 1 GiB RAM). If unavailable, choose another x64 size supported in your region and subscription.
+Select your lab subscription and check that the VM and network resource names are unused. The default is `Standard_B2ats_v2` (Basv2, 2 vCPUs, 1 GiB RAM). If unavailable, choose another x64 size supported in your region and subscription.
 
 Under **SSH public key source**, choose **Generate new key pair** and keep or change `sre-orders-vm-key`. Alternatively, select a public key stored in Azure or paste your own public key. Never paste a private key.
 
@@ -21,6 +21,8 @@ The VM, OS disk, virtual network, subnet, network security group, inbound rule, 
 After deployment, open Azure Cloud Shell in PowerShell. Run `az account set --subscription <subscription-id>`, set `$vmGroup` to your deployed group name and `$vm` to the **vmName** output (default `sre-orders-vm`). Use that name in the investigation prompt. Skip the manual deployment and [check the worker](#check-the-worker).
 
 ### Manual deployment
+
+This example creates a new group. For an existing Lite group, use the [reuse command](../../README.md#share-one-group-across-both-lite-labs) instead.
 
 Use PowerShell 7 and Azure CLI from the repository root, with an isolated subscription selected. Check the account before proceeding. This creates a billable Ubuntu VM, disk, network and Standard public IP for outbound connectivity, with no SSH allow rule. The CLI generates SSH keys locally if absent. No SSH session is required. If public IPs are prohibited, use an approved outbound network instead or skip this exercise.
 
@@ -43,7 +45,7 @@ $vmGroup
 
 ### Check the worker
 
-If you skipped the optional Reader grant, configure the new group through [agent setup](https://learn.microsoft.com/azure/sre-agent/create-and-set-up). Keep the [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. It executes as root. Use only the fixed lab commands below, not agent-generated scripts. Keep this PowerShell session open.
+Open the original agent if you reused the group. Verify it can read the VM and [configure access](https://learn.microsoft.com/azure/sre-agent/create-and-set-up) only if missing. Keep the [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. It executes as root. Use only the fixed lab commands below, not agent-generated scripts. Keep this PowerShell session open.
 
 ```powershell
 function Invoke-WorkshopVM {
@@ -101,4 +103,6 @@ Invoke-WorkshopVM evidence
 
 Ask the agent to compare successive readings. Pending orders should decrease by up to three per tick. Repeat `Invoke-WorkshopVM status` until two consecutive samples show increasing completions and no backlog. Check for **new** errors after restoration, not old journal entries. Have the agent summarize the evidence and propose an alert on stalled completions rather than process state.
 
-Remove the lab scope from any reused agent. Verify the subscription and `$vmGroup`, then delete only this dedicated group, including any agent and monitoring resources the wizard created. Deallocating the VM alone leaves disk, networking and agent costs. Keep shared agents intact.
+**Keeping the Logic App or adding it later?** Keep the group, shared agent, monitoring resources and permissions. Remove only the lab VM and its dedicated disk, NIC, public IP, security group and virtual network after verifying their ownership. Deallocating the VM alone leaves disk, networking and agent costs.
+
+Delete the entire group only after both labs are finished and you have verified that everything in `$vmGroup` is disposable. Remove temporary access only when no remaining lab depends on it.
