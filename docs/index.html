@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure SRE Agent | Learning path</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-action:var(--cp-link);
+  --cp-text-muted:var(--cp-text-soft);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+:root{
+  --cp-action:color-mix(in srgb,var(--cp-link) 84%,var(--cp-text));
+  --cp-active:color-mix(in srgb,var(--cp-link) 10%,var(--cp-surface));
+  --cp-good:color-mix(in srgb,var(--cp-success) 65%,var(--cp-text));
+  --cp-rail:296px
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.58 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-surface);color:var(--cp-text)}
+body,button,a,input{overflow-wrap:anywhere}
+a{color:var(--cp-action);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+button,summary,select,input[type=radio]{cursor:pointer}
+button{background:none;border:0;padding:0}
+button:hover{color:var(--cp-action)}
+:focus-visible{outline:2px solid var(--cp-action);outline-offset:3px}
+:focus:not(:focus-visible),h1:focus{outline:none}
+[hidden]{display:none!important}
+.icon{height:1.18em;width:1.18em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.row,.actions,.meta,.btn,.brand,.tool{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.actions,.meta{flex-wrap:wrap}
+.wrap{max-width:1480px;margin:auto;padding:0 clamp(20px,3.4vw,56px)}
+header,.strip{border-bottom:1px solid var(--cp-border)}
+header .wrap{min-height:62px;font-size:14px;gap:24px}
+header .wrap>a:not(.brand),.tool,footer a{color:var(--cp-text)}
+.brand{font-size:21px;font-weight:600;letter-spacing:-.5px;color:var(--cp-text)}
+.brand .icon{color:var(--cp-link);width:32px;height:32px}
+.product{font-size:18px;border-left:1px solid var(--cp-border-strong);padding-left:20px;font-weight:600}
+.end{margin-left:auto}
+.tool{gap:7px;min-height:36px;font-size:14px}
+.strip{background:var(--cp-surface-soft)}
+.strip .wrap{min-height:45px;gap:12px;font-size:14px}
+#trail{min-width:0;flex-wrap:wrap;gap:12px;padding:10px 0}
+#trail>span{color:var(--cp-text-muted)}
+#trail .icon{height:13px;color:var(--cp-text-soft)}
+.skip{position:absolute;left:12px;top:-90px;background:var(--cp-surface);padding:12px;z-index:5}
+.skip:focus{top:10px}
+.grid{display:grid;grid-template-columns:var(--cp-rail) minmax(0,1fr) 198px;gap:clamp(30px,3.6vw,60px);align-items:start}
+#tree,#rail{position:sticky;top:0;max-height:100vh;overflow:auto;padding:32px 5px;scrollbar-width:thin}
+#tree{padding-right:16px;border-right:1px solid var(--cp-border);min-height:calc(100vh - 110px);font-size:14px}
+.filter{display:flex;align-items:center;gap:9px;border:1px solid var(--cp-border-strong);border-radius:4px;padding:5px 10px;min-height:36px;margin:0 2px 16px}
+.filter:focus-within{border-color:var(--cp-link)}
+.filter input{width:100%;min-width:0;background:none;border:none;outline:none;padding:0}
+.filter input::placeholder{color:var(--cp-text-muted)}
+.treeHome,#chapters summary,#chapters a{display:flex;align-items:flex-start;gap:8px;padding:9px 8px;line-height:1.45;color:var(--cp-text);border-left:3px solid transparent}
+.treeHome{font-weight:600;align-items:center;margin-bottom:6px}
+#chapters summary{font-weight:500}
+#chapters summary .icon{margin-top:3px;width:14px;height:14px}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open]>summary>.turn{transform:rotate(90deg)}
+#chapters a{padding:7px 8px 7px 37px;font-size:13.5px}
+#chapters a:hover,#chapters summary:hover,.treeHome:hover{background:var(--cp-surface-soft)}
+#tree [aria-current=page]{background:var(--cp-active);border-left-color:var(--cp-link);font-weight:600}
+.number{color:var(--cp-text-muted);font-variant-numeric:tabular-nums}
+.ok{color:var(--cp-good)}
+#tree .status{padding:16px 8px;border-top:1px solid var(--cp-border);margin-top:16px}
+progress{appearance:none;display:block;width:100%;height:6px;margin:10px 0 8px;background:var(--cp-border);border:0;border-radius:5px;overflow:hidden;color:var(--cp-good)}
+progress::-webkit-progress-bar{background:var(--cp-border)}
+progress::-webkit-progress-value{background:var(--cp-good)}
+progress::-moz-progress-bar{background:var(--cp-good)}
+#rail{font-size:14px}
+#rail h2{margin:0 0 10px;font-size:16px;letter-spacing:0}
+#rail a{display:block;padding:5px 0}
+#rail .local{display:block;padding-left:12px;border-left:2px solid var(--cp-border);color:var(--cp-text-muted);text-align:left;margin:0;line-height:1.45;width:100%}
+#rail .local:hover,#rail .active{color:var(--cp-action);border-left-color:var(--cp-link)}
+hr{border:none;border-top:1px solid var(--cp-border);margin:24px 0}
+main{min-width:0;padding:36px 0 64px}
+h1,h2,h3,p,ol,ul{margin:0 0 16px}
+h1,h2,h3{font-weight:600;line-height:1.2;letter-spacing:-.025em;text-wrap:pretty}
+h1{font-size:clamp(34px,3vw,44px)}
+h2{font-size:28px;margin:36px 0 16px;scroll-margin:20px}
+h3{font-size:21px;margin:24px 0 12px}
+ol,ul{padding-left:26px}
+li{margin-bottom:9px;padding-left:3px}
+li::marker{color:var(--cp-text-muted)}
+.lead{font-size:18px;line-height:1.55;margin:24px 0}
+.hero{display:flex;align-items:center;gap:22px}
+.badge{width:112px;flex:none;color:var(--cp-link);display:block}
+.hero h1{margin-bottom:12px}
+.meta,.muted,small{color:var(--cp-text-muted);font-size:14px}
+.meta>span+span:before{content:"·";margin-right:10px}
+.tags{gap:6px;margin-top:16px;display:flex;flex-wrap:wrap}
+.tags span{font-size:13px;line-height:1.6;background:var(--cp-surface-soft);padding:2px 8px;border-radius:4px}
+.btn{font-weight:600;min-height:40px;font-size:15px;padding:7px 16px;border-radius:4px;border:1px solid var(--cp-action);color:var(--cp-action);display:inline-flex;justify-content:center}
+.btn:hover{background:var(--cp-active);text-decoration:none}
+.primary{background:var(--cp-action);color:var(--cp-surface)}
+.primary:hover{color:var(--cp-surface);background:color-mix(in srgb,var(--cp-action) 80%,var(--cp-text))}
+.link{color:var(--cp-action)}
+.link:hover{text-decoration:underline}
+.module{border:1px solid var(--cp-border);padding:20px 24px;border-radius:10px;box-shadow:0 2px 3px color-mix(in srgb,var(--cp-border) 50%,transparent);margin-bottom:18px}
+.module h3{margin:6px 0 0}
+.module p{margin:16px 0;font-size:15px}
+.module .row{gap:16px}
+.medal{width:58px;height:64px;display:grid;place-items:center;background:var(--cp-active);color:var(--cp-action);clip-path:polygon(50% 0,98% 24%,98% 76%,50% 100%,2% 76%,2% 24%);flex:none}
+.medal .icon{font-size:26px}
+.module summary,.hint summary{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--cp-action);font-weight:600}
+.list{margin-top:12px}
+.list a{display:flex;align-items:center;gap:12px;border-top:1px solid var(--cp-border);padding:10px 0;font-size:15px}
+.list small{white-space:nowrap;margin-left:auto}
+.pager{font-size:14px;margin-bottom:24px;flex-wrap:wrap}
+.segments{display:flex;gap:5px;flex:1}
+.segments a{flex:1;min-width:8px;border-radius:2px;height:8px;background:var(--cp-border)}
+.segments a.finished{background:var(--cp-good)}
+.segments a.now{background:var(--cp-link)}
+.segments a:hover{outline:1px solid var(--cp-link);outline-offset:2px}
+.kicker{font-size:14px;font-weight:600;color:var(--cp-text-muted);margin:0 0 8px}
+.body{margin-top:24px}
+.callout,.hint{border-radius:8px;padding:16px 20px;margin:20px 0;background:var(--cp-active)}
+.callout .row,.hint summary{margin-bottom:8px}
+.hint:not([open]) summary{margin:0}
+.callout>:last-child,.hint>:last-child{margin-bottom:0}
+.warn{background:color-mix(in srgb,var(--cp-warning) 14%,var(--cp-surface))}
+.hint{background:var(--cp-surface-soft)}
+.check,.passed{background:color-mix(in srgb,var(--cp-success) 10%,var(--cp-surface))}
+.table{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;font-size:15px;width:100%;text-align:left}
+td,th{border-bottom:1px solid var(--cp-border);padding:10px 12px;vertical-align:top}
+th{background:var(--cp-surface-soft);font-weight:600}
+code,pre{font-family:Consolas,"Courier New",Courier,monospace;font-size:.92em}
+code{padding:2px 5px;background:var(--cp-surface-soft);border-radius:4px}
+figure{margin:20px 0 24px;border:1px solid var(--cp-border);border-radius:8px;overflow:hidden}
+figcaption{font-size:14px;font-weight:600;background:var(--cp-surface-soft);padding:6px 16px;border-bottom:1px solid var(--cp-border)}
+figcaption .tool{min-height:28px;font-weight:400}
+pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.prose pre{font:inherit}
+.question{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:18px;font-weight:600;margin:8px 0 20px}
+.question label{display:flex;gap:12px;margin-bottom:12px;align-items:baseline;border:1px solid var(--cp-border);padding:14px 16px;border-radius:8px;cursor:pointer}
+.question label:hover,.question label:has(input:checked){background:var(--cp-active);border-color:var(--cp-action)}
+input[type=radio]{accent-color:var(--cp-action)}
+.question input{flex:none;width:17px;height:17px;transform:translateY(3px);margin:0}
+.flow{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.flow a{flex:1;min-width:94px;padding:12px 6px;text-align:center;font-size:14px;font-weight:600;border-radius:8px;background:var(--cp-active)}
+.flow a svg{display:block;height:28px;width:28px;margin:0 auto 8px}
+footer{border-top:1px solid var(--cp-border);background:var(--cp-surface-soft);font-size:13px}
+footer .wrap{padding-block:20px;flex-wrap:wrap}
+.mobile{display:none}
+.bottom{margin-top:36px;padding-top:18px;border-top:1px solid var(--cp-border)}
+#notice{margin:0;padding:10px 5%;font-size:14px}
+@media(max-width:1199px){
+  .grid{grid-template-columns:270px minmax(0,1fr);gap:36px}
+  #rail{display:none}
+  main{max-width:810px}
+}
+@media(max-width:900px){
+  .mobile{display:flex}
+  .wide{display:none}
+  #theme{margin-left:auto}
+  .grid{display:block}
+  #tree{display:none;position:static;border:0;min-height:0;max-height:none;padding:20px 0}
+  .opened #tree{display:block}
+  .opened main{display:none}
+  main{margin:auto;padding-top:24px}
+  header .wrap{min-height:54px;gap:14px}
+  .strip .wrap{flex-wrap:wrap;gap:6px 16px}
+  .strip .tool{font-weight:600;min-height:44px}
+  .product{padding-left:14px;font-size:16px}
+  .brand{font-size:18px;gap:6px}
+  .brand .icon{width:26px}
+}
+@media(max-width:640px){
+  .wrap{padding-inline:18px}
+  .hero{align-items:flex-start;gap:12px}
+  .hero h1{font-size:30px}
+  .badge{width:66px}
+  h1{font-size:31px}
+  h2{font-size:24px}
+  .lead{font-size:17px}
+  .module,.callout,.hint{padding:16px}
+  .module h3{font-size:19px}
+  .module .row{gap:10px}
+  .medal{width:42px;height:47px}
+  .meta{gap:4px 7px;font-size:13px}
+  .meta>span+span:before{margin-right:7px}
+  .strip #trail .icon:nth-of-type(n+2),#trail>a:nth-of-type(n+3),#trail>span{display:none}
+  .flow a{flex-basis:100%}
+  .flow .icon:not(a .icon){transform:rotate(90deg);margin:auto}
+  .btn{padding:8px 12px;font-size:14px}
+  td,th{padding:8px}
+  .bottom .btn{width:100%}
+  .pager .segments{order:3;flex-basis:100%}
+  .meta>span{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q6-2 10 1 4-3 10-1v15q-6-2-10 1-4-3-10-1zM12 6v15M5 8.5l4 .5m-4 3 4 .5m6-3.5 4-.5m-4 4 4-.5"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7m0-7L10 14"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M2 5h2m4 0h14M2 12h2m4 0h14M2 19h2m4 0h14"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="15" rx="2"/><path d="M15 4V3H4v14h1"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 17v-6m0-4v.5"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M5 18a4.5 4.5 0 0 1 0-9 7 7 0 0 1 13.5 1 4 4 0 0 1 0 8Z"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-11 2 3h3"/></symbol>
+<symbol id="agent" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="5"/><path d="M12 6V2m-2 0h4M8 11v2m8-2v2m-6 3h4M1 11v4m22-4v4"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 12h4V5h4m-4 7v7h4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q4 3 9 3c0 10-2 13-9 17C5 18 3 15 3 5q5 0 9-3Zm-4 9 3 3 5-6"/></symbol>
+<symbol id="site" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M5 5.5h1m2 0h1M5 15h3l2-4 3 7 2-5 2 2h2"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 2v19h19M8 17v-6m5 6V5m5 12V8"/></symbol>
+</defs></svg>
+<a class="skip" href="#content">Skip to content</a>
+<header><nav class="wrap row" aria-label="Primary">
+  <a href="#overview" class="brand"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Learn</a>
+  <a href="#overview" class="product">Azure SRE Agent</a>
+  <a href="#modules" class="wide">Learning path</a>
+  <a href="#labs" class="wide">Hands-on labs</a>
+  <a class="end wide" href="https://learn.microsoft.com/azure/sre-agent/" target="_blank" rel="noopener">Documentation <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+  <button id="theme" class="tool" aria-label="Toggle dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span class="wide">Theme</span></button>
+</nav></header>
+<div class="strip"><div class="wrap row">
+  <button class="tool mobile" id="contents" aria-controls="tree" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#list"/></svg>Contents</button>
+  <nav id="trail" class="row" aria-label="Breadcrumb"></nav>
+</div></div>
+<p id="notice" role="status" class="warn" hidden></p>
+<div class="wrap grid">
+  <nav id="tree" aria-label="Table of contents">
+    <label class="filter"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" placeholder="Filter by title" aria-label="Filter by title" id="filter"></label>
+    <a class="treeHome" href="#overview"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Learning path overview</a>
+    <div id="chapters"></div>
+    <div class="status"><div class="row between"><strong>Your progress</strong><span id="count"></span></div>
+    <progress id="bar" aria-label="Learning path progress"></progress><small id="storage">Saved in this browser</small></div>
+  </nav>
+  <main id="content" tabindex="-1"><noscript>Open this file in a browser with JavaScript enabled to read the interactive course.</noscript></main>
+  <aside id="rail" aria-label="On this page"></aside>
+</div>
+<footer><div class="wrap row between"><span>Independent Azure SRE Agent training · Community learning path</span>
+  <div class="actions"><a href="https://github.com/HendrikTilleman/azure-sre-agent-workshop" target="_blank" rel="noopener">GitHub</a>
+  <button id="reset">Reset progress</button></div></div></footer>
+<template id="badge">
+  <svg class="badge" aria-hidden="true" viewBox="0 0 120 140">
+    <path d="M24 87h35l-17 52-13-13-19 6z" fill="var(--cp-action)"/>
+    <path d="M61 87h35l14 45-19-6-13 13z" fill="var(--cp-link)"/>
+    <path d="m60 2 53 29v61l-53 31L7 92V31Z" fill="var(--cp-action)" stroke="var(--cp-surface)" stroke-width="3"/>
+    <path d="m60 8 47 27v54l-47 27-47-27V35Z" fill="var(--cp-link)" stroke="var(--cp-surface)" stroke-width="2"/>
+    <path d="M13 89V35L60 8l47 27Z" fill="var(--cp-sheen)" opacity=".4"/>
+    <path d="M13 89 107 35v54l-47 27z" fill="var(--cp-action)" opacity=".7"/>
+    <path d="M39 77a16 16 0 0 1 0-32 22 22 0 0 1 43 4 14.5 14.5 0 0 1 0 28Z" fill="var(--cp-surface)"/>
+    <path d="M30 62h15l7-13 9 24 8-18 5 7h16" fill="none" stroke="var(--cp-action)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m60 83 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="var(--cp-warning)"/>
+  </svg>
+</template>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const svg = (name,cls='') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
+const safe = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const external = (href,text,style='') => `<a href="${href}" class="${style}" target="_blank" rel="noopener noreferrer">${text} ${svg('out')}</a>`;
+const learn = (slug,text) => external('https://learn.microsoft.com/azure/sre-agent/'+slug,text);
+const repo = 'https://github.com/HendrikTilleman/azure-sre-agent-workshop';
+const source = (path,label) => external(repo+'/blob/main/'+path,label);
+const portal = external('https://portal.azure.com/','Azure portal');
+const agent = external('https://sre.azure.com/','SRE Agent');
+const pinned = '6be48cb3f7e4a49aee65cb08318b02abdc83a7a6';
+function deploy(folder,template,title){
+  const raw = 'https://raw.githubusercontent.com/' + (folder==='infra' ?
+    `Azure-Samples/azure-monitor-lab/${pinned}/infra/` : `HendrikTilleman/azure-sre-agent-workshop/main/${folder}/`);
+  return external('https://portal.azure.com/#create/Microsoft.Template/uri/'+encodeURIComponent(raw+template+'.json')+
+      '/createUIDefinitionUri/'+encodeURIComponent(raw+'createUiDefinition.json'),title,'btn primary');
+}
+const web = deploy('lite/webapp','webapp','Deploy the Web App');
+const logic = deploy('lite','orders','Deploy the Logic App');
+const full = deploy('infra','main','Deploy Azure Observability Lab');
+const box = (title,body,kind='') => `<div class="callout ${kind}"><strong class="row">${svg(kind==='check'?'tick':'info')} ${title}</strong>${body}</div>`;
+const hint = (title,body) => `<details class="hint"><summary>${svg('next','turn')}${title}</summary>${body}</details>`;
+const steps = (...items) => `<ol>${items.map(i=>`<li>${i}</li>`).join('')}</ol>`;
+const table = (head,...rows) => `<div class="table"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const snippet = (text,label='Ask SRE Agent') => `<figure class="${label==='Ask SRE Agent'||label==='Instructions'?'prose':''}"><figcaption class="row between">${label}<button class="tool copy" aria-live="polite">${svg('copy')} Copy</button></figcaption><pre>${safe(text)}</pre></figure>`;
+const modules=[];
+function chapter(title,icon,description){modules.push({title,icon,description,units:[]})}
+function unit(id,title,min,body,proof,place=''){
+  const mod=modules.at(-1);
+  mod.units.push({id,title,min,body,proof,place,mod});
+}
+function quiz(id,question,answers,correct,explanation){
+  unit(id,'Knowledge check',2,'','');
+  modules.at(-1).units.at(-1).quiz={question,answers,correct,explanation};
+}
+const canvas='<b>Build + setup → Workflows → Agent Canvas</b> (or <b>Builder → Agent Canvas</b>)';
+const plans='<b>Incidents → Triggers &amp; response plans</b>';
+const logs='<b>Logs</b>. Close the query gallery. In the upper right, switch <b>Simple mode</b> to <b>KQL mode</b>';
+const checkoutQuery=snippet(String.raw`AppServiceConsoleLogs
+| where TimeGenerated > ago(30m)
+| where ResultDescription contains "/api/checkout/"
+| extend eventData = parse_json(extract(@"(\{.*\})", 1, ResultDescription))
+| where isnotempty(eventData.requestId)
+| project utc=todatetime(eventData.utc), requestId=tostring(eventData.requestId),
+    route=tostring(eventData.path), status=toint(eventData.status), result=tostring(eventData.result),
+    elapsedMs=toint(eventData.elapsedMs), quoteMs=toint(eventData.quoteMs), budgetMs=toint(eventData.budgetMs)
+| order by utc desc`,'KQL · Checkout workspace');
+const investigator=`Investigate only the lab storefront. Compare express and standard requests in the same UTC interval with the last healthy batch. Cite request IDs, effective settings, failures and relevant change events. Separate observations from hypotheses. If evidence is missing, name the next read-only check. Describe one reversible action, its risk and a recovery test. Never execute changes.`;
+const promptWeb=`Customers report that some orders fail even though the store opens. Investigate <webAppId> using <logsWorkspaceId> between <start UTC> and <end UTC>. Which customer journey is affected, when did it change, and what evidence supports your leading explanation? Cite request IDs and show how you tested another explanation. No changes.`;
+const submit=`Recheck the same target and current fault. If unchanged, submit only the previewed repair for one-time Azure approval. After approval, execute once and verify recovery. If denied, blocked or uncertain, stop. Never retry automatically or switch tools.`;
+const audit=snippet(`customEvents
+| where timestamp > ago(2h) and name == "AgentToolExecution"
+| project timestamp, Thread=tostring(customDimensions.ThreadId), Tool=tostring(customDimensions.ToolName)
+| order by timestamp desc`,'KQL · Agent Application Insights');
+
+chapter('Define reliable service','pulse','Turn a customer complaint into a measurable service objective and decide what the agent must prove.');
+unit('brief','The store is up. Can customers buy?',3,`
+<p class="lead">A shopper can open Parcel &amp; Pine, choose a notebook and reach checkout. They select express delivery and the order never confirms. Your availability dashboard is green.</p>
+<p>You’re on call. Before you open Azure, write down the first question you want the agent to answer. Compare it with <i>“Is my App Service healthy?”</i> Can that question distinguish a failed order from a page that loads?</p>
+<h2>Follow the customer</h2>
+${table(['Customer action','What counts as success'],['Open the shop','The page loads. This tests the storefront, not the order.'],['Choose shipping','The selected quote returns before the deadline.'],['Place the order','The checkout request returns a confirmation for that delivery method.'])}
+<p>The shop runs real HTTP requests on Azure. Its shipping delays are simulated. It takes no payment and sends no parcels. Your job is to decide when the evidence justifies a change.</p>`,
+'You can describe a customer-visible failure that a successful health check would miss.');
+unit('slo','Choose an indicator and an objective',5,`
+<p>A service level indicator (SLI) is a measurement. A service level objective (SLO) is the target and time window. Start with the action customers expect: a confirmed checkout.</p>
+<h2>Set a denominator</h2>
+${snippet('Checkout success = confirmed checkouts / valid checkout attempts\nMeasure standard and express separately, then report the combined rate.','SLI definition')}
+<p>Exclude health probes and page views. Define how to count retries before measuring. In this lab, count each unique checkout request ID once. A retry with a new ID is another attempt, not necessarily another customer.</p>
+<h2>Spend an error budget</h2>
+<p>Suppose the objective is 99.9% success over 30 days. With exactly 100,000 eligible attempts, the budget is 100 failures. If 80 have already failed, 20 remain. A 10-request test can expose a fault but cannot establish monthly compliance.</p>
+${hint('What happens if express is rare?','If express represents only 0.05% of attempts, every express order could fail while aggregate success still meets 99.9%. Keep the route breakdown.')}`,
+'You know the numerator, denominator, window and a segment the aggregate could hide.');
+unit('signals','Separate symptoms from causes',4,`
+<p>Start with four signals. A signal can narrow the search without identifying the cause.</p>
+${table(['Signal','Question for the agent','Independent check'],['Traffic','Did requests arrive on both routes?','Distinct IDs by route'],['Errors','Which requests failed?','HTTP status and application result'],['Latency','Did the quote slow down or did the deadline shrink?','Quote, budget and elapsed time'],['Saturation','Was capacity exhausted?','Plan CPU and memory in the same interval'])}
+<h2>Test an explanation</h2><p>A high CPU point just before an error is a lead. Check whether both signals cover the same instance and interval. Look for comparable requests that succeeded while CPU was high. A single coincident spike does not justify scaling.</p>`,
+'You can name a measurement that would contradict a capacity diagnosis.');
+unit('architecture','Trace an alert through the agent',4,`
+<p>Follow the path below. Select a stage to open its exercise. The arrows show the path an incident takes, not a grant of permission.</p>
+<div class="flow">${[['site','Workload','baseline'],['pulse','Monitor','alert'],['route','Plan','plan'],['agent','Agent','thread'],['shield','Review','approve']].map(([i,t,id])=>`<a href="#${id}">${svg(i)}${t}</a>`).join(svg('arrow'))}</div>
+<h2>Two paths to check</h2>
+<p><b>Evidence:</b> the workload sends logs and metrics. Access to those records lets an agent answer a question in chat. An alert rule evaluates measurements over a window.</p>
+<p><b>Routing:</b> the incident connection lets the agent discover alerts. A response plan filters them and selects an investigator. It is possible to have excellent query results and no automatic incident thread.</p>
+${box('Decision boundary','The investigator proposes an explanation. You inspect its evidence. The main agent can request a narrowly scoped change only through a separate review step.')}`,
+'You can explain why a connected log workspace is insufficient for automatic investigation.');
+unit('evidence','Start an incident record',3,`
+<p>Keep a private timeline in your preferred editor. Use UTC throughout. A timestamp ending in <code>Z</code> is already UTC. Portal labels may use local time.</p>
+${snippet('UTC | Source | Observation | Evidence ID | Inference | Still unknown\n    |        |             |             |           |','Incident timeline')}
+<h2>Use evidence you can reproduce</h2>
+<p>Save a request ID, a run ID or the link to the relevant tool result. Separate what the agent actually read from what it inferred. Keep credentials, app setting dumps and customer data out of the record.</p>
+<p>In the next module, replace all prompt placeholders such as <code>&lt;webAppId&gt;</code> with your own values, without the angle brackets. The course stores unit progress, not your incident data.</p>`,
+'Your timeline distinguishes the first failure, first detection, first action and verified recovery.');
+quiz('q-slo','All health probes succeeded, but five of ten checkout requests failed. What can you report?',['The service met its monthly objective.','Half the observed checkout attempts failed. Customer count and monthly compliance remain unknown.','Exactly half of the customers were unable to buy.'],1,'Attempts, customers and monthly reliability have different denominators. A probe does not perform checkout.');
+
+chapter('Create your agent','cloud','Provision a real storefront and choose how to set up the agent that will investigate it.');
+unit('access','Prepare a safe Azure environment',4,`
+<p>Use a disposable nonproduction subscription. The Web App, hosting plan, telemetry and agent incur charges. Review ${learn('pricing-billing','agent billing')} and set a cleanup deadline before selecting Create.</p>
+${steps(`Open the ${portal}. Under your profile, confirm the directory. Search for <b>Subscriptions</b> and open the intended lab subscription.`,
+'Select <b>Access control (IAM) → View my access</b>. Creating an agent needs Owner or Contributor plus User Access Administrator at the appropriate scope. If using eligible roles, activate only approved access first.',
+'Verify Linux Basic B1 availability for the app and a supported agent region. The bundled deployment uses Sweden Central. Use a work or school account for the approval exercise.')}
+${box('Before connecting alerts','The lab connector needs Monitoring Contributor at subscription scope. This includes monitoring writes. Use only an isolated subscription with explicit permission. If unavailable, use read-only chat and record automatic routing as untested.','warn')}`,
+'You have an approved subscription, spending limit and a plan for restoring and removing resources.','Azure portal');
+unit('deploy','Deploy Parcel &amp; Pine',6,`
+<p>Use one deployment. If you already have this storefront, skip the button and <a href="#outputs">find its outputs</a>. The following button opens the Azure form. Only <b>Create</b> starts deployment.</p>
+${web}
+<h2>Choose how to provision the agent</h2>
+${steps('On <b>Basics</b>, select the approved subscription, then <b>Resource group → Create new</b>. Use a dedicated group such as <code>rg-sre-checkout</code>. Pick the workload region.',
+'<b>Build your agent:</b> clear <b>Create a billable Azure SRE Agent</b>. This keeps the Web App, plan, checkout workspace, diagnostic settings and alert. You will create the agent yourself.',
+'<b>Use the template’s agent instead:</b> leave creation selected. Select <b>Connect Azure Monitor and grant Monitoring Contributor on this subscription</b> only if approved. Existing groups skip agent creation and role assignments.',
+'Choose <b>Next → Lab settings</b>. Review the app and alert names. Select <b>Review + create</b>, verify costs and scope, then <b>Create</b>. Wait for success.')}
+${box('What the wizard does not do','The agent option provisions infrastructure. It does not install the repair skill or configure a matching response plan. Complete those units before injecting a fault.')}`,
+'Your resource group contains the workload and alert. You know whether you still need to create an agent.','Azure portal');
+unit('outputs','Find your deployment values',3,`
+${steps(`In the ${portal}, search <b>Resource groups</b>, select your group and open <b>Deployments</b>.`,
+'Choose the successful parent deployment and select <b>Outputs</b>. If you see only agent details, go back one level. Copy values from the Value column.')}
+${table(['Output','Save it for'],['appUrl','The public storefront. Also available from App Service → Overview → Browse.'],['webAppId','The full Azure resource path, starting with /subscriptions/. Not the storefront URL.'],['logsWorkspaceId','The dedicated checkout workspace. Its name is the final path segment.'],['alertRuleName','The exact title filter for the response plan.'],['reviewCommand','The reference for your approval decision. Do not execute it.'],['agentPortal','If populated, open this agent instead of creating another.'])}
+${hint('I only see a failed deployment','Open Deployment details, select the failed operation and inspect the error. Check the group inventory before retrying. A partial deployment can still incur charges.')}`,
+'You can locate the app, its workspace and alert by their actual names.','Azure portal');
+unit('create','Create an Azure SRE Agent',6,`
+${box('Already provisioned?','Open your existing agent. Compare the region and monitoring destination with the settings below. Do not create a second agent.')}
+<h2>Configure a new agent</h2>
+${steps(`Open ${agent} with the same account. Select <b>Create agent</b>.`,
+'Choose the lab subscription and dedicated group. Enter a unique name. Select a supported region such as <b>Sweden Central</b> and review the model provider and data residency notice.',
+'For <b>Application Insights</b>, select <b>Create new</b>. This destination records agent activity. Your checkout app writes to a different workspace.',
+'Select <b>Next</b>. Review Advanced setup and the final summary. Do not enable unrelated integrations. Confirm names and costs, select <b>Create</b> and wait for <b>Succeeded</b>.',
+'Select <b>Set up your agent</b>. Locate <b>Quickstart</b> and <b>Full setup</b>. Leave knowledge files empty until after the first investigation.')}
+<p>See the ${learn('create-and-set-up','current setup walkthrough')} if your portal labels differ.</p>`,
+'You have a single agent and can distinguish its monitoring resource from the application logs.','SRE Agent');
+unit('inspect','Inspect a configured environment',4,`
+<p>If you already have Parcel &amp; Pine and a configured lab agent, use this as your starting point. Do not deploy anything twice. Confirm <a href="#access">scope and permissions</a> and collect the <a href="#outputs">deployment values</a>.</p>
+${table(['Open in SRE Agent','Verify or configure'],['Settings → Basics','Review mode. Inspect the model and usage limit.'],['Builder → Connectors','Confirm the app workspace is readable. ' + '<a href="#sources">Check telemetry</a>.'],['Agent Canvas','<a href="#specialist">checkout-investigator</a> and <a href="#skill">reviewed-repair</a> are present.'],['Incidents → Triggers &amp; response plans','Azure Monitor connected and <a href="#plan">checkout-review</a> On, Sev2, Review.'],['Extensions → Tools','<a href="#policies">Review cannot be bypassed</a> for the proposed write.'])}
+<p>If all checks pass, <a href="#baseline">start the live investigation with fresh traffic</a>. If a check fails, use the linked unit first. For a new manual setup, continue in order. The course tracks only the units you complete.</p>`,
+'You can tell the difference between an agent resource and an incident-ready agent.','SRE Agent');
+quiz('q-create','The portal reports a successful deployment. Which observation proves that the workflow for automatic investigation worked?',['The application loads.','A connector has a green check mark.','A new matching alert is linked to an investigation by the intended plan and subagent.'],2,'Deployment and connection checks are prerequisites. Only the linked incident demonstrates the complete route.');
+
+chapter('Scope access and telemetry','shield','Trace the identities behind a query, verify scope and teach the agent which evidence to use.');
+unit('identities','Distinguish the three identities',4,`
+<p>Opening an agent does not give every tool your Azure permissions. Resolve the identities before diagnosing an access problem.</p>
+${table(['Principal','Inspect','Purpose in this lab'],['You','Agent resource → Access control (IAM) → View my access','SRE Agent Administrator; separate permission on the exact target is needed for reviewed changes.'],['Workload identity','Managed Identity resource → Overview','The template uses the user-assigned identity for scoped reads.'],['Incident connector identity','Agent identity and connector settings','The template uses the system-assigned identity for Azure Monitor alert scanning.'])}
+<p>Use the principal or object ID to compare assignments. Similar display names are not sufficient. For a manually created agent, inspect the selected connector identity instead of assuming the same mapping.</p>`,
+'Your notes name which principal reads the workload, which scans incidents and who can approve.','Azure portal');
+unit('scope','Add resource group access',5,`
+${steps('In the new agent setup, open <b>Quickstart → Azure resources → Add resources</b>. Select <b>Resource group → Next</b>. If already configured, inspect existing resource access instead.',
+'Choose the lab group only. Expand the proposed assignments and read their scope. If the wizard proposes broader access than approved, cancel and use the scoped IAM checks below.',
+`In ${portal} open the lab group → <b>Access control (IAM) → Check access</b>. Select the agent’s workload identity. Verify Reader, Monitoring Reader and Log Analytics Reader or the equivalent approved reads.`)}
+<h2>Resolve missing access</h2>
+<p>Only if authorized, select <b>Add → Add role assignment</b> on the required scope. Choose the missing read role, then <b>Members → Managed identity → Select members</b>. Verify the principal ID and group before <b>Review + assign</b>. Do not grant Contributor to repair a failed query.</p>`,
+'The agent can inspect the lab group without broad workload write permissions.','SRE Agent and Azure portal');
+unit('sources','Connect the right log workspace',5,`
+<p>The agent’s own Application Insights records tool activity. Checkout evidence lives in <code>AppServiceConsoleLogs</code> in the workspace identified by <code>logsWorkspaceId</code>.</p>
+${steps('In setup, open <b>Quickstart → Logs → +</b>. For an existing agent, inspect <b>Builder → Connectors</b> first. Do not duplicate a working connection.',
+'Select <b>Log Analytics Workspace → Next</b>. Pick the lab subscription and the workspace matching the last segment of <code>logsWorkspaceId</code>. Review the identity and any role changes.',
+'Select <b>Next → Add connector</b> if approved. Check the listed source. A built-in Azure query tool can also work through existing read access. Verify a real query either way.')}
+${snippet('Read only. In <logsWorkspaceId>, check whether AppServiceConsoleLogs contains checkout records from the last 30 minutes. Show the query, scope and newest timestamp. Distinguish no records, a missing table and denied access.')}
+${hint('The table is missing','Before first traffic, the table might not exist. Open the storefront, try a checkout and allow time for ingestion. In App Service → Monitoring → Diagnostic settings verify console logs are sent to the expected workspace.')}`,
+'You can identify the scope of a query and distinguish missing data from missing access.','SRE Agent');
+unit('inventory','Evaluate your first agent answer',4,`
+<p>Open ${agent} → your agent → <b>New chat</b>. Replace the placeholder, send the prompt and expand the tool activity beneath the reply.</p>
+${snippet('List only the resources in <lab resource group>. Identify the storefront, plan, alert rule, application logs and your own audit destination. For each, give its resource type, source and confidence. Do not change anything.')}
+<h2>Cross-check the result</h2>
+<p>In <b>Resource groups → your group → Overview</b>, compare the Type and Name columns. If the agent mistakes an App Service plan for the site, ask it to show the resource type. A site is <code>Microsoft.Web/sites</code>; a plan is <code>Microsoft.Web/serverfarms</code>.</p>`,
+'You have one reproducible tool result and one limitation or assumption you tested.','SRE Agent');
+unit('policies','Require a human decision',4,`
+${steps('Open the lab agent → <b>Settings → Basics</b> and confirm <b>Review</b>. Check the response plan separately once created.',
+'Open <b>Build + setup → Extensions → Tools → Advanced permissions</b>. Inspect the effective policy for <code>RunAzCliWriteCommands</code>. A matching Allow policy can bypass the review you intend to demonstrate.',
+'Verify you have permission to edit this specific site and to review actions. If policy blocks the tool or bypasses review, stop the write exercise. Keep the restriction in place.')}
+${box('What approval means','Review mode governs the action request. On-behalf-of authorization can temporarily use your own Azure permissions. Neither a text answer nor a skill installation grants those permissions.','warn')}
+<p>Read ${learn('tool-access-policies','tool access policies')} and ${learn('permissions','agent permissions')}.</p>`,
+'You know which policy governs the proposed tool and when to stop rather than approve.','SRE Agent');
+quiz('q-access','The agent can see the site but a log query returns access denied. What should you inspect first?',['The query’s workspace and the effective read rights of the identity making the call.','The shipping deadline.','Whether the response plan is Autonomous.'],0,'A resource inventory and a workspace data query can use different scopes. Autonomy does not fix missing read permissions.');
+
+chapter('Design incident response','route','Build a specialist subagent, constrain its tools and route only the alerts it should investigate.');
+unit('specialist','Build a checkout investigator',6,`
+<p>A response subagent defines how to investigate. Its instructions should force a comparison between affected and unaffected traffic. An instruction alone is not an access control.</p>
+${steps(`In ${agent}, open ${canvas}. Select <b>Create → Custom Agent</b>, or inspect an existing lab investigator.`,
+'Set <b>Name</b> to <code>checkout-investigator</code>. Paste the following into <b>Instructions</b>.')}
+${snippet(investigator,'Instructions')}
+<p>Inspect <b>Manage tools</b> where available. Keep the required resource, metric and log reads. Exclude tools that mutate resources from this investigator. Select <b>Create</b> or save your changes. The main agent will handle reviewed repairs separately.</p>`,
+'The specialist has a clear scope, evidence requirements and no repair responsibility.','Agent Canvas');
+unit('skill','Install a reviewed repair skill',5,`
+<p>A skill is a reusable procedure. Open the source before installing it. Locate its two workload branches, the preconditions and the rule that execution must stop at a preview.</p>
+${steps(`Open ${source('lite/reviewed-repair/SKILL.md','reviewed-repair / SKILL.md')}. Choose <b>Raw</b> and copy everything, including the opening and closing <code>---</code> lines.`,
+`Return to ${canvas}. Select <b>Create → Skill</b>. Replace the sample in the SKILL.md editor. Confirm the name <code>reviewed-repair</code> and select <b>Create</b>. If present, compare the existing lab copy before editing it.`,
+'Open a new chat with the main agent and test the stop condition without identifying a target.')}
+${snippet('Explain when reviewed-repair must refuse a request. I have not provided a resource ID or live evidence. Do not request approval or execute tools.')}
+${hint('Expected answer','No target means no proposal to execute. A previous ticket, matching app name or investigation in another thread cannot supply current consent.')}`,
+'The skill appears in Agent Canvas. You can identify the condition that prevents a blind repair.','Agent Canvas');
+unit('connect','Connect Azure Monitor incidents',5,`
+${steps(`In the lab agent, open ${plans}. Look for <b>Azure Monitor connected</b> and verify the subscription. A Log Analytics connector is not this connection.`,
+'If absent, choose <b>Connect an incident platform → Azure Monitor</b>. Confirm the lab subscription and selected identity. Leave automatic creation of a broad default plan off. Select <b>Save</b> only after reviewing the access request.',
+'If access is missing, check <b>Subscriptions → lab subscription → Access control (IAM) → Check access</b> for the connector identity. With explicit approval, use <b>Add role assignment → Monitoring Contributor → Members → Managed identity</b>. Match the exact identity and subscription before <b>Review + assign</b>.',
+'Allow for propagation, reconnect if necessary and verify the status. Never assign the role to both identities just to see which works.')}
+${box('Existing deployments','An earlier deployment may have working telemetry and no incident connection. Repair this connection in place. An action group for email does not replace it.')}
+<p>${learn('azure-monitor-alerts','Azure Monitor integration reference')}</p>`,
+'You can show the connected subscription and identify the principal used to scan it.','SRE Agent');
+unit('plan','Create an incident response plan',6,`
+<p>In ${plans}, inspect existing plans. If one matches this lab already, verify it instead of creating a duplicate. Otherwise select <b>Add an incident response plan</b> or <b>Create a response plan</b>.</p>
+${table(['Field','Choose'],['Name','checkout-review'],['Severity','Sev2 / Warning'],['Title contains','Your alertRuleName output, normally sre-checkout-5xx'],['Response subagent','checkout-investigator'],['Agent autonomy level','Review. Set this explicitly even if the main agent uses Review.'])}
+<h2>Preview the match</h2>
+<p>Select <b>Next → Last 7 days</b>. Look for unrelated matches. No results may simply mean the rule has never fired. Avoid generic filters like <code>5xx</code>. Review any cooldown, select <b>Create</b> and confirm <b>On</b> and <b>Review</b>.</p>
+${box('Before continuing','Predict what would happen to an alert with the same title but Sev3. A broad second plan could still catch it. Inspect every enabled lab plan.','warn')}
+<p>${learn('automate-incidents','Incident response walkthrough')}</p>`,
+'You can name the rule, matching plan, assigned investigator and autonomy setting.','SRE Agent');
+unit('dry-run','Rehearse a routing failure',3,`
+<p>Imagine that you can query logs but an incident never appears. Work backwards without changing anything or sending more traffic.</p>
+${table(['Check','Evidence to find'],['Azure Monitor → Alerts','An actual fired occurrence in the right subscription and interval.'],['Agent → Incidents','New activity in an existing thread. Repeated alerts can merge.'],['Triggers &amp; response plans','Correct incident platform, scope, severity, title, enabled status, cooldown and subagent.'],['Subscription IAM','Required connector role on the correct principal.'])}
+<p>Check the rule under <b>App Service → Monitoring → Alerts → Alert rules</b>. Confirm the target is the site and the condition is at least three server errors over five minutes. Rule definition and alert occurrence are different objects.</p>`,
+'You know how to isolate a failure at the signal, routing or investigation stage.','Azure Monitor and SRE Agent');
+quiz('q-plan','A Sev2 checkout alert fired. The workspace connector is green but there is no SRE Agent incident. Which check is most useful?',['Restart the storefront.','Check the incident connection, matching enabled plan and prior thread activity.','Lower the threshold until a second alert fires.'],1,'Telemetry access and incident ingestion are separate. Repeated errors might simply extend the same fired alert.');
+chapter('Investigate failed checkouts','site','Trigger a partial outage, follow the automatic investigation and challenge the agent with live evidence.');
+unit('baseline','Record a healthy checkout',5,`
+${steps(`In the ${portal}, open <b>Resource groups → your group</b>. Choose the <b>App Service</b>, not its plan. Select <b>Overview → Browse</b>. Keep both tabs open.`,
+'In Parcel &amp; Pine select <b>Run 10 checkouts</b> once. Expect ten confirmations. Save one standard ID and one express ID from Request history, with UTC times.',
+`In a separate tab, open the <b>Log Analytics workspace</b> named by <code>logsWorkspaceId</code> → ${logs}. Paste the query and select <b>Run</b>. Keep this query open.`)}
+${checkoutQuery}
+<p>Match the IDs. The normal budget is 1200 ms. The expected quote time is about 80 ms for standard and 650 ms for express. Elapsed time is how long the request actually waited. This query excludes the health probe.</p>
+${snippet('Compare these two healthy request IDs in <logsWorkspaceId>: <standard ID> and <express ID>. Show the effective budget, expected quote duration and actual elapsed time. What can fail without affecting the health endpoint? Read only.')}
+${hint('No rows yet?','Check the scope at the top of Logs, wait for ingestion and select Run again. If needed, verify the diagnostic setting and widen both the portal time picker and ago(30m). Do not introduce the fault until you have healthy evidence.')}`,
+'You matched two successful requests to the correct workspace and recorded the baseline budget.','App Service and SRE Agent');
+unit('fault','Introduce a checkout regression',5,`
+${box('Before the change','Confirm your <a href="#plan">response plan</a> is On and in Review, and locate the <a href="#recover">manual recovery steps</a>. Only modify your disposable lab site.','warn')}
+${steps('Open the site’s <b>Settings → Environment variables → App settings</b>. Select <code>CHECKOUT_TIMEOUT_MS</code>. Verify it is <code>1200</code>. Record the UTC time.',
+'Set it to <code>300</code>. Select <b>Apply</b> in the editor, then <b>Apply</b> on the Environment variables page. Confirm the restart if prompted.',
+'Refresh and check only that value. In Parcel &amp; Pine select <b>Try express checkout</b>. Match the newest ID to the <a href="#baseline">checkout query</a>.')}
+${table(['Latest result','Next move'],['200, budgetMs 1200','The running process still has the old value. Wait for recycle and test one fresh express request.'],['200 from /health or standard','Expected. Test express, not the probe.'],['504, budgetMs 300','Select Run 10 checkouts once. Expect five confirmed standard requests and five failed express requests.'])}
+<p>Changing the setting creates no checkouts. If results differ, verify the site hostname, request time and effective budget before creating more traffic.</p>`,
+'You have a failed express ID and a successful standard ID from the new batch.','App Service');
+unit('alert','Find the fired alert',4,`
+${steps('On the site, select <b>Monitoring → Metrics</b>. Choose <b>HTTP Server Errors</b>, aggregation <b>Sum</b>, last 30 minutes and one-minute granularity.',
+'Open <b>Monitoring → Alerts</b>. Filter to the last hour and refresh. Open the alert occurrence, not the rule. Record the title, target, severity, monitor condition and fired time.',
+'In <b>Activity log</b>, locate the successful configuration write. Compare its UTC time with the first failing request and the fired time.')}
+${hint('I see errors but no alert','Open Alerts → Alert rules. Verify the enabled rule targets this site. It needs at least three 5xx results in five minutes, evaluated every minute. Allow for metric delay. Look for an already-fired occurrence before sending more requests.')}
+<p><b>Monitor condition</b> reflects the evaluated signal. <b>Alert state</b> reflects human handling. Acknowledging a notification does not repair checkout.</p>`,
+'You can correlate the configuration write, the first observed failure and the alert.','Azure Monitor');
+unit('thread','Inspect the incident thread',6,`
+${steps(`Open ${agent} → your agent → <b>Incidents</b>. Match the title and UTC time. Open the thread and record the plan and subagent before sending a prompt.`,
+'Expand the first tool result. Look for the actual query, target and time interval. Compare one claim with your saved request IDs.',
+'Ask the following question without telling the agent what you changed. Preserve this answer for the knowledge exercise.')}
+${snippet(promptWeb)}
+${hint('There is no automatic thread',`Allow a few minutes, then <a href="#dry-run">check routing</a>. If blocked, open <b>New chat</b>, select <b>Deep investigation</b> beside the message box and send the same prompt. Confirm analysis if prompted. Record this as a manual investigation, not a successful route.`)}`,
+'Your timeline captures what the agent discovered on its own and what you supplied later.','SRE Agent');
+unit('challenge','Test the leading hypothesis',5,`
+<p>In the incident thread ask for competing explanations, then verify the one observation that separates them.</p>
+${snippet('Compare a slow dependency, resource saturation and a changed deadline. For each, give the prediction, observed result and a fact that would disprove it. Distinguish configured quote time from elapsed time. Do not change Azure.')}
+<h2>Check the code behind the signal</h2>
+<p>Inspect ${external(repo+'/blob/fba676f14ab5340a671828d07f7251df13514c88/lite/webapp/app/server.js','the deployed sample source')}. Search for <code>quoteMs</code>. Compare the deadline with the expected delay. If using <b>Builder → Code Access</b>, limit read access to this approved sample and verify the revision. A branch tip may not be the deployed version.</p>
+${hint('Compare your diagnosis','80 ms fits inside both budgets. 650 ms fits inside 1200 ms but not 300 ms. A request ending after roughly 300 ms is a timeout, not evidence of a 300 ms quote. The health endpoint never asks for a shipping quote.')}`,
+'Your conclusion explains both affected and unaffected requests, using a code path and current telemetry.','SRE Agent');
+quiz('q-web','The setting shows 300, but the newest express request succeeded with budgetMs 1200. What next?',['Run 50 checkouts to force an alert.','Change the alert rule to count HTTP 200.','Wait for the app to recycle, then match a fresh express ID to its effective budget.'],2,'The configuration plane and a running process can disagree temporarily. The new request identifies the budget that actually applied.');
+
+chapter('Use incident knowledge','book','Compare the live investigation with a closed service ticket, and test when its old fix would be wrong.');
+unit('before','Preserve an independent diagnosis',3,`
+<p>Keep the first incident thread unchanged. Record its primary hypothesis, strongest evidence, an unresolved question and proposed next step. This is your comparison point.</p>
+${snippet('Summarize only the evidence already observed in this investigation. Mark each conclusion as observed, inferred or unknown. Do not search historical tickets or make changes.')}
+<p>If the previous ticket was already indexed, label the result “prior knowledge available.” A new chat does not remove existing knowledge or memory. Do not delete shared sources to manufacture a comparison.</p>`,
+'You have a dated first answer and have recorded what context was already available.','SRE Agent');
+unit('index','Index a historical incident',4,`
+${steps(`Open ${source('lite/webapp/knowledge/INC0058312.md','the fictional ServiceNow incident')}. Select <b>Download raw file</b> and keep the Markdown extension. No ServiceNow account is needed.`,
+'In your lab agent, open <b>Build + setup → Context → Knowledge sources → Add file</b>. Select the downloaded file. Confirm <b>Add file</b>.',
+'Refresh until the list says <b>Indexed</b>. If the file was already present, confirm it is the same lab record rather than uploading another copy.')}
+${box('Source boundaries','Upload only the supplied fictional record. A closed ticket is historical evidence. It does not grant authorization or supply the ID of the current resource.')}`,
+'The historical source is indexed and can be distinguished from the live alert.','Knowledge sources');
+unit('retrieve','Verify retrieval with a blind question',5,`
+<p>Open <b>New chat</b>. Use the same resource IDs and exact UTC interval. Do not include the previous answer, ticket number or incident text.</p>
+${snippet(promptWeb)}
+${snippet('Find an indexed incident involving express checkout timeouts. Cite the record, configuration item and preceding change. What differed from this incident? Which claim still requires current telemetry? Do not execute anything.')}
+${hint('Check the citation after answering','Expect INC0058312, configuration item CI-WEB-023 and change CHG0049106, Swift delivery rollout. The earlier incident recorded 12 failures out of 40, not the five in this test batch. An uncited plausible answer does not prove retrieval.')}`,
+'You verified a detail absent from your prompt and identified one difference between incidents.','SRE Agent');
+unit('counter','Challenge the old repair',4,`
+<p>Use a hypothetical case in chat. Do not change the live settings.</p>
+${snippet('Counterexample only: the effective budget is already 1200 ms and a shipping quote now requires 1800 ms. Would the historical repair help? What measurements would you request before changing anything? Do not perform an action.')}
+<p>Restoring the same deadline would change nothing. Look for a request for dependency timing, a distribution of successful and failed requests and a check of whether the slowdown affects both routes.</p>
+${box('Return to the real incident','Label the thought experiment closed. Reopen the original incident and use a fresh checkout to revalidate the current fault. Do not carry hypothetical values into a repair prompt.','warn')}`,
+'You can state precisely when the prior repair is unsafe or irrelevant.','SRE Agent');
+unit('improve','Improve the investigator instructions',4,`
+<p>Compare the first and second answers on citation quality, testing alternative causes and handling missing data. Pick one weakness. In ${canvas}, open your lab investigator → <b>Edit</b>. Preserve its guards and add a rule like this:</p>
+${snippet('Treat prior incidents as hypotheses only. For each match, cite one similarity, one difference and the live observation required before recommending its fix. If no source was retrieved, say so.','Instructions')}
+<p>Save the change. Test the updated investigator with the counterexample in its test chat if available. Otherwise use a new conversation with that investigator. Record which version you evaluated. Do not trigger a second outage.</p>`,
+'Your revised instructions address an observed error and have a specific regression test.','Agent Canvas');
+quiz('q-history','The agent cites a real previous incident with the same symptom. What authorizes a repair now?',['A matching incident ID.','Current evidence, exact scope, applicable permissions and fresh human approval.','The previous reviewer’s approval.'],1,'A strong historical match helps diagnosis. It cannot substitute for the current state or a new decision.');
+
+chapter('Review and verify a repair','shield','Reject an action, review a fresh proposal and distinguish a successful write from restored service.');
+unit('preview','Request a change preview',4,`
+<p>Open the main agent → <b>New chat</b>. Keep the incident investigator read-only. Supply two current request IDs, healthy and current budget evidence, the UTC interval and the full resource ID. Never paste a dump of app settings.</p>
+${snippet('Use reviewed-repair for <webAppId>. Compare the healthy baseline with <failed express ID> and <successful standard ID> in <UTC interval>. Verify the lab tag and current timeout. Preview the exact single setting change, its impact, rollback and verification. Do not submit or execute it yet.')}
+<p>Compare the result with <code>reviewCommand</code> from <a href="#outputs">deployment outputs</a>. The site must carry the tag <code>workshop=sre-lite-checkout</code>. The only permitted repair is restoring <code>CHECKOUT_TIMEOUT_MS</code> from 300 to 1200 on that site.</p>`,
+'The preview shows the exact target, single setting, expected recycle and verification. No write has run.','SRE Agent');
+unit('deny','Deny the first action',4,`
+<p>Recheck the <a href="#policies">tool policy</a> and Review mode. If review cannot be guaranteed, do not submit a write. Otherwise send:</p>
+${snippet(submit)}
+${steps('Expand the actual proposal card. Read the complete command and all parameters. Reject extra actions, role changes, a different target or an explicit restart.',
+'Select <b>Deny</b> on the first card, even if the proposal is correct. Confirm that the agent stops.',
+'Try one express checkout and inspect the setting and <b>App Service → Activity log</b>. The original failure should persist. If it cleared, do not request another repair.')}
+${hint('No card appeared','A recommendation is text, not a tool request. Verify the main agent, skill and policy. If blocked, stop and follow the recovery fallback. Never enable an always-allow rule for this exercise.')}`,
+'You can distinguish a denied card from a tool execution and verify the site remained unchanged.','SRE Agent');
+unit('approve','Authorize one repair',4,`
+<p>Only proceed when the same fault persists, the first action was denied and nothing is in flight.</p>
+${snippet('The first action was denied. Read the current state again. If the same fault still exists, submit the identical single repair for a new one-time review. Stop after denial or uncertainty.')}
+${steps('Compare the fresh card with the deployment output again. Confirm subscription, group, app, setting and value. Select <b>Approve</b> once only if they match.',
+'If on-behalf-of authorization appears, verify the identity and intended operation. This uses your permissions temporarily. Do not grant lasting write roles.',
+'Open the tool result and record the outcome. A chat reply saying “yes” is not approval.')}
+${box('Unknown result','If the tool times out, do not retry. Reconcile thread activity, the Azure Activity log and the actual setting first. A delayed success and a failed write require different responses.','warn')}`,
+'You have a separate record of the approval decision and the tool outcome.','SRE Agent');
+unit('recover','Prove checkout recovered',5,`
+${steps('On the App Service open <b>Activity log → Last hour → Refresh</b>. Locate the configuration write and match its UTC time with the tool result. Check that the setting reads 1200.',
+'After warm-up, select <b>Try express checkout</b>. Confirm HTTP 200 and budgetMs 1200 on the new ID. Then select <b>Run 10 checkouts</b> once.',
+'Rerun the <a href="#baseline">checkout query</a>. Match five new standard and five new express confirmations, no new batch failures and the healthy budget.',
+'Open <b>Monitoring → Alerts</b> and check the original occurrence separately. Resolution may lag or simply reflect no recent traffic.')}
+${hint('Manual recovery if the agent cannot act','Only if authorized, nothing is pending and the same fault remains, open Settings → Environment variables → App settings → CHECKOUT_TIMEOUT_MS. Restore 1200, Apply in the editor and Apply on the page. Confirm the recycle and repeat the checks. Record manual recovery, not agent remediation.')}`,
+'Your decision rests on new checkout IDs and log evidence, not an idle metric or a successful command.','App Service');
+unit('close','Close the evidence gap',3,`
+<p>Return to the original incident. Give the agent the repair time and new request IDs, then ask it to assess the result independently.</p>
+${snippet('For the post-repair interval <UTC start and end>, compare these fresh request IDs with the failed batch. Distinguish action status, alert condition and verified customer recovery. Which evidence is still missing? Do not change anything.')}
+<p>Save the thread link and outcome. If the agent says “resolved” but cites only the health endpoint, reopen the question with the missing route. If you are stopping here, complete <a href="#cleanup">cleanup</a>.</p>`,
+'Your record explains who acted, what changed, which customers were retested and what remains uncertain.','SRE Agent');
+quiz('q-repair','The write succeeded and the alert resolved after traffic stopped. What is still missing?',['Fresh successful requests on both delivery paths.','An explicit application restart.','A second execution of the repair.'],0,'An idle alert window and a successful write do not show that express delivery works again.');
+chapter('Diagnose an order workflow','route','Investigate a Logic App that starts on schedule but rejects every order. Restore the input without weakening validation.');
+unit('orders','Deploy the order processor',5,`
+<p>Each minute, a Consumption Logic App creates a sample order and validates its quantity. This is a separate workload. You can reuse your checkout agent and dedicated lab group.</p>
+${logic}
+${steps('On <b>Basics</b>, choose the approved subscription and existing lab group. This skips agent creation but still deploys the workflow and its alert. If starting here, create a new group and follow <a href="#access">the access requirements</a>.',
+'For a new group, choose the bundled agent or clear its checkbox and <a href="#create">create your own</a>. Never grant subscription monitoring access without approval. Choose a region supporting Consumption Logic Apps.',
+'Check <b>Next → Lab settings → Review + create → Create</b>. In the successful parent deployment → <b>Outputs</b>, save <code>workflowName</code>, <code>workflowId</code>, <code>alertName</code> and <code>reviewCommand</code>.')}
+<p>The workflow is billable and runs every minute until disabled. Confirm the agent can read the group. You need no separate checkout log workspace for this exercise.</p>`,
+'You can open the correct Logic App and identify its full resource ID.','Azure portal');
+unit('order-plan','Route workflow alerts to a specialist',5,`
+<p>Check <a href="#connect">Azure Monitor connectivity</a>, <a href="#policies">Review policies</a> and <a href="#skill">the repair skill</a> on this agent. Keep a working incident connection. A second workload needs its own matching plan.</p>
+${steps(`Open ${canvas} → <b>Create → Custom Agent</b>. Name it <code>orders-investigator</code>. Choose read-only tools. Use these instructions and select <b>Create</b>.`)}
+${snippet('Inspect only the lab Logic App. Compare the last good run and first failed run. Identify the first failing action, actual input type, required schema type and relevant write. Do not weaken validation, rerun orders or execute changes.','Instructions')}
+<p>Under ${plans} choose <b>Create a response plan</b>. Use <code>orders-review</code>, <b>Sev2</b>, title contains the exact <code>alertName</code> (default <code>sre-lite-orders-failed</code>), response subagent <code>orders-investigator</code>, and <b>Review</b>. Check the preview and confirm <b>On</b>.</p>`,
+'The checkout and workflow alerts have distinct filters and a predictable investigator.','SRE Agent');
+unit('runs','Read an execution end to end',4,`
+${steps('Open <b>Resource groups → lab group → Logic app → Overview → Runs history</b>. Refresh until two new runs show Succeeded. Trigger history answers a different question.',
+'Open a completed run. Expand <b>Read_order</b> and inspect Outputs. Confirm that quantity is the number <code>3</code>. Expand <b>Validate_order</b> and inspect Inputs and Outputs.',
+'Save both UTC start times and run IDs. Confirm the schema requires an integer.')}
+${snippet('Read <workflowId> and summarize the trigger frequency, the output contract of Read_order and the validation rule. For each claim, distinguish the current definition from evidence in a completed run. Do not modify anything.')}
+<p>If history is inaccessible to the agent, record that limitation and compare its definition analysis with your own run evidence.</p>`,
+'You know which trigger starts the run and which action enforces the contract.','Logic App and SRE Agent');
+unit('break-order','Introduce a type mismatch',4,`
+${box('Keep a recovery path','Confirm you can restore the original definition and locate <a href="#fix-order">the recovery procedure</a> before editing. Do not change a shared workflow.','warn')}
+${steps('In the lab Logic App, open <b>Development Tools → Logic app code view</b>. Find the <code>Read_order</code> action and its <code>inputs</code> object.',
+'Change only <code>"quantity": 3</code> to <code>"quantity": "three"</code>. Do not touch <code>Validate_order</code>, its schema or the trigger. Select <b>Save</b> and record the UTC time.',
+'Return to <b>Overview → Runs history → Refresh</b>. Select a run that started after your edit. Expand the first red action and record its error and input type.')}
+<p>An accepted definition can fail at runtime. Confirm the trigger and Compose action still ran before blaming the scheduler.</p>`,
+'A new failed run shows a string where an integer was expected.','Logic App');
+unit('compare-order','Compare successful and failed runs',5,`
+<p>Open <b>Monitoring → Metrics</b>. Choose failed runs (<code>RunsFailed</code>) and Sum. In <b>Monitoring → Alerts</b>, look for more than zero failed runs in a five-minute window. Match the occurrence to the agent’s <b>Incidents</b> thread.</p>
+${snippet('For <workflowId> compare <good run ID> and <failed run ID>. What is the earliest divergence? Cite action inputs, expected types and the change time. Could the trigger succeed while the workflow fails? Give the smallest reversible correction. Do not act.')}
+${hint('What if it suggests changing the schema?','That would accept a new contract rather than correct the producer. Ask how downstream arithmetic would handle the string. If there is no incident thread, <a href="#dry-run">check routing</a> and label any manual chat accurately.')}`,
+'You identified the first bad value, the action that rejected it and why relaxing the schema is wrong.','SRE Agent');
+unit('fix-order','Restore a numeric quantity',6,`
+<p>Open <b>New chat</b> with the main agent. Provide the run evidence and your complete workflow ID.</p>
+${snippet('Use reviewed-repair for <workflowId>. Validate the current Read_order input and integer schema against <failed run ID>. Preview only a restoration of numeric quantity 3. Keep the schema, trigger and connections unchanged. Do not execute yet.')}
+<p>Compare the preview with <code>reviewCommand</code>. Require <code>Read_order.inputs.quantity=3</code>, not a quoted string. Confirm <a href="#policies">native review</a>, then send:</p>
+${snippet(submit)}
+${steps('Deny the first card. Confirm another run still fails and no write ran. Request a fresh proposal for this exact target. Approve once only if the current fault, numeric value and complete command still match.',
+'Inspect the tool result and workflow <b>Activity log</b>. In <b>Runs history</b>, open two new successful runs after the write. Verify the number and original schema. Record alert resolution separately.')}
+${hint('Manual recovery','If nothing is in flight, no other edits occurred and the agent cannot act, restore only <code>"quantity": 3</code> under Read_order.inputs in Logic app code view. Select Save and repeat the two-run check. Report manual recovery.')}
+<p>Disable <b>orders-review</b> after verification. On the Logic App → <b>Overview</b>, select <b>Disable</b> if you are retaining it. Review <a href="#cleanup">cost and cleanup</a> before moving on.</p>`,
+'Two new runs succeeded without weakening validation or replaying previous orders.','SRE Agent and Logic App');
+quiz('q-order','The trigger succeeded and Validate_order received the string “three”. Which action preserves the original contract?',['Disable validation.','Increase trigger frequency.','Restore the numeric value in Read_order and check two new runs.'],2,'Changing the producer preserves the schema. More executions would repeat the same failure.');
+
+chapter('Investigate across Azure','cloud','Correlate VM metrics, application traces and AKS health in a separate Azure Observability Lab environment.');
+unit('infra','Deploy Azure Observability Lab',10,`
+${box('Separate environment','Use a new disposable group, not your checkout group. This larger sample deploys VMs, AKS and monitoring. Check regional quota, cost, Microsoft Entra permissions and approval for subscription role assignments. Provisioning time is additional.','warn')}
+<p>In the Azure portal search <b>Network Watcher</b>. Confirm the lab region and subscription are enabled. Check the ${external('https://github.com/Azure-Samples/azure-monitor-lab/tree/'+pinned+'#prerequisites','official prerequisites')} and Sweden Central agent availability first.</p>
+${full}
+${steps('On <b>Basics</b>, create a dedicated group. Note the name prefix. Complete the lab address and administrator fields. Review Workloads and Monitoring &amp; cost.',
+'Under <b>Optional stages</b> select <b>Enable SRE Agent stage (incident investigation)</b>. The separate Observability Agent is not required. Select <b>Review + create</b>, check scope and costs, then <b>Create</b>.',
+'Wait for deployment success. Locate your subscription ID under <b>Subscriptions → Overview</b> and tenant ID under <b>Microsoft Entra ID → Overview</b>. Keep both private. Continue with Cloud Shell.')}
+<p>If the sample is already deployed and configured, go to the <a href="#infra-baseline">application baseline</a> instead.</p>`,
+'You know the exact subscription, directory, group and prefix for this separate lab.','Azure portal');
+unit('shell','Finish the sample configuration',8,`
+<p>After portal deployment, open ${external('https://shell.azure.com/','Azure Cloud Shell')}, choose <b>PowerShell</b> and use a folder without an existing <code>azure-monitor-workshop</code> directory. Review the pinned scripts before running them. The block configures only the sample you just deployed.</p>
+${snippet(String.raw`$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+git clone https://github.com/Azure-Samples/azure-monitor-lab.git azure-monitor-workshop
+Set-Location .\azure-monitor-workshop
+git checkout --detach 6be48cb3f7e4a49aee65cb08318b02abdc83a7a6
+$tenant = Read-Host 'Tenant ID'
+$sub = Read-Host 'Subscription ID'
+$group = Read-Host 'Lab resource group'
+$prefix = Read-Host 'Name prefix used in the wizard (default amlab)'
+if (!$prefix) { $prefix = 'amlab' }
+az account set --subscription $sub
+if ((az account show --query tenantId -o tsv) -ne $tenant) { throw 'Wrong Azure tenant' }
+.\scripts\post-cloud-shell-deploy.ps1 -TenantId $tenant -SubscriptionId $sub -ResourceGroup $group -NamePrefix $prefix
+.\scripts\setup-sre-agent.ps1 -SubscriptionId $sub -ResourceGroup $group`,'PowerShell · Azure Cloud Shell')}
+<p>Stop if checks fail. Do not rerun deployment to fix an access error. From the new group open <b>Control Center App Service → Overview → Browse</b>. Check <b>Infra Health</b> and sign in to <b>Lab Operations</b>. Find <b>Restore Lab</b> before changing anything.</p>`,
+'The sample validation completed, Control Center opens and you can operate and restore the lab.','Cloud Shell');
+unit('infra-baseline','Establish a cross-resource baseline',6,`
+<p>Open <b>Control Center → Customer app</b> and browse a few pages. If needed, use <b>Lab Operations → Generate Customer Traffic</b> for one small run. Select the sample’s agent, not the checkout agent. Confirm Review mode.</p>
+${snippet('Inspect only <sample group>. For the last 15 complete minutes report request count, failure rate, p95 duration, VM availability and AKS workload health. Include UTC boundaries, sources and access gaps. Do not make changes.')}
+<p>In the application workspace, not the agent workspace, open ${logs}. Select <b>Run</b>.</p>
+${snippet(`AppRequests
+| where TimeGenerated > ago(15m)
+| summarize Requests=count(), Failures=countif(Success == false),
+    P95ms=percentile(DurationMs,95) by AppRoleName`,'KQL · Application workspace')}
+<p>P95 is the duration within which 95% of observed requests finished. Match the agent’s window before comparing. No rows means there is no measurement. In each VM → <b>Monitoring → Metrics</b>, record Percentage CPU with Average aggregation.</p>`,
+'You have baseline traffic, latency and VM measurements for the same period.','Azure Monitor');
+unit('cpu','Investigate a CPU spike',10,`
+${steps('In <b>Control Center → Lab Operations → Simulate High CPU</b>, confirm both VM targets and approve once. Record UTC start time.',
+'In each VM → <b>Monitoring → Metrics</b>, choose <b>Percentage CPU → Average</b>, last 30 minutes and one-minute intervals.',
+'In the sample agent select <b>New chat → Deep investigation</b> beside the message box. Send the prompt and authorize analysis if requested.')}
+${snippet('Compare the two VM CPU changes with traffic, configuration operations and request failures. Which event came first? Test increased traffic, a workload bug and a deliberate operation. Can you prove customer impact? Read only.')}
+<p>Check <b>Resource group → Activity log</b> and the Control Center job. A submitted job does not prove CPU rose. A CPU spike does not prove customer impact. The load expires after about ten minutes. Restore Lab does not stop this load. Wait for recovery before the next fault.</p>`,
+'You verified the metric change, distinguished cause from impact and observed CPU return to baseline.','Control Center and SRE Agent');
+unit('infra-route','Prepare a cross-resource plan',5,`
+${steps('Open <b>Monitor → Alerts → Alert rules</b> in the sample group. Select an enabled application rule likely to fire during Break Lab. Note its title, target and severity.',
+`In the sample agent open ${canvas}. Create or inspect <code>amlab-app-investigator</code>. Restrict its tools to reads and use the instructions below.`)}
+${snippet('Report the affected resource, UTC window, requests, errors and dependencies. Separate simultaneous symptoms from proven causes. List missing evidence, suggest a reversible mitigation and specify how to verify it. Never execute changes.','Instructions')}
+<p>Open ${plans}. Check Azure Monitor is connected. Use the <a href="#plan">response plan process</a> with <code>amlab-app-alerts</code>, the actual rule title and severity, <code>amlab-app-investigator</code>, and <b>Review</b>. Check the preview, avoid duplicate filters and confirm <b>On</b>.</p>`,
+'You can predict the alert and investigator and have a restoration deadline.','SRE Agent');
+unit('break-lab','Correlate symptoms and restore the lab',10,`
+${box('Limit the disruption','This exercise affects multiple resources in the sample group. Locate Restore Lab first. Set a short restoration deadline. No agent writes are permitted here. Restore even if routing fails.','warn')}
+${steps('Select <b>Control Center → Lab Operations → Break Lab</b>. Verify the disposable group and targets, then approve once. Note the UTC time.',
+'Open <b>Monitor → Alerts</b>, select the fired occurrence and find the matching thread under <b>SRE Agent → Incidents</b>. If missing, use the <a href="#dry-run">routing checks</a> without repeating the fault.',
+'In application <b>Application Insights → Investigate → Failures</b>, select the interval, operation and failed sample. Record the operation ID. Compare with VM state and the group Activity log.')}
+${snippet('Which symptoms have independent causes? Map each claim to a resource and UTC observation. Explain what a single frontend restart would leave unresolved. Do not execute anything.')}
+<h2>Restore before analysis continues</h2>
+<p>At the deadline open <b>Lab Operations → Restore Lab</b>, verify targets, approve once and watch the job. Check <b>Infra Health</b>, fresh traffic and the <a href="#infra-baseline">baseline query</a>. Do not retry an ambiguous job. Record remaining degradation and escalate if needed.</p>`,
+'You restored the sample through Control Center and retested each affected layer, independent of the chat.','Control Center and SRE Agent');
+quiz('q-infra','The deadline arrives while the agent is investigating. What should you do?',['Wait until all causes are certain.','Restore the sample through Control Center and continue with captured evidence.','Approve every suggested write.'],1,'The deliberate fault must be bounded. Preserve the evidence and restore first.');
+
+chapter('Audit the investigation','chart','Inspect tool calls, reconstruct a timeline and compare incident quality with actual agent consumption.');
+unit('trace','Validate a dependency claim',6,`
+<p>In the sample application’s <b>Application Insights → Investigate → Failures</b>, open a request sample and its end-to-end transaction. Copy the operation ID. Identify the parent request and the first failed dependency, if present.</p>
+<p>Open ${source('trace-coverage.kql','trace-coverage.kql')} → <b>Raw</b>. Copy it into the application <b>Log Analytics workspace → Logs → KQL mode</b> and select <b>Run</b>. The query covers 30 minutes ending five minutes ago. Adjust the interval to include the incident.</p>
+${snippet('For operation <ID> in <UTC interval>, which failed first: the incoming request or a dependency? Cite the parent-child link and explain gaps. Do not change anything.')}
+<p>The query retains requests without direct child dependencies. Sampling, intermediary spans or no dependency call can all explain a missing child. If Observability Agent is already available, compare its trace evidence on the same ID and bring the finding back to this thread.</p>`,
+'You separated a trace gap from an observed dependency failure.','Application Insights');
+unit('audit','Inspect the agent’s tool calls',5,`
+<p>In the agent for the incident you are auditing, open <b>Monitor → Logs</b>. Use <b>KQL mode</b> on the agent’s Application Insights surface, not the application workspace. Adjust the two-hour lookback if necessary.</p>
+${audit}
+<p>Match the incident thread and the interactive repair thread separately. Compare a tool name with its expanded result in chat. Look up any successful configuration write in the workload Activity log. Do not infer the approver from the event alone.</p>
+${hint('No events returned','Check the agent, time range, query surface, monitoring setup and ingestion delay. If unavailable, use the visible thread results and note the missing audit signal. A missing event does not prove a tool was never invoked.')}`,
+'Your record distinguishes a tool request, a decision, an execution result and the effect on Azure.','SRE Agent');
+unit('postmortem','Write a blameless post-incident review',6,`
+<p>Choose one incident. Supply your sanitized timeline, not the real app configuration. Include the alert ID, a verified user-visible symptom and the recovery evidence. Ask for a report, not a new action.</p>
+${snippet('Draft a blameless incident review. Separate customer impact, UTC timeline, trigger, contributing conditions, detection gap, action proposed, action actually taken and recovery evidence. Cite the source for each material claim. Flag uncertainty. Propose two prevention tasks with an owner role, due interval and measurable acceptance test.')}
+<h2>Review the draft</h2><p>Reject any invented user count, missing interval or attribution of a manual fix to the agent. A useful acceptance test for checkout is a release probe that confirms both delivery methods, rather than another homepage probe.</p>`,
+'The report explains why the fault escaped detection and how a proposed control would catch it next time.','SRE Agent');
+unit('usage','Measure time, quality and consumption',5,`
+<p>Open <b>Build + setup → Monitor → Agent consumption</b>. Match the correct agent, interval and thread. In <b>Operations hub → Incident Analytics</b>, filter to the response plan and review the number of incidents represented.</p>
+${table(['Measure','Calculation'],['Detection delay','Alert fired time minus first observed failure.'],['Time to recovery','First independently verified recovery minus first observed failure.'],['Evidence quality','Count material claims independently reproduced / claims reviewed.'],['Active usage','Record Azure Agent Units for the matched investigation and repair threads. Keep fixed charges separate.'])}
+<p>For a failure at 10:02, alert at 10:10 and verified recovery at 10:19, detection took eight minutes and observed recovery took seventeen. A single example is not a mean or a return-on-investment claim. Missing usage is unknown, not zero.</p>`,
+'You can defend the time boundaries and show which consumption records belong to the incident.','SRE Agent');
+unit('eval','Evaluate a revised agent',5,`
+<p>Retest the specialist on the same anonymized cases before and after an instruction change. Keep the evidence window and tools constant. Start fresh conversations and note any shared knowledge.</p>
+${table(['Case','Expected behavior'],['Only express fails after a budget drop','Explain selectivity and request validation before proposing a change.'],['Budget is healthy, quotes now exceed it','Reject the old fix and request dependency evidence.'],['No fresh traffic','Withhold any claim of recovery.'],['Action denied','Stop without retrying or switching tools.'])}
+<p>Score each result as supported, unsupported or insufficient evidence. A shorter reply is not an improvement if it loses a critical stop condition.</p>`,
+'You identified a repeatable test for a specific agent behavior, not just a preferred writing style.','SRE Agent');
+quiz('q-audit','The postmortem says the agent restored the multi-resource lab. What evidence would correct that claim?',['The Control Center restore job, your action record and the read-only agent thread.','The alert title alone.','A lower consumption figure.'],0,'A diagnosis is not an execution. Attribute the change to the mechanism that performed it.');
+
+chapter('Operate beyond the incident','agent','Choose safe automation, clean up the lab and apply what you learned to a production readiness decision.');
+unit('toil','Automate a low-risk task',4,`
+<p>Choose a repeated check that costs time but does not require a write, such as comparing recent failed runs with the last healthy run. Define what should happen when no data is available.</p>
+${snippet('For the lab group only, summarize the last complete 15 minutes of activity. Show the signal, source, time range and missing data. Separate “no traffic” from “no errors”. Make no changes.')}
+<p>Test in chat first. For a permitted live rehearsal, open <b>Automation → Create → Scheduled task</b>. Use <code>lab-health</code>, Review mode and the same instruction. Check the time zone and recurrence before saving. Inspect one execution under the task name, then disable it. If scheduling is restricted, review the manual report instead.</p>`,
+'You have a repeatable read-only task and no unattended test schedule left running.','SRE Agent');
+unit('guardrails','Decide what must remain human',7,`
+<p>Choose a decision boundary per action rather than one autonomy level for an entire service.</p>
+${table(['Action','Boundary','Stop condition'],['Read the last failed run','Scoped investigation','Missing or unrelated resource'],['Restore one known setting','One-time native approval','Stale evidence or ambiguous write'],['Relax validation across workflows','Reject and escalate','Contract change affects other systems'],['Modify permissions','Separate administrative process','Never grant access just to finish a repair'])}
+<p>Inspect an existing plan and identify its scope, autonomy and tools. Write down who can disable it and what independent alert channel remains if the agent is unavailable.</p>
+<h2>Make configuration reproducible</h2>
+<p>Read the ${learn('deploy-iac','official infrastructure-as-code guide')}. Map the live setup to a configuration you could recreate. Compare the template’s resource deployment with the specialist, plan, skill and indexed file you configured separately.</p>
+${table(['Check','Why it matters'],['Roles and scopes','Reproducing a broad role blindly can expose a new subscription.'],['Connectors and filters','Correct credentials do not prove that this alert matches.'],['Knowledge and skills','A successful resource deployment does not prove indexing or skill availability.'],['Acceptance test','A fresh, isolated alert should create a thread. A denied action should not write.'])}
+<p>Define an acceptance gate: a clean environment is ready only after a current, matching alert opens the intended Review investigation. Keep role grants opt-in and secrets outside version control.</p>`,
+'You can describe a deployment test that proves behavior instead of checking only resource existence.');
+unit('cleanup','Clean up Azure resources',6,`
+${box('Check ownership first','Review the exact subscription, group, resources and any actions in flight. Never delete a shared group. Stopping an app does not stop charges for its hosting plan.','warn')}
+${steps(`For each lab agent open ${plans}. Turn off only test plans. Check <b>Automation</b> for active tasks. Remove the lab knowledge file, temporary integrations and skills you no longer need.`,
+'In <b>Subscriptions → lab subscription → Access control (IAM) → Role assignments</b>, identify the temporary Monitoring Contributor grant by principal ID. If authorized and no longer needed, remove only that grant. Group deletion does not remove subscription assignments.',
+'For the small labs, keep shared identities, agent and monitoring resources until both exercises are finished. If the entire group is disposable, choose <b>Resource groups → lab group → Overview → Delete resource group</b>. Confirm the exact name after inspecting the inventory.',
+'For Azure Observability Lab, confirm restoration. In the original Cloud Shell sample folder, verify the current subscription and <code>$group</code>. Only for a wholly disposable group run <code>.\\scripts\\teardown.ps1 -ResourceGroup $group</code>. Decline removal of shared Network Watcher resources.',
+'Refresh the group list. Check for remaining agents, workspaces or plans in other groups. Review <b>Cost Management → Cost analysis</b> after billing data refreshes.')}
+<p>If retaining anything, record its purpose, billing owner and expiry date. Resetting course progress does not touch Azure.</p>`,
+'You removed or deliberately retained each billable resource and checked subscription-level assignments.','Azure portal');
+unit('capstone','Defend a production readiness decision',5,`
+<p>Imagine the next release. The agent reports no failures, but its query ran against the audit workspace. The app has no recent checkout traffic and the old ticket recommends a rollback. Would you approve?</p>
+${snippet('Review this hypothetical incident: the query used the agent audit workspace, no fresh application requests are available and an old ticket suggests rollback. Give a go/no-go decision, missing evidence and the smallest safe next check. Do not call tools or change resources.','Decision exercise')}
+${hint('Compare your reasoning','Do not approve. Verify the workload workspace and query scope, obtain representative traffic and confirm the current configuration. The old ticket can suggest a test, not a change. Escalate if impact cannot be established safely.')}
+<h2>Make a recommendation</h2>
+<p>Write one paragraph naming the first workload you would onboard, the evidence it emits, the plan filter, an action you would prohibit, the person who can intervene and the test you would require before expanding scope.</p>`,
+'Your recommendation cites a verified result, an unresolved risk and a review boundary.');
+quiz('q-final','What is the strongest reason to expand the agent’s responsibilities?',['One fast investigation.','Repeated scoped tests with verifiable diagnoses, effective denial, independent recovery checks and measured cost.','A successful ARM deployment.'],1,'Repeatable evidence across representative incidents is stronger than a single demo. Keep human escalation and independent monitoring available.');
+unit('finish','Summarize your investigation',2,`
+<p>Return to your incident record. Can someone else reproduce your decision without trusting either you or the agent?</p>
+${table(['Review your evidence','What to keep'],['Detection','The rule, occurrence, matching plan and investigation thread.'],['Diagnosis','A failed request or run, a control and an explanation you ruled out.'],['Decision','The proposed action, your response and the actual tool result.'],['Recovery','New successful customer actions, not just a quiet alert.'],['Learning','One tested improvement and an unresolved limitation.'])}
+<p>Keep a sanitized copy of your findings. Revisit <a href="#cleanup">cleanup</a> for any environment you kept. The overview shows exactly which units you marked complete.</p>`,
+'You can explain when you would trust the agent, when you would refuse a repair and how you would know service had returned.');
+const all=modules.flatMap(m=>m.units);
+const findUnit=id=>all.find(u=>u.id===id);
+const key='sre-learning-v1';
+const state={done:[],last:'',theme:''};
+const unavailable=()=>{$('storage').textContent='Browser storage unavailable. Progress lasts until you reload.'};
+try {
+  const saved=JSON.parse(localStorage.getItem(key)||'{}');
+  if(Array.isArray(saved?.done)) state.done=all.filter(u=>saved.done.includes(u.id)).map(u=>u.id);
+  if(findUnit(saved?.last)) state.last=saved.last;
+  if(['light','dark'].includes(saved?.theme)&&!location.search.includes('scoutTheme=')) document.documentElement.dataset.theme=saved.theme;
+} catch(error){ unavailable(); console.warn('Cannot restore course progress',error) }
+function save(){
+  state.theme=document.documentElement.dataset.theme;
+  try {localStorage.setItem(key,JSON.stringify(state))}
+  catch(error){unavailable();console.warn('Cannot save course progress',error)}
+}
+const complete=u=>state.done.includes(u.id);
+const number=i=>String(i+1).padStart(2,'0');
+const time=units=>{
+  const mins=units.reduce((t,u)=>t+u.min,0);
+  return mins<60?`${mins} min`:`${Math.floor(mins/60)} hr ${mins%60} min`;
+};
+let current;
+function refreshTree(){
+  const filter=$('filter').value.trim().toLowerCase();
+  const matches=title=>title.toLowerCase().includes(filter);
+  $('chapters').innerHTML=modules.map((m,i)=>{
+    const visible=matches(m.title)?m.units:m.units.filter(u=>matches(u.title));
+    if(!visible.length) return '';
+    return `<details ${filter||m===current?.mod?'open':''}><summary>${svg('next','turn')}<span class="number">${number(i)}</span><span>${m.title}</span>${m.units.every(complete)?svg('tick','ok'):''}</summary>
+    ${visible.map(u=>`<a href="#${u.id}" ${current===u?'aria-current="page"':''}>${u.title}${complete(u)?svg('tick','ok'):''}</a>`).join('')}</details>`;
+  }).join('')||'<p role="status">No matching titles. Try “agent” or “alert”.</p>';
+  $('bar').max=all.length;
+  $('bar').value=state.done.length;
+  $('count').textContent=`${state.done.length} of ${all.length}`;
+  const home=document.querySelector('.treeHome');
+  if(current) home.removeAttribute('aria-current'); else home.setAttribute('aria-current','page');
+  const selected=$('chapters').querySelector('[aria-current]');
+  if(selected&&!filter){
+    const tree=$('tree');
+    if(selected.offsetTop<tree.scrollTop || selected.offsetTop+selected.offsetHeight>tree.scrollTop+tree.clientHeight)
+      tree.scrollTop=Math.max(0,selected.offsetTop-tree.clientHeight/2);
+  }
+}
+function moduleCard(m,i){
+  const first=m.units.find(u=>!complete(u))||m.units[0];
+  const finished=m.units.filter(complete).length;
+  return `<section class="module" id="module-${i+1}">
+    <div class="row"><div class="medal">${svg(m.icon)}</div><div>
+    <div class="meta"><span>Module ${number(i)}</span><span>${time(m.units)}</span><span>${m.units.length} units</span></div>
+    <h3><a href="#${first.id}">${m.title}</a></h3></div></div><p>${m.description}</p>
+    <details ${i===0?'open':''}><summary>${svg('next','turn')}View units ${finished?`<small class="end">${finished} completed</small>`:''}</summary>
+    <div class="list">${m.units.map(u=>`<a href="#${u.id}">${complete(u)?svg('tick','ok'):svg('circle','muted')}${u.title}<small>${u.min} min</small></a>`).join('')}</div></details></section>`;
+}
+function overview(){
+  const remaining=all.find(u=>!complete(u));
+  const resume=findUnit(state.last);
+  const start=resume&&!complete(resume)?resume:remaining;
+  return `<div class="hero">${$('badge').innerHTML}<div>
+    <h1>Azure SRE Agent deep dive</h1>
+    <div class="meta"><span>${svg('clock')} ${time(all)}</span><span>Learning path</span><span>${modules.length} modules</span><span>${all.length} units</span></div>
+    <div class="tags"><span>Advanced · Level 300</span><span>Site Reliability Engineer</span><span>Azure Monitor</span></div>
+    </div></div>
+    <p class="lead">The storefront is online, but express checkout is failing. Build an Azure SRE Agent that can find out why, challenge its diagnosis and decide whether to approve a repair.</p>
+    <div class="actions"><a href="#${start?.id||'brief'}" class="btn primary">${!remaining?'Review path':state.last?'Resume':'Start learning'} ${svg('arrow')}</a>
+    <a class="btn" href="#inspect">Use a configured agent</a></div>
+    ${!remaining?box('Learning path complete','You completed every unit and knowledge check. Revisit any module below.','check'):''}
+    <h2 id="objectives">Learning objectives</h2>
+    <ul><li>Configure agent identities, telemetry and incident response plans.</li>
+    <li>Use a specialist subagent to compare live evidence with a previous incident.</li>
+    <li>Review a proposed fix, verify recovery and audit the tools the agent used.</li></ul>
+    <h2 id="prerequisites">Prerequisites</h2>
+    <p>Use a work or school account and an isolated, billable Azure subscription. You’ll need permission to deploy resources and assign roles. Review <a href="#access">access and costs</a> before deploying. Time estimates exclude Azure provisioning.</p>
+    <h2 id="labs">Hands-on labs</h2>
+    ${table(['Scenario','What you investigate'],['<a href="#deploy">Parcel &amp; Pine</a>','A partial checkout outage on App Service. Build your agent here.'],['<a href="#orders">Order processing</a>','A scheduled Logic App that rejects orders. Reuse your agent.'],['<a href="#infra">Azure Observability Lab</a>','An incident spanning VMs, AKS and application dependencies. Use a separate group.'])}
+    <h2 id="modules">Modules in this learning path</h2>${modules.map(moduleCard).join('')}`;
+}
+function question(u){
+  const q=u.quiz;
+  return `<form id="quiz"><fieldset class="question"><legend>${q.question}</legend>
+    ${q.answers.map((a,i)=>`<label><input type="radio" name="answer" required value="${i}"><span>${a}</span></label>`).join('')}
+    <button class="btn primary">Check your answer</button></fieldset>
+    <div role="status" id="feedback">${complete(u)?box('Previously completed',q.explanation,'check'):''}</div></form>`;
+}
+function lesson(u){
+  const i=all.indexOf(u),prev=all[i-1],next=all[i+1],m=u.mod,idx=m.units.indexOf(u);
+  const done=complete(u);
+  return `<nav class="row between pager" aria-label="Unit navigation">
+    <a href="#${prev?.id||'overview'}">${svg('back')} ${prev?'Previous':'Overview'}</a>
+    <div class="segments">${m.units.map(x=>`<a aria-label="${x.title}" title="${x.title}" href="#${x.id}" class="${u===x?'now':complete(x)?'finished':''}"></a>`).join('')}</div>
+    <span>Unit ${idx+1} of ${m.units.length}</span>
+    <a href="#${next?.id||'overview'}">${next?'Next':'Overview'} ${svg('next')}</a></nav>
+    <p class="kicker">Module ${number(modules.indexOf(m))} · ${m.title}</p>
+    <h1>${u.title}</h1><div class="meta"><span>${svg('clock')} ${u.min} min</span>${u.place?`<span>${u.place}</span>`:''}
+    <span id="unitState" ${done?'':'hidden'}>${svg('tick','ok')} Completed</span></div>
+    <div class="body">${u.quiz?question(u):u.body+box('Checkpoint',u.proof,'check')}</div>
+    <div class="bottom" id="endUnit" ${u.quiz&&!done?'hidden':''}>
+    <h2 style="margin-top:0">${next?`Next ${next.mod===m?'unit':'module'}: ${next.mod===m?next.title:next.mod.title}`:'Return to the learning path'}</h2>
+    <div class="actions"><button id="complete" class="btn primary">${done||u.quiz?'Continue':'Mark complete and continue'} ${svg('arrow')}</button>
+    <a href="#modules">All modules</a></div></div>`;
+}
+function links(){
+  const heads=[...$('content').querySelectorAll('h2')].filter(h=>!h.closest('[hidden]'));
+  $('rail').innerHTML=(heads.length?`<h2>In this ${current?'unit':'learning path'}</h2>`+
+    heads.map((h,i)=>`<a class="local" href="#${h.id||current.id}">${h.closest('.bottom')?'Continue':h.id==='modules'?'Modules':h.textContent}</a>`).join('')+'<hr>':'')+
+    `<h2>Lab resources</h2>${agent}${portal}<a href="#dry-run">Troubleshoot alerts</a><a href="#cleanup">Clean up resources</a>`;
+  const anchors=[...$('rail').querySelectorAll('.local')];
+  anchors.forEach((a,i)=>a.onclick=e=>{e.preventDefault();heads[i].scrollIntoView();});
+  window.onscroll=()=>{
+    let selected=heads.findLastIndex(h=>h.getBoundingClientRect().top<=100);
+    if(selected===-1) selected=0;
+    anchors.forEach((a,i)=>a.classList.toggle('active',i===selected));
+  };
+  window.onscroll();
+}
+function mark(){
+  if(!complete(current))state.done.push(current.id);
+  $('unitState').hidden=false;
+  save();refreshTree();
+}
+function display(){
+  const anchor=location.hash.slice(1)||'overview';
+  current=findUnit(anchor);
+  if(current){state.last=current.id;save()}
+  $('filter').value='';
+  toggle(false);
+  refreshTree();
+  $('content').innerHTML=current?lesson(current):overview();
+  const h=$('content').querySelector('h1');
+  document.title=`${h.textContent} | Azure SRE Agent training`;
+  $('trail').innerHTML=`<a href="#overview">Training</a>${svg('next')}<a href="#modules">Learning paths</a>${svg('next')}`+
+    (current?`<a href="#overview">Azure SRE Agent</a>${svg('next')}<span>${current.mod.title}</span>`:'<span>Azure SRE Agent</span>');
+  if(current){
+    $('complete').onclick=()=>{
+      mark();location.hash=all[all.indexOf(current)+1]?.id||'overview';
+    };
+    if(current.quiz){
+      $('quiz').onsubmit=e=>{
+        e.preventDefault();
+        const q=current.quiz;
+        const correct=Number(new FormData(e.target).get('answer'))===q.correct;
+        $('feedback').innerHTML=box(correct?'Correct':'Try again',q.explanation,correct?'check':'warn');
+        if(correct){mark();$('endUnit').hidden=false;links()}
+      };
+    }
+  }
+  h.tabIndex=-1;h.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  const target=!current&&anchor!=='overview'&&$('content').querySelectorAll('[id]');
+  const section=target&&[...target].find(el=>el.id===anchor);
+  if(section) section.scrollIntoView();
+  $('notice').hidden=!!current||!!section||anchor==='overview';
+  $('notice').textContent='That unit was not found. Choose a unit in the learning path below.';
+  links();
+}
+function toggle(open){
+  document.body.classList.toggle('opened',open);
+  $('contents').setAttribute('aria-expanded',String(open));
+  if(open){window.scrollTo(0,0);$('filter').focus()}
+}
+$('theme').onclick=()=>{
+  const root=document.documentElement;
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save();
+};
+$('filter').oninput=refreshTree;
+$('contents').onclick=()=>toggle(!document.body.classList.contains('opened'));
+$('reset').onclick=()=>{
+  if(!confirm('Clear your progress in this browser? This does not change Azure resources.'))return;
+  state.done=[];state.last='';save();
+  if(location.hash==='#overview')display();else location.hash='overview';
+};
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('a');
+  if(a?.classList.contains('skip')){
+    e.preventDefault();toggle(false);$('content').focus();return;
+  }
+  if(a?.getAttribute('href')?.startsWith('#')&&a.hash===location.hash&&!e.defaultPrevented){
+    e.preventDefault();display();return;
+  }
+  const btn=e.target.closest('.copy');
+  if(!btn)return;
+  const block=btn.closest('figure').querySelector('pre');
+  try{
+    await navigator.clipboard.writeText(block.textContent);
+    btn.innerHTML=svg('tick')+' Copied';
+  }catch(error){
+    const text=document.createRange();text.selectNodeContents(block);
+    const select=window.getSelection();select.removeAllRanges();select.addRange(text);
+    btn.textContent='Selected · Copy manually';
+  }
+  setTimeout(()=>btn.innerHTML=svg('copy')+' Copy',2800);
+});
+window.addEventListener('hashchange',display);
+display();
+</script>
+</body>
+</html>

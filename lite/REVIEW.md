@@ -4,7 +4,7 @@ This page has two visits. **Before the fault**, set up the skill once and return
 
 ## Before the incident
 
-**Instructor or reviewer:** use a work or school account with **SRE Agent Administrator**. In the [Azure portal](https://portal.azure.com/), open the lab agent resource → **Access control (IAM) → View my access**. If you lack the role, ask the designated reviewer to operate the approval cards. The reviewer also needs permission to edit the specific workflow or web app settings. Keep the agent's workload identity read-only.
+Use a work or school account with **SRE Agent Administrator**. In the [Azure portal](https://portal.azure.com/), open the lab agent resource → **Access control (IAM) → View my access**. You also need permission to edit the specific workflow or web app settings. Stop before requesting a write if you lack either permission. Keep the agent's workload identity read-only.
 
 1. In [SRE Agent](https://sre.azure.com/), select your lab agent → **Settings → Basics**. Check **Review** mode. If using alerts, also check **Incidents → Triggers & response plans**. The plan must say **Review**, even if the agent already does.
 2. Open **Build + setup → Extensions → Tools → Advanced permissions**. Have the administrator check [tool policies](https://learn.microsoft.com/azure/sre-agent/tool-access-policies) for `RunAzCliWriteCommands`. A matching **Allow** can skip review. If a policy blocks the operation or approval cannot be guaranteed, use the operator fallback. Never relax a policy for the demo.
@@ -32,11 +32,9 @@ Compare the preview with `reviewCommand`. If the target and single change match,
 
 ## After the lab
 
-**Participants:** Save the UTC incident window, the evidence that changed your diagnosis, the decision and the result. Do not delete shared resources.
+Save the UTC incident window, the evidence that changed your diagnosis, the decision and the result. Do not delete shared resources.
 
-**Instructor or owner:**
-
-1. In SRE Agent → **Incidents → Triggers & response plans**, switch off only the test plan. In **Build + setup → Monitor → Agent consumption**, check usage for the exercise. If another class still needs the agent, leave its shared configuration in place.
+1. In SRE Agent → **Incidents → Triggers & response plans**, switch off only the test plan. In **Build + setup → Monitor → Agent consumption**, check usage for the exercise. Leave any shared configuration in place.
 2. **Keeping the other lab?** Return to your lab's cleanup section. In Azure → **Resource groups → your lab group → Overview**, check each resource's name and type before removing anything. Keep the group, shared agent, identities, agent workspace and any required permissions.
 3. **Finished with both labs?** Have the subscription administrator open **Subscriptions → lab subscription → Access control (IAM) → Role assignments**, filter to **Monitoring Contributor** and verify the lab connector identity. Remove only the temporary assignment created for this workshop if no longer needed. Group deletion does not remove subscription-scoped assignments.
 4. Only if the **whole group** is disposable, open **Resource groups → your lab group → Overview → Delete resource group**. Recheck the subscription and inventory, enter the group name, then confirm. Verify the group is gone. Check separately for any billable agent or hosting plan outside the group.

@@ -16,7 +16,9 @@
 
 ## Start here
 
-**Joining a class?** Click a **lab name** below. If your instructor already deployed the lab, do not click **Deploy to Azure**. Ask for the subscription, resource group (the container for the lab resources), agent name and who will operate the lab. In a shared class only one operator changes settings or generates test traffic.
+**Start the self-paced [Azure SRE Agent deep dive](docs/index.html)** (Level 300). On GitHub, select **Download raw file**, then open the HTML file in a browser. The 11 modules include live exercises, knowledge checks and progress saved in that browser. No local build is needed.
+
+Choose **Start learning** to build an agent from scratch. In the first deployment, clear **Create a billable Azure SRE Agent** to deploy just the workload and monitoring. Choose **Use a configured agent** if you already have one. The deployment wizard alone does not configure every skill and response plan.
 
 **Running your own lab?** Choose one row. The Lite labs are independent and use a browser. The **Deploy to Azure** button opens a form; **Create** starts a billable deployment. Use a dedicated lab subscription, never production.
 
@@ -39,7 +41,7 @@ Keep the guide open. Open the following destinations in separate tabs using the 
 
 **Find your deployment values:** In your resource group, select **Deployments** (or its link on **Overview**). Open the successful deployment for your lab, then **Outputs**. Choose the parent deployment showing `workflowId` or `webAppId`, not the nested `sre-lite-agent` deployment. Copy the **Value** beside the output name. A resource ID is the full path starting with `/subscriptions/`, not a browser URL. You can also open the resource → **Properties → Resource ID**.
 
-**L200:** follow the numbered steps, confirm a healthy baseline and verify recovery. **L300:** also test automatic incident routing, challenge the agent's diagnosis and audit the approved change. A manual investigation is fine when routing is unavailable; record which path you used.
+**Your goal:** establish a baseline, test automatic incident routing, challenge the diagnosis, review the exact proposal and verify recovery. If routing is unavailable, label your chat as manual and record the missing evidence.
 
 ### Human-reviewed remediation
 
@@ -95,20 +97,19 @@ Optional name overrides: omitted names keep their defaults. The Web App adds a r
 
 ## Full workshop only
 
-If you chose Lite, continue in the [Logic App](lite/README.md) or [Web App](lite/webapp/README.md) guide. The rest of this page is for the full Azure Monitor Lab. Instructors should check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) before launching and complete the Cloud Shell configuration after the wizard.
+If you chose Lite, continue in the [Logic App](lite/README.md) or [Web App](lite/webapp/README.md) guide. For the full Azure Monitor Lab, check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) and complete the Cloud Shell configuration after the wizard.
 
 | Your situation | First step |
 |---|---|
-| **I'm joining a class** | [Check access](AZURE.md#ready-for-the-workshop), then [capture a baseline](WORKSHOP.md#1-establish-a-baseline). No deployment needed. |
 | **I'm setting up a lab** | [Check prerequisites](#prerequisites) and [prepare the official sample](#deploy-the-lab). |
 | **I already run Azure Monitor Lab** | [Check the SRE Agent stage](AZURE.md#configure-the-lab) before deploying anything else. |
-| **I'm leading a session** | [Prepare the live investigation](FACILITATOR.md). Assign one operator to disrupt and restore the lab. |
+| **My agent is ready** | [Check access](AZURE.md#ready-for-the-workshop), then [capture a baseline](WORKSHOP.md#1-establish-a-baseline). |
 
 ## Workshop agenda
 
 Allow **about two hours** for the five core exercises, excluding deployment. Times are suggested timeboxes, not deadlines for restoring the lab.
 
-| Exercise | Time | What you'll bring to the debrief |
+| Exercise | Time | Evidence to collect |
 |---|---:|---|
 | [01 / Establish a baseline](WORKSHOP.md#1-establish-a-baseline) | 15 min | One agent-reported metric you verified in Azure Monitor |
 | [02 / Run a deep investigation](WORKSHOP.md#2-run-a-deep-investigation) | 25 min | The event behind the CPU spike and evidence for or against user impact |
@@ -150,15 +151,13 @@ flowchart LR
 <details>
 <summary><strong>What if the alert fires but no investigation opens?</strong></summary>
 
-Check the alert title and severity against the enabled plan. Confirm the Azure Monitor subscription and response agent, then look for an existing thread that reopened during cooldown. [Troubleshoot routing](FACILITATOR.md#when-a-thread-does-not-open) rather than triggering another failure. Restore the lab even if the investigation stalls.
+Check the alert title and severity against the enabled plan. Confirm the Azure Monitor subscription and response agent, then look for an existing thread that reopened during cooldown. [Troubleshoot routing](TROUBLESHOOTING.md#when-a-thread-does-not-open) rather than triggering another failure. Restore the lab even if the investigation stalls.
 
 </details>
 
 ## Prerequisites
 
-**Joining a class?** Ask for the lab resource group, SRE Agent name, Control Center URL and Log Analytics workspace. [Check access](AZURE.md#ready-for-the-workshop) before starting. Do not deploy a second environment.
-
-**Hosting the workshop?** The official sample is also called Azure Observability Lab. Use its one-shot Bicep deployment.
+The official sample is also called Azure Observability Lab. Use its one-shot Bicep deployment.
 
 | Component | What to deploy |
 |---|---|
@@ -167,7 +166,7 @@ Check the alert title and severity against the enabled plan. Confirm the Azure M
 | Optional: Azure Copilot Observability Agent | Leave `enableStageObservabilityAgent` off unless you want the [trace comparison](WORKSHOP.md#optional-compare-with-azure-copilot-observability-agent). No other extensions are required. |
 
 <details>
-<summary><strong>Instructor checklist: tools, permissions and billing</strong></summary>
+<summary><strong>Deployment checklist: tools, permissions and billing</strong></summary>
 
 - [ ] Git, PowerShell 7+, Azure CLI 2.60+, Bicep CLI, `kubectl`, .NET 8 SDK, `npm` and `tar`.
 - [ ] An isolated subscription with an approved budget, access to Sweden Central and a cleanup owner.
@@ -178,7 +177,7 @@ Check the alert title and severity against the enabled plan. Confirm the Azure M
 
 ## Deploy the lab
 
-**Instructors only.** If you used the full workshop button, [finish the Cloud Shell steps](AZURE.md#deploy-in-the-azure-portal) instead. For a local deployment, open PowerShell 7 and prepare the workshop files:
+If you used the full workshop button, [finish the Cloud Shell steps](AZURE.md#deploy-in-the-azure-portal) instead. For a local deployment, open PowerShell 7 and prepare the workshop files:
 
 ```powershell
 git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
@@ -190,7 +189,7 @@ This downloads the [pinned official sample](https://github.com/Azure-Samples/azu
 
 1. [Configure the lab](AZURE.md#configure-the-lab) with your tenant, subscription, dedicated resource group and regions.
 2. [Deploy the environment](AZURE.md#deploy-a-new-environment). This step creates billable resources.
-3. [Verify the deployment](AZURE.md#verify-the-deployment) and [check live telemetry](AZURE.md#ready-for-the-workshop) before handing the lab to participants.
+3. [Verify the deployment](AZURE.md#verify-the-deployment) and [check live telemetry](AZURE.md#ready-for-the-workshop) before starting the investigation.
 
 ## Cost and cleanup
 

@@ -4,7 +4,7 @@ Parcel & Pine sells a fictional notebook. You can load the storefront and place 
 
 This standalone lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. It stores no orders, takes no payment and calls no third-party shipping service. One operator introduces the fault. The public site has no controls that change Azure settings.
 
-**Joining a class?** Skip the deployment button. Ask the instructor for the resource group, agent name and [deployment values](#find-your-resources). Start at [the baseline](#2-establish-a-healthy-baseline). Only the designated operator changes settings or runs batches.
+**Already deployed?** [Find your resources](#find-your-resources) and check your response plan before generating traffic. To create the agent yourself, use modules 2–4 of the [interactive course](../../docs/index.html) and clear the agent checkbox in the workload deployment.
 
 **Your goal:** explain why the two delivery methods behave differently and prove the repair with new requests. Times ending in `Z` are UTC. Compare the same interval in every tab.
 
@@ -17,7 +17,7 @@ This standalone lab uses **real HTTP requests** and a **simulated shipping quote
 1. Click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. If the Logic App lab already exists, select its group instead. Choose a region with Linux B1 capacity.
 2. In a new group, keep **Create a billable Azure SRE Agent** selected unless you already have one. The new agent runs in Sweden Central and requires role assignment permissions. Existing groups reuse your agent; you won't see the creation options.
 3. **Automatic investigation:** only with subscription administrator approval, select **Connect Azure Monitor and grant Monitoring Contributor on this subscription**. **Manual investigation:** leave it off. The rule can still fire in Azure Monitor.
-4. Click **Next → Lab settings**. Keep the defaults unless a name is in use. Click **Review + create**, check the subscription and group, then **Create**. Wait for **Deployment succeeded**. If it fails, open **Deployment details**, select the failed operation and give the instructor the error code. Don't deploy a second copy.
+4. Click **Next → Lab settings**. Keep the defaults unless a name is in use. Click **Review + create**, check the subscription and group, then **Create**. Wait for **Deployment succeeded**. If it fails, open **Deployment details**, select the failed operation and inspect the error code. Don't deploy a second copy.
 
 ### Find your resources
 
@@ -40,7 +40,7 @@ The template always creates the alert. With the checkbox selected it also config
 
 **Manual path:** skip to [section 2](#2-establish-a-healthy-baseline). Use **New chat** in section 3. No automatic incident thread is expected.
 
-**Automatic path (instructor):** complete these steps before changing the timeout. The [Azure Monitor connector](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) needs **Monitoring Contributor on the subscription**. The response plan tells the agent which alerts to accept and whether it must ask before acting.
+**Automatic investigation:** complete these steps before changing the timeout. The [Azure Monitor connector](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) needs **Monitoring Contributor on the subscription**. The response plan tells the agent which alerts to accept and whether it must ask before acting.
 
 1. Open [SRE Agent](https://sre.azure.com/) and select your lab agent. In the left navigation, select **Incidents → Triggers & response plans**.
 2. If **Azure Monitor connected** is already shown, verify the subscription and go to step 4. Otherwise select **Connect an incident platform → Azure Monitor**, choose the checkout subscription and select **Save**. Do not disconnect a different platform on a shared agent. No workload redeployment is required.
@@ -141,7 +141,7 @@ az webapp config appsettings set --ids "$site" --settings CHECKOUT_TIMEOUT_MS=30
 
 ### Has this happened before?
 
-**L300 extension.** Save the agent's first explanation. In a shared class, wait until everyone has recorded an answer. Only the instructor uploads the fictional ServiceNow record. No ServiceNow connection is required.
+Save the agent's first explanation before uploading the fictional record. A new chat does not clear indexed knowledge. If the ticket is already indexed, record that the agent had access to it. No ServiceNow connection is required.
 
 1. Open [INC0058312.md](knowledge/INC0058312.md) on GitHub and select **Download raw file**. Keep the `.md` extension.
 2. In the same lab agent, open **Build + setup → Context → Knowledge sources → Add file**. Browse to the downloaded file, then select **Add file** again. Refresh the list until its status is **Indexed**.
@@ -152,7 +152,7 @@ az webapp config appsettings set --ids "$site" --settings CHECKOUT_TIMEOUT_MS=30
 Confirm the citation and compare the next diagnostic step with the first chat. If the agent cannot see the current timeout, have the operator confirm just that value in the portal. An old approval does not authorize a new action.
 
 <details>
-<summary>Facilitator diagnosis</summary>
+<summary>Check your diagnosis against the expected behavior</summary>
 
 The standard quote takes about 80 ms. Express needs about 650 ms. Reducing the deadline from 1200 ms to 300 ms affects only express. Expect five HTTP 200 and five HTTP 504 responses with `quote_timeout`. The dependency did not slow down. `/health` never requests a quote. The app registers real HTTP failures, not fabricated metric values.
 
@@ -185,7 +185,7 @@ Follow the [deny, then approve exercise](../REVIEW.md#at-the-approval-card). Ref
 
 ## 5. Clean up
 
-**Instructor only.** In SRE Agent, open **Incidents → Triggers & response plans**, turn off `checkout-review` and confirm it shows **Off**. Under **Build + setup → Context → Knowledge sources**, remove the lab ticket after all teams finish. Follow the [shared cleanup checklist](../REVIEW.md#after-the-lab). If retaining the Logic App, remove only the dedicated web app, alert, checkout workspace and unused App Service plan. **Stopping the app does not stop plan charges.**
+In SRE Agent, open **Incidents → Triggers & response plans**, turn off `checkout-review` and confirm it shows **Off**. Under **Build + setup → Context → Knowledge sources**, remove only the ticket you added. Follow the [shared cleanup checklist](../REVIEW.md#after-the-lab). If retaining the Logic App, remove only the dedicated web app, alert, checkout workspace and unused App Service plan. **Stopping the app does not stop plan charges.**
 
 ## Running the app locally
 

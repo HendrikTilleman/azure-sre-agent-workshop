@@ -1,15 +1,15 @@
-# Azure SRE Agent | Participant workbook
+# Azure SRE Agent | Multi-resource investigation
 
 **Full Azure Monitor Lab only.** For the two shorter labs, use [Logic App](lite/README.md) or [Web App](lite/webapp/README.md) instead. This workbook uses the full lab's application, virtual machines (VMs) and Azure Kubernetes Service (AKS) cluster.
 
 ### Set up your tabs
 
-1. Get the subscription, resource group, agent name, Control Center URL, application telemetry resource and Log Analytics workspace name from your instructor. If you are hosting, complete the [readiness checklist](AZURE.md#ready-for-the-workshop) first.
+1. Complete the [readiness checklist](AZURE.md#ready-for-the-workshop). Record your subscription, resource group, agent name, Control Center URL, application telemetry resource and Log Analytics workspace name.
 2. **Azure:** Open [portal.azure.com](https://portal.azure.com/). Search for **Resource groups**, open your group and select **Overview**. Keep this list open. Use the **Type** column to distinguish **App Service** (the website) from **App Service plan** (the compute that hosts it).
-3. **Control Center:** Open the instructor's URL or select the Control Center **App Service → Overview → Browse**. Expect the **Infra Health** tab. Select **Lab Operations** and sign in if prompted. Only the designated operator runs actions.
+3. **Control Center:** Select the Control Center **App Service → Overview → Browse**. Expect the **Infra Health** tab. Select **Lab Operations** and sign in if prompted. Run actions only in your own disposable environment.
 4. **SRE Agent:** Open [sre.azure.com](https://sre.azure.com/), select the assigned agent and check **Settings → Basics → Review**. In your notes, record UTC times for each exercise. A thread is the conversation containing the agent's investigation and tool results.
 
-**Checkpoint:** You can identify your lab group and agent. If either is missing, check the directory shown under your profile and ask the instructor. Do not create another environment.
+**Checkpoint:** You can identify your lab group and agent. If either is missing, check the directory shown under your profile and the selected subscription. Do not create another environment.
 
 ## 1. Establish a baseline
 
@@ -35,7 +35,7 @@ Each row represents one application role. Save the row for the lab app, the inte
 ## 2. Run a deep investigation
 
 1. **Operator:** In **Control Center → Lab Operations → Simulate High CPU**, review both VM targets, confirm the lab group and approve once. Record the start time. A submitted job is not proof that CPU rose.
-2. **Participants:** Reopen **VM → Monitoring → Metrics → Percentage CPU → Average**. Set **Last 30 minutes** and a one-minute interval. Click **Refresh**. Compare the two VMs with the baseline.
+2. Reopen **VM → Monitoring → Metrics → Percentage CPU → Average**. Set **Last 30 minutes** and a one-minute interval. Click **Refresh**. Compare the two VMs with the baseline.
 3. When CPU rises, open **SRE Agent → New chat**. Select the **Deep investigation** icon next to the message box, add the VM names and UTC start time, then send the prompt. Select **Yes** on the investigation request if prompted. Do not authorize a repair.
 
 > Investigate the CPU change on the lab VMs. Compare increased request volume, a workload fault and operator activity. What changed first? Cite times and evidence for each conclusion. Is there measurable impact on requests? Do not change anything.
@@ -47,14 +47,14 @@ Each row represents one application role. Save the row for the lab app, the inte
 
 ## 3. Configure incident response
 
-In a shared environment, the instructor configures one plan while participants follow along. Do not create competing plans.
+Check existing filters before adding a plan. Do not create competing plans.
 
 1. In the Azure portal, search for **Monitor → Alerts → Alert rules**. Filter by the lab subscription and group. Open an enabled application rule likely to fire during **Break Lab**. Note the exact rule name, target resource and severity. An alert rule is a definition; a fired alert is an occurrence.
 2. In SRE Agent, open **Build + setup → Workflows → Agent Canvas** (or **Builder → Agent Canvas**). Select `amlab-app-investigator` if present. Otherwise select **Create → Custom Agent**, enter that name and paste the following under **Instructions**:
 
    > Investigate the affected lab application. Report the UTC impact window, request volume, failure rate and dependency evidence. Separate observed changes from hypotheses. State what you cannot verify. Propose a reversible mitigation with rollback and a recovery check. Do not execute changes.
 
-3. Select **Create** for a new agent. Open **Incidents → Triggers & response plans**. Check for **Azure Monitor connected**. If missing, the instructor selects **Connect an incident platform → Azure Monitor**, chooses the lab subscription and selects **Save**. Stop if access is denied.
+3. Select **Create** for a new agent. Open **Incidents → Triggers & response plans**. Check for **Azure Monitor connected**. If missing, select **Connect an incident platform → Azure Monitor**, choose the lab subscription and select **Save**. Stop if access is denied.
 4. Inspect existing plans for matching filters first. If none matches, select **Add an incident response plan** or **Create a response plan**. Set **Name** to `amlab-app-alerts`, **Severity** to the rule's severity, **Title contains** to the rule name and **Response subagent** to `amlab-app-investigator`. The sample commonly uses Sev2 and `webapp`; your actual rule takes precedence.
 5. Set **Agent autonomy level → Review** explicitly. Select **Next → Last 7 days**, review the matches and select **Create**. The plan should show **On** and **Review**.
 
@@ -65,7 +65,7 @@ In a shared environment, the instructor configures one plan while participants f
 **Operator only:** In **Control Center → Lab Operations**, locate **Restore Lab** before starting. Agree on a restoration time. Select **Break Lab**, review the targets and warning, confirm the lab group and approve once. Record the UTC start time. This disrupts the lab VMs, AKS frontend and test traffic.
 
 1. **Azure:** Search for **Monitor → Alerts** (not **Alert rules**). Select the lab subscription, group and last hour. Select **Refresh**. Open a fired alert and note its title, target, severity and start time.
-2. **SRE Agent:** Select **Incidents**, find the matching title and time, and open the thread. Note which plan and agent responded and what they found without a prompt. If missing, use the [routing checklist](FACILITATOR.md#when-a-thread-does-not-open). Label a manual investigation as manual.
+2. **SRE Agent:** Select **Incidents**, find the matching title and time, and open the thread. Note which plan and agent responded and what they found without a prompt. If missing, use the [routing checklist](TROUBLESHOOTING.md#when-a-thread-does-not-open). Label a manual investigation as manual.
 3. **Azure:** From the lab group, open the application's **Application Insights → Investigate → Failures**. Choose the incident interval, select a failing operation and open a sample. Compare the request time with **Resource group → Activity log**. If no failed requests are present, note that gap rather than assuming every alert affected the app.
 4. Ask the agent:
 
@@ -99,7 +99,7 @@ Match the thread and time to the investigation. In **Build + setup → Monitor �
 Skip this exercise unless the [optional stage](AZURE.md#configure-the-lab) is deployed. No second fault is needed.
 
 1. In the Azure portal, open the lab **Application Insights → Investigate → Failures**. Select the failed operation and open a sample's transaction details. Copy its operation ID and UTC timestamp.
-2. In the **Control Center**, use **Open Observability Agent** if available, or ask the instructor for the link for that Application Insights resource. Open the correlated issue or start a chat. Ask: *For this operation ID and UTC interval, which request or dependency failed first? Cite the trace.* Compare it with the transaction details. If no matching trace exists, record the gap.
+2. In the **Control Center**, use **Open Observability Agent** if available. Open the correlated issue or start a chat. Ask: *For this operation ID and UTC interval, which request or dependency failed first? Cite the trace.* Compare it with the transaction details. If no matching trace exists, record the gap.
 3. Give SRE Agent the verified trace ID, time window and finding in the original thread. Ask whether that evidence changes its diagnosis or mitigation. Compare the answers and note what each agent could substantiate. This is a manual handoff.
 
-**Finish:** Send the handoff to your instructor through the agreed class channel. The lab owner handles [cleanup](AZURE.md#4-production-decision-and-cleanup).
+**Finish:** Save your incident record, note any gaps in the agent's analysis and complete [cleanup](AZURE.md#4-production-decision-and-cleanup).

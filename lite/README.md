@@ -2,9 +2,9 @@
 
 One Consumption Logic App processes a sample order every minute. One Azure Monitor rule watches for failed runs. You investigate a real failure with Azure SRE Agent, decide on a rollback and prove recovery. No Azure Monitor Lab download, VM, AKS, app build or external data source.
 
-**Joining a session?** Ask for the resource group, workflow name, workflow resource ID and agent name. Skip the deployment button and start at [the baseline](#2-establish-a-baseline). Only the designated operator changes the workflow. The reviewer approves or denies the agent's proposed repair.
+**Already deployed?** Find your workflow ID and [check agent access](#check-agent-access). To build your own agent, clear the agent checkbox and follow the creation and access units in the [interactive course](../docs/index.html). Use the workflow's run history instead of checkout logs.
 
-**L200 guided path:** use the browser. A **trigger** starts a run every minute. An **action** is one step in that run. A trigger can succeed even when an action fails. **L300 extension:** configure automatic investigation and compare the time of the change, failure and alert.
+A **trigger** starts a run every minute. An **action** is one step in that run. A trigger can succeed even when an action fails. Configure automatic investigation and compare the time of the change, failure and alert.
 
 ## 1. Prepare the lab
 
@@ -47,7 +47,7 @@ $rg
 
 ### Check agent access
 
-Open the `agentPortal` link or choose your lab agent at [sre.azure.com](https://sre.azure.com/). Select **Settings → Basics** and confirm **Review**. Have the reviewer complete [Before the incident](REVIEW.md#before-the-incident) once. If the agent can't see the workflow, have the instructor check its resource group access.
+Open the `agentPortal` link or choose your lab agent at [sre.azure.com](https://sre.azure.com/). Select **Settings → Basics** and confirm **Review**. Complete [Before the incident](REVIEW.md#before-the-incident) once. If the agent can't see the workflow, check its resource group access.
 
 <details>
 <summary>PowerShell path only: keep this terminal open for release and rollback</summary>
@@ -65,7 +65,7 @@ if ($LASTEXITCODE -ne 0 -or !$workflowLocation) { throw 'Check the subscription,
 
 **Manual path:** skip to [section 2](#2-establish-a-baseline). The alert will still appear in Azure Monitor, but you will start the chat yourself.
 
-**Automatic path (instructor):** the alert rule decides when a failure warrants attention. A response plan tells SRE Agent which alerts to investigate. The template creates the rule, not the plan.
+**Automatic investigation:** the alert rule decides when a failure warrants attention. A response plan tells SRE Agent which alerts to investigate. The template creates the rule, not the plan.
 
 1. In [SRE Agent](https://sre.azure.com/), open the lab agent → **Incidents → Triggers & response plans**. Confirm **Azure Monitor connected** for the lab subscription. If missing, select **Connect an incident platform → Azure Monitor → lab subscription → Save**. For a reused agent or missing permissions, see the [shared connection and IAM steps](webapp/README.md#connect-azure-monitor-before-triggering-the-incident). Keep an existing connection intact.
 2. If needed, open **Build + setup → Workflows → Agent Canvas** or **Builder → Agent Canvas**, then **Create → Custom Agent**. Name it `orders-investigator`. In **Instructions**, enter: *Compare the last good run to the first failure. Cite the failed action and the last change. Propose a rollback without executing it.* Select **Create**.
@@ -116,7 +116,7 @@ az deployment group create -g $rg -n orders-release -f .\lite\orders.bicep --par
 If run details are unavailable, give the agent the failed action's error text from Run history, not signed links. Note which findings required your help. Compare its diagnosis with the Activity Log. A successful deployment does not guarantee successful workflow runs.
 
 <details>
-<summary><strong>Instructor checkpoint: reveal after diagnosis</strong></summary>
+<summary><strong>Check your diagnosis</strong></summary>
 
 The recurrence still fires. `Read_order` produces a string (`"three"`) rather than the integer `3`. `Validate_order` rejects the new payload. Reverting the feed restores the contract without weakening validation. The [RunsFailed metric](https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-logic-workflows-metrics) counts failed runs, not lost customer orders.
 
@@ -162,7 +162,7 @@ Repeat the verification above. Record this as a manual rollback.
 
 ## 5. Clean up
 
-**Instructor:** In SRE Agent → **Incidents → Triggers & response plans**, switch off `orders-review`. In Azure → **Logic App → Overview**, select **Disable** to stop scheduled runs if keeping the group. Under **Monitoring → Alerts → Alert rules**, select only the lab rule and choose **Disable**.
+In SRE Agent → **Incidents → Triggers & response plans**, switch off `orders-review`. In Azure → **Logic App → Overview**, select **Disable** to stop scheduled runs if keeping the group. Under **Monitoring → Alerts → Alert rules**, select only the lab rule and choose **Disable**.
 
 Follow the [shared cleanup checklist](REVIEW.md#after-the-lab). If keeping the Web App, preserve the group, agent and required permissions.
 
