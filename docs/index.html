@@ -100,15 +100,11 @@ html[data-theme="dark"] .brand{--cp-ink:#F6FAFF;--cp-dot:#FFB528;--cp-labs:#62BC
 .end{margin-left:auto}
 .tool{gap:7px;min-height:36px;font-size:14px}
 .strip{background:var(--cp-surface-soft)}
-.strip .wrap{min-height:45px;gap:12px;font-size:14px}
-#trail{min-width:0;flex-wrap:wrap;gap:12px;padding:10px 0}
-#trail>span{color:var(--cp-text-muted)}
-#trail .icon{height:13px;color:var(--cp-text-soft)}
 .skip{position:absolute;left:12px;top:-90px;background:var(--cp-surface);padding:12px;z-index:5}
 .skip:focus{top:10px}
 .grid{display:grid;grid-template-columns:var(--cp-rail) minmax(0,1fr) 198px;gap:clamp(30px,3.6vw,60px);align-items:start}
 #tree,#rail{position:sticky;top:0;max-height:100vh;overflow:auto;padding:32px 5px;scrollbar-width:thin}
-#tree{padding-right:16px;border-right:1px solid var(--cp-border);min-height:calc(100vh - 110px);font-size:14px}
+#tree{padding-right:16px;border-right:1px solid var(--cp-border);min-height:calc(100vh - 63px);font-size:14px}
 .filter{display:flex;align-items:center;gap:9px;border:1px solid var(--cp-border-strong);border-radius:4px;padding:5px 10px;min-height:36px;margin:0 2px 16px}
 .filter:focus-within{border-color:var(--cp-link)}
 .filter input{width:100%;min-width:0;background:none;border:none;outline:none;padding:0}
@@ -232,8 +228,7 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
   .opened main{display:none}
   main{margin:auto;padding-top:24px}
   header .wrap{min-height:54px;gap:14px}
-  .strip .wrap{flex-wrap:wrap;gap:6px 16px}
-  .strip .tool{font-weight:600;min-height:44px}
+  .strip .tool{width:100%;font-weight:600;min-height:44px}
   .product{padding-left:14px;font-size:16px}
   .product{white-space:nowrap}
 }
@@ -251,7 +246,6 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
   .medal{width:42px;height:47px}
   .meta{gap:4px 7px;font-size:13px}
   .meta>span+span:before{margin-right:7px}
-  .strip #trail .icon:nth-of-type(n+2),#trail>a:nth-of-type(n+3),#trail>span{display:none}
   .flow a{flex-basis:100%}
   .flow .icon:not(a .icon){transform:rotate(90deg);margin:auto}
   .btn{padding:8px 12px;font-size:14px}
@@ -307,15 +301,14 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
     </svg>
   </a>
   <a href="#overview" class="product">Azure SRE Agent</a>
-  <a href="#modules" class="wide">Learning path</a>
+  <a href="#modules" class="wide">Modules</a>
   <a href="#labs" class="wide">Hands-on labs</a>
   <a class="end wide" href="https://learn.microsoft.com/azure/sre-agent/" target="_blank" rel="noopener">Documentation <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   <button id="theme" class="tool" aria-label="Toggle dark theme"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span class="wide">Theme</span></button>
 </nav></header>
-<div class="strip"><div class="wrap row">
-  <button class="tool mobile" id="contents" aria-controls="tree" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#list"/></svg>Contents</button>
-  <nav id="trail" class="row" aria-label="Breadcrumb"></nav>
-</div></div>
+<div class="strip mobile">
+  <button class="tool wrap" id="contents" aria-controls="tree" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#list"/></svg>Contents</button>
+</div>
 <p id="notice" role="status" class="warn" hidden></p>
 <div class="wrap grid">
   <nav id="tree" aria-label="Table of contents">
@@ -1229,8 +1222,6 @@ function display(){
   $('content').innerHTML=current?lesson(current):overview();
   const h=$('content').querySelector('h1');
   document.title=`${h.textContent} | Azure SRE Agent training`;
-  $('trail').innerHTML=`<a href="#overview">Training</a>${svg('next')}<a href="#modules">Learning paths</a>${svg('next')}`+
-    (current?`<a href="#overview">Azure SRE Agent</a>${svg('next')}<span>${current.mod.title}</span>`:'<span>Azure SRE Agent</span>');
   if(current){
     $('complete').onclick=()=>{
       mark();location.hash=all[all.indexOf(current)+1]?.id||'overview';
