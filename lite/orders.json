@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "1655576830525363922"
+      "templateHash": "5261411514660336505"
     }
   },
   "parameters": {
@@ -433,6 +433,13 @@
     "alertName": {
       "type": "string",
       "value": "[parameters('alertName')]"
+    },
+    "reviewCommand": {
+      "type": "string",
+      "metadata": {
+        "description": "Review reference only. Compare with the SRE Agent action card after diagnosis."
+      },
+      "value": "[format('az resource update --ids \"{0}\" --api-version 2019-05-01 --set properties.definition.actions.Read_order.inputs.quantity=3 --output none', reference(resourceId('Microsoft.Resources/deployments', parameters('baselineDeploymentName')), '2025-04-01').outputs.workflowId.value)]"
     },
     "agentPortal": {
       "type": "string",

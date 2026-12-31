@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "220710207015273183"
+      "templateHash": "15018960997772986455"
     }
   },
   "parameters": {
@@ -472,6 +472,13 @@
     "vmName": {
       "type": "string",
       "value": "[parameters('vmName')]"
+    },
+    "reviewCommand": {
+      "type": "string",
+      "metadata": {
+        "description": "Review reference only. Compare with the SRE Agent action card after diagnosis."
+      },
+      "value": "[format('az vm run-command invoke --ids \"{0}\" --command-id RunShellScript --scripts \"/usr/local/sbin/sre-lab restore\"', resourceId('Microsoft.Compute/virtualMachines', parameters('vmName')))]"
     },
     "agentPortal": {
       "type": "string",

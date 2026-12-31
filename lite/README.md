@@ -2,7 +2,7 @@
 
 One Consumption Logic App processes a sample order every minute. One Azure Monitor rule watches for failed runs. You investigate a real failure with Azure SRE Agent, decide on a rollback and prove recovery. No Azure Monitor Lab download, VM, AKS, app build or external data source.
 
-**Joining a session?** Ask for the resource group and agent name. Go straight to [the investigation](#2-establish-a-baseline). Only the operator deploys or changes the workflow.
+**Joining a session?** Ask for the workflow resource ID and agent name. Go straight to [the investigation](#2-establish-a-baseline). The operator introduces the fault. SRE Agent performs the repair after human review.
 
 ## 1. Prepare the lab
 
@@ -56,6 +56,8 @@ In **Incidents > Triggers & response plans**, check for overlapping plans. Creat
 
 ## 2. Establish a baseline
 
+Complete the [one-time skill and approval setup](REVIEW.md#before-the-incident). Save the healthy definition and the workflow resource ID. You need the **workflow** ID, not the alert, deployment or agent ID.
+
 In Azure, open `sre-lite-orders` and wait for two successful runs in **Run history**. In a new SRE Agent thread, replace `<group>` with the printed group name:
 
 > Inspect only `sre-lite-orders` in `<group>`. What starts this workflow? Show the latest successful runs and explain the alert threshold and time window. Cite evidence and identify any unavailable data. Make no changes.
@@ -85,15 +87,34 @@ The recurrence still fires. `Read_order` produces a string (`"three"`) rather th
 
 ## 4. Restore and verify
 
-Review the proposed change with the group. Do not approve unrelated writes. The operator restores the previous feed even if the investigation stalls:
+In the interactive Review thread, replace `<workflowId>` with the full resource ID. Include the investigation evidence if you changed threads.
+
+> Use reviewed-repair for `<workflowId>`. Check the current definition against the failed run and healthy baseline. Show the exact correction, what must stay unchanged and how you will verify it. Preview only.
+
+**Review reference, not a terminal step.** Compare the proposal with `reviewCommand` in the deployment outputs or this command:
+
+```text
+az resource update --ids "<workflowId>" --api-version 2019-05-01 --set properties.definition.actions.Read_order.inputs.quantity=3 --output none
+```
+
+Reject a string `"3"`, `--force-string`, schema changes, disabling the alert or a redeployment of the group. Follow the [deny, then approve exercise](REVIEW.md#at-the-approval-card). After the approved call, ask:
+
+> Read back the value and type of quantity. Confirm validation is still enabled and show two successful runs that started after the change, with timestamps and run IDs. Report alert status separately.
+
+Verify in Run history and Azure Monitor. The stateful alert can stay fired until failures age out of its five-minute window and healthy evaluations complete. Missing metrics alone are not proof of recovery. Compare the tool result with the workflow write in the Activity Log.
+
+<details>
+<summary>Operator fallback only if the agent cannot complete the repair</summary>
+
+First cancel pending proposals and confirm the workflow is still broken, no repair is in flight and no unrelated changes would be overwritten. Only the operator may restore the workshop baseline:
 
 ```powershell
 az deployment group create -g $rg -n orders-rollback -f .\lite\orders.bicep --parameters "workflowName=$workflowName" "location=$workflowLocation" feedVersion=v1 --query properties.provisioningState
 ```
 
-> Check the runs after the rollback. Show two fresh successful runs and compare RunsSucceeded and RunsFailed with the incident window. Is the alert resolved? Separate actions you suggested from actions the operator took.
+Repeat the verification above. Record this as a manual rollback.
 
-Verify in Run history and Azure Monitor. The stateful alert can stay fired until failures age out of its five-minute window and healthy evaluations complete. Missing metrics alone are not proof of recovery. Review tool calls and usage in the agent thread. Record the cause, supporting evidence, rollback owner and recovery timestamps.
+</details>
 
 ## 5. Clean up
 

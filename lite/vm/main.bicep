@@ -161,4 +161,6 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
 
 output vmId string = vm.id
 output vmName string = vmName
+@description('Review reference only. Compare with the SRE Agent action card after diagnosis.')
+output reviewCommand string = 'az vm run-command invoke --ids "${vm.id}" --command-id RunShellScript --scripts "/usr/local/sbin/sre-lab restore"'
 output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''

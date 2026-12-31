@@ -48,7 +48,7 @@ $vmGroup
 
 ### Check the worker
 
-Open the original agent if you reused the group. Verify it can read the VM and [configure access](https://learn.microsoft.com/azure/sre-agent/create-and-set-up) only if missing. Keep the [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. It executes as root. Use only the fixed lab commands below, not agent-generated scripts. Keep this PowerShell session open.
+Open the original agent if you reused the group. Verify it can read the VM and [configure access](https://learn.microsoft.com/azure/sre-agent/create-and-set-up) only if missing. Complete the [one-time skill and approval setup](../REVIEW.md#before-the-incident). Keep [VM Run Command](https://learn.microsoft.com/azure/virtual-machines/linux/run-command) permission with the operator. The agent requests temporary authorization for the single restore action. Run Command executes as root, so review the entire script, not just the VM name. Keep this PowerShell session open.
 
 ```powershell
 function Invoke-WorkshopVM {
@@ -97,14 +97,38 @@ The release changes the receipt directory from `0750` to `0550`. The worker can 
 
 ## 4. Restore and verify
 
-The operator restores the original setting even if the investigation stalls. No restart is needed.
+Wait for the evidence command to finish. In the interactive Review thread, replace `<vmId>` with the full lab VM resource ID. Include the two readings and recent guest evidence if you changed threads.
 
-```powershell
-Invoke-WorkshopVM restore
-Invoke-WorkshopVM evidence
+> Use reviewed-repair for `<vmId>`. This is the workshop VM with the supplied helper. Check the evidence, show the exact restore command and explain the recovery criteria. Preview only. Do not run additional guest commands.
+
+**Review reference, not a terminal step.** Compare the action card to `reviewCommand` in the deployment outputs or the following. The entire guest script must be the single installed helper invocation. Deny any other guest code, restart, resize or permission grant.
+
+```text
+az vm run-command invoke --ids "<vmId>" --command-id RunShellScript --scripts "/usr/local/sbin/sre-lab restore"
 ```
 
-Ask the agent to compare successive readings. Pending orders should decrease by up to three per tick. Repeat `Invoke-WorkshopVM status` until two consecutive samples show increasing completions and no backlog. Check for **new** errors after restoration, not old journal entries. Have the agent summarize the evidence and propose an alert on stalled completions rather than process state.
+Follow the [deny, then approve exercise](../REVIEW.md#at-the-approval-card). After execution, inspect the command output and error stream. A successful Azure operation alone is not proof of recovery.
+
+<details>
+<summary>Operator fallback only if the agent cannot complete the repair</summary>
+
+Cancel pending proposals. Confirm no Run Command is in flight and the original fault remains. Only then run `Invoke-WorkshopVM restore` once and record a manual recovery.
+
+</details>
+
+**Verify independently.** The operator collects evidence after the repair, one command at a time:
+
+```powershell
+Invoke-WorkshopVM evidence
+Invoke-WorkshopVM status
+Invoke-WorkshopVM status
+```
+
+Share these results with the agent. Repeat status checks if the queue is still draining. Distinguish the agent's repair from your own evidence calls in the Activity Log.
+
+> Compare these readings to the incident. Did mode return to 0750? Did completions increase with no backlog across two successive samples? Check for new write errors after the repair and report what remains unverified. Do not run any more commands.
+
+## 5. Clean up
 
 **Keeping the Logic App or adding it later?** Keep the group, shared agent, monitoring resources and permissions. Remove only the lab VM and its dedicated disk, NIC, public IP, security group and virtual network after verifying their ownership. Deallocating the VM alone leaves disk, networking and agent costs.
 

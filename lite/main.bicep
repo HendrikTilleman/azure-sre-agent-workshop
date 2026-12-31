@@ -62,4 +62,6 @@ resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
 output workflowId string = orders.outputs.workflowId
 output workflowName string = workflowName
 output alertName string = alert.name
+@description('Review reference only. Compare with the SRE Agent action card after diagnosis.')
+output reviewCommand string = 'az resource update --ids "${orders.outputs.workflowId}" --api-version 2019-05-01 --set properties.definition.actions.Read_order.inputs.quantity=3 --output none'
 output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''

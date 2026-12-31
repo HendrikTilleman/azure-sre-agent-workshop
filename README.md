@@ -9,7 +9,7 @@
   <a href="https://sre.azure.com/">Open SRE Agent</a>
 </p>
 
-**A deployment succeeds, but orders stop processing.** Ask Azure SRE Agent to investigate a real Azure workload, check the evidence behind its diagnosis and verify recovery after a controlled rollback.
+**A deployment succeeds, but orders stop processing.** In both Lite labs, Azure SRE Agent investigates and proposes one repair. You review the exact action in the portal. After approval, the agent executes it and checks whether orders are moving again.
 
 > [!IMPORTANT]
 > **All paths use a live Azure SRE Agent.** Either Lite lab can go first. Both can share one dedicated lab resource group and one agent. Only the full workshop requires [Azure Monitor Lab](https://github.com/Azure-Samples/azure-monitor-lab).
@@ -23,6 +23,15 @@ Choose one exercise. The two Lite labs are independent and do not require the fu
 | **[Lite: start here](lite/README.md)** | Consumption Logic App and failed-run alert | [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
 | **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, order processor, network and Standard public IP | [![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json) |
 | **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
+
+### Human-reviewed remediation
+
+Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per agent. Both labs use Azure's native **Review** mode and the approver's temporary authorization, not permanent workload write roles. Deployment alone does not install the skill.
+
+| Lab | Action to review | Evidence of recovery |
+|---|---|---|
+| [Logic App](lite/README.md#4-restore-and-verify) | Restore one input to integer `3` without weakening validation | Two new successful runs |
+| [VM](lite/vm/README.md#4-restore-and-verify) | Invoke the installed `sre-lab restore` helper on one VM | Completions advance and the backlog drains |
 
 ### Share one group across both Lite labs
 
@@ -93,7 +102,7 @@ Pick one number and reproduce it using the same resource, time range and aggrega
 
 ## Work with Azure SRE Agent
 
-The response plan selects the investigating agent. **You review the proposal.** The designated lab operator restores the environment, and the group checks the original signals for recovery.
+In the **full Monitor Lab** exercise, the response plan selects the investigating agent. The operator uses **Restore Lab** for the multi-resource incident. The [Lite exercises](#human-reviewed-remediation) use agent-executed repairs instead.
 
 ```mermaid
 flowchart LR

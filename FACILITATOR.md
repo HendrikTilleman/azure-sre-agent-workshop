@@ -1,5 +1,11 @@
 # Facilitating the Azure SRE Agent workshop
 
+## Lite labs: approval drill
+
+Use the [reviewed repair guide](lite/REVIEW.md) for both Lite labs. Confirm the operator can still restore the lab if the agent is blocked. Assign a reviewer and ask them to reject the first action. Check the original fault persists. Only then request a fresh proposal for the same target. After approval, ask participants to distinguish three pieces of evidence: who approved, which tool executed, and what proves recovery. A manual fallback is not an agent-executed fix.
+
+The remaining steps apply to the full Azure Monitor Lab.
+
 ## Before class
 
 Complete [deployment and verification](AZURE.md#0-instructor-preflight). Test participant access to SRE Agent and Logs. Assign one operator per environment and agree on a restoration time. Confirm human alert routing remains independent of the agent. Never use production resources.
