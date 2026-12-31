@@ -71,7 +71,7 @@ resource shop 'Microsoft.Web/sites@2023-12-01' = {
       appSettings: concat([
         {
           name: 'WEBSITE_RUN_FROM_PACKAGE'
-          value: 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/ec172a2169f480782ce845459a21efa178a77580/lite/webapp/checkout.zip'
+          value: 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/d21c2bcf5ba065eaf7930b36dc1498732b49a630/lite/webapp/checkout.zip'
         }
         {
           name: 'CHECKOUT_TIMEOUT_MS'

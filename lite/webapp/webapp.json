@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "16420502592258730247"
+      "templateHash": "8295915859311663710"
     }
   },
   "parameters": {
@@ -108,7 +108,7 @@
           "ftpsState": "Disabled",
           "minTlsVersion": "1.2",
           "healthCheckPath": "/health",
-          "appSettings": "[concat(createArray(createObject('name', 'WEBSITE_RUN_FROM_PACKAGE', 'value', 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/ec172a2169f480782ce845459a21efa178a77580/lite/webapp/checkout.zip'), createObject('name', 'CHECKOUT_TIMEOUT_MS', 'value', '1200')), if(parameters('enableFulfilment'), createArray(createObject('name', 'ORDER_QUEUE_URL', 'value', variables('queueUrl'))), createArray()))]"
+          "appSettings": "[concat(createArray(createObject('name', 'WEBSITE_RUN_FROM_PACKAGE', 'value', 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/d21c2bcf5ba065eaf7930b36dc1498732b49a630/lite/webapp/checkout.zip'), createObject('name', 'CHECKOUT_TIMEOUT_MS', 'value', '1200')), if(parameters('enableFulfilment'), createArray(createObject('name', 'ORDER_QUEUE_URL', 'value', variables('queueUrl'))), createArray()))]"
         }
       },
       "dependsOn": [
