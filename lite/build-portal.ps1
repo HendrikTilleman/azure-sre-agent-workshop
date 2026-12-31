@@ -7,17 +7,22 @@ foreach ($lab in 'orders','webapp') {
     if ($LASTEXITCODE) { throw "Compilation failed: $lab" }
     $params = (Get-Content $template -Raw | ConvertFrom-Json -AsHashtable).parameters
     $newGroup = "equals(resourceGroup().mode, 'New')"
-    $outputs = [ordered]@{location='[location()]'; createAgent="[if($newGroup, basics('createAgent'), false)]"}
+    $createAgent = "if($newGroup, basics('createAgent'), false)"
+    $outputs = [ordered]@{
+        location='[location()]'
+        createAgent="[$createAgent]"
+        connectAzureMonitor="[if($createAgent, basics('connectAzureMonitor'), false)]"
+    }
     $fields = foreach ($entry in $params.GetEnumerator()) {
         $key = $entry.Key
-        if ($key -in 'location','createAgent') { continue }
+        if ($key -in 'location','createAgent','connectAzureMonitor') { continue }
         $p = $entry.Value
         $label = $key -creplace '([A-Z])',' $1'
         $field = [ordered]@{
             name=$key; type='Microsoft.Common.TextBox'
             label=$label.Substring(0,1).ToUpper()+$label.Substring(1).ToLower()
             defaultValue=[string]$p.defaultValue
-            constraints=@{required=$true}
+            constraints=[ordered]@{required=$true}
         }
         if ($key -eq 'agentPrefix') {
             $field.visible = "[$newGroup]"
@@ -44,18 +49,24 @@ foreach ($lab in 'orders','webapp') {
         '$schema'='https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#'
         handler='Microsoft.Azure.CreateUIDef'; version='0.1.2-preview'
         parameters=[ordered]@{
-            config=@{isWizard=$true; basics=@{
-                description="SRE Agent Lite: $lab. Select your existing Lite lab group to add only this workload, or create a new group. Check for name conflicts. New agents run in Sweden Central and require role assignment permissions. Azure charges apply."
+            config=[ordered]@{basics=[ordered]@{
+                description="SRE Agent Lite: $lab. Use a new lab group or add only the workload to an existing group. New agents run in Sweden Central. Azure charges apply. For automatic investigation, connect Azure Monitor and create a Review response plan after deployment."
                 resourceGroup=@{allowExisting=$true}
-            }}
-            basics=@(@{
-                name='createAgent'; type='Microsoft.Common.CheckBox'
+            }; isWizard=$true}
+            basics=@([ordered]@{
+                type='Microsoft.Common.CheckBox'; name='createAgent'
                 label='Create a billable Azure SRE Agent in Review mode'
                 visible="[$newGroup]"
                 defaultValue=$true
                 toolTip='Clear to deploy the workload only and configure an existing agent manually.'
+            }, [ordered]@{
+                type='Microsoft.Common.CheckBox'; name='connectAzureMonitor'
+                label='Connect Azure Monitor and grant Monitoring Contributor on this subscription'
+                visible="[$createAgent]"
+                defaultValue=$false
+                toolTip='Only for an approved lab subscription. Grants the system identity monitoring write access across the subscription. Requires subscription role assignment and deployment rights. Create the response plan in SRE Agent after deployment.'
             })
-            steps=@(@{name='workload'; label='Lab settings'; elements=@($fields)})
+            steps=@([ordered]@{name='workload'; label='Lab settings'; elements=@($fields)})
             outputs=$outputs
         }
     }

@@ -1,5 +1,7 @@
 param location string = resourceGroup().location
 param createAgent bool = false
+@description('New agent only: connect Azure Monitor and grant Monitoring Contributor across the lab subscription. A response plan is still required.')
+param connectAzureMonitor bool = false
 
 @minLength(3)
 @maxLength(12)
@@ -7,7 +9,10 @@ param agentPrefix string = 'sreorders'
 
 module investigator 'agent.bicep' = if (createAgent) {
   name: 'sre-lite-agent'
-  params: { prefix: agentPrefix }
+  params: {
+    prefix: agentPrefix
+    connectAzureMonitor: connectAzureMonitor
+  }
 }
 
 @minLength(1)
@@ -65,3 +70,4 @@ output alertName string = alert.name
 @description('Review reference only. Compare with the SRE Agent action card after diagnosis.')
 output reviewCommand string = 'az resource update --ids "${orders.outputs.workflowId}" --api-version 2019-05-01 --set properties.definition.actions.Read_order.inputs.quantity=3 --output none'
 output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''
+output incidentSetup string = 'Before triggering failures: in SRE Agent > Incidents > Triggers & response plans, verify Azure Monitor connected and enable a Sev2 plan in Review mode with Title contains ${alert.name}.'

@@ -1,4 +1,5 @@
 param prefix string
+param connectAzureMonitor bool = false
 
 var location = 'swedencentral'
 var suffix = take(uniqueString(resourceGroup().id), 8)
@@ -76,6 +77,12 @@ resource agent 'Microsoft.App/agents@2025-05-01-preview' = {
     }
     monthlyAgentUnitLimit: 1000
     upgradeChannel: 'Preview'
+    ...(connectAzureMonitor ? {
+      incidentManagementConfiguration: {
+        type: 'AzMonitor'
+        connectionName: 'azmonitor'
+      }
+    } : {})
   }
   dependsOn: [access]
 }
@@ -127,6 +134,29 @@ resource logs 'Microsoft.App/agents/connectors@2025-05-01-preview' = {
     }
   }
   dependsOn: [telemetry]
+}
+
+module scannerAccess 'monitor-access.bicep' = if (connectAzureMonitor) {
+  scope: subscription()
+  name: 'sre-monitor-${uniqueString(agent.id, resourceGroup().location)}'
+  params: {
+    connectorPrincipalId: agent.identity.principalId
+  }
+}
+
+resource monitor 'Microsoft.App/agents/connectors@2025-05-01-preview' = if (connectAzureMonitor) {
+  parent: agent
+  name: 'azure-monitor'
+  properties: {
+    identity: 'system'
+    dataConnectorType: 'AzureMonitor'
+    dataSource: subscription().id
+    extendedProperties: {
+      armResourceId: subscription().id
+      lookbackDays: 7
+    }
+  }
+  dependsOn: [logs, scannerAccess]
 }
 
 output portalUrl string = 'https://sre.azure.com/#/agent${agent.id}'

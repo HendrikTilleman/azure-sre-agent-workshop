@@ -43,7 +43,13 @@ Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per
 
 The Web App deploys a public demo storefront on a billable Linux Basic B1 plan, a dedicated log workspace and an HTTP 5xx alert. No SSH keys or local build are needed. Review costs before choosing **Review + create → Create**. Keep the shared group and agent until both labs are finished.
 
-With **Create a billable Azure SRE Agent** selected, the same deployment adds a Review-mode agent, managed identities, Application Insights, Log Analytics and their connectors in Sweden Central. The identities get read roles on this lab group and the deployer gets SRE Agent Administrator on the agent. You need permission to assign roles. Open the `agentPortal` deployment output. Subscription-wide incident routing is [a separate opt-in](lite/README.md#check-agent-access). If you reuse an agent, grant it read access to the group yourself.
+With **Create a billable Azure SRE Agent** selected, the same deployment adds a Review-mode agent, managed identities, Application Insights, Log Analytics and their connectors in Sweden Central. The identities get read roles on this lab group and the deployer gets SRE Agent Administrator on the agent. You need permission to assign roles. Open the `agentPortal` deployment output. If you reuse an agent, verify its read access to the group.
+
+### Before generating alerts
+
+**An alert rule alone does not start an SRE Agent investigation.** For a new agent, the Lite wizards offer **Connect Azure Monitor and grant Monitoring Contributor on this subscription**. This is off by default because the agent's system identity gets monitoring write access across the subscription. Only select it with administrator approval in a dedicated lab subscription. You need subscription deployment and role assignment permissions.
+
+**One portal step remains:** open **SRE Agent → Incidents → Triggers & response plans**. Verify **Azure Monitor connected** and create a matching **Review** plan before introducing the fault. Follow the [Web App setup](lite/webapp/README.md#connect-azure-monitor-before-triggering-the-incident) or [Logic App setup](lite/README.md#connect-azure-monitor-before-triggering-the-incident). Existing agents are not modified: connect once and add a plan per alert rule. If subscription access is unavailable, use a manual chat instead.
 
 **Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab webapp`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
 

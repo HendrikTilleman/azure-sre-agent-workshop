@@ -8,7 +8,9 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json)
 
-Choose a region supporting Consumption Logic Apps. For a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the Web App, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) to add only the workflow and alert. Check for name conflicts and review costs before selecting **Review + create → Create**. The workflow runs every minute until disabled or deleted.
+Choose a region supporting Consumption Logic Apps. For a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the Web App, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) to add only the workflow and alert.
+
+For a new agent, **Basics → Connect Azure Monitor and grant Monitoring Contributor on this subscription** configures incident ingestion. Only select this with administrator approval in a dedicated subscription. It requires subscription deployment and role assignment permissions and is off by default. Check names and costs before selecting **Review + create → Create**. The workflow runs every minute until disabled or deleted. Follow `incidentSetup` in **Deployment → Outputs** before introducing the fault.
 
 Keep or edit the defaults for `workflowName` (`sre-lite-orders`), `alertName` (`sre-lite-orders-failed`) and `baselineDeploymentName` (`orders-baseline`). If you change names, substitute them in the prompts and alert filter below.
 
@@ -45,14 +47,14 @@ $workflowLocation = az resource show -g $rg --resource-type Microsoft.Logic/work
 if ($LASTEXITCODE -ne 0 -or !$workflowLocation) { throw 'Check the subscription, group and workflow name' }
 ```
 
-<details>
-<summary><strong>Optional: start the investigation automatically from the alert</strong></summary>
+### Connect Azure Monitor before triggering the incident
 
-Before changing the feed, use an approved [Azure Monitor incident connection](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) in a dedicated subscription. It needs **Monitoring Contributor at subscription scope** for the connector identity. If that scope is unsuitable, skip this step and start a thread manually. Do not replace an existing incident connection.
+**Required for automatic investigation.** The template creates the alert rule but not the response plan. Telemetry connectors alone do not start investigations. If the subscription-level grant is unsuitable, start a manual chat instead.
 
-In **Incidents > Triggers & response plans**, check for overlapping plans. Create one plan for Sev2, title contains `sre-lite-orders-failed`, and explicitly set **Review**. For a custom investigator, give it this instruction: *Compare the last good run to the first failure. Cite the failed action and the last change. Propose a rollback without executing it.* Select it as the response agent. Confirm the plan is active before continuing.
-
-</details>
+1. In [SRE Agent](https://sre.azure.com/), open the lab agent → **Incidents → Triggers & response plans**. Confirm **Azure Monitor connected** for the lab subscription. If missing, select **Connect an incident platform → Azure Monitor → lab subscription → Save**. For a reused agent or missing permissions, see the [shared connection and IAM steps](webapp/README.md#connect-azure-monitor-before-triggering-the-incident). Keep an existing connection intact.
+2. If needed, select **Builder → Agent Canvas → Create → Custom Agent**. Name it `orders-investigator`. Use the instructions: *Compare the last good run to the first failure. Cite the failed action and the last change. Propose a rollback without executing it.* Select **Create**.
+3. Return to **Incidents → Triggers & response plans**. Check for overlapping filters, then select **Add an incident response plan** or **Create a response plan**. Name it `orders-review`, choose **Sev2 / Warning**, set **Title contains** to `sre-lite-orders-failed` or your `alertName` output, and select the lab investigator.
+4. Set **Agent autonomy level → Review** explicitly. Select **Next → Last 7 days**, inspect the preview and select **Create**. An empty preview is normal for a new rule. Confirm **On** and **Review** before changing the feed.
 
 ## 2. Establish a baseline
 
@@ -120,6 +122,6 @@ Repeat the verification above. Record this as a manual rollback.
 
 Disable the orders response plan. **Keeping the Web App or adding it later?** Keep the group, agent, monitoring resources and permissions. Disable or remove only the orders workflow and its alert. The agent can still incur charges.
 
-Delete the entire group only after both labs are finished and you have verified that everything in `$rg` is disposable. Remove temporary access only when no remaining lab depends on it.
+Delete the entire group only after both labs are finished and you have verified that everything in `$rg` is disposable. Before deleting the agent, have the administrator remove any lab-only Monitoring Contributor assignment at subscription scope when no remaining lab needs it. Group deletion does not remove subscription-scoped grants.
 
 An agent in a separate group remains billable. Keep shared agents intact. If the agent was created solely for this session, ask its owner to remove it and review any remaining monitoring resources and temporary permissions. See [agent billing](https://learn.microsoft.com/azure/sre-agent/pricing-billing).

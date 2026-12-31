@@ -1,5 +1,7 @@
 param location string = resourceGroup().location
 param createAgent bool = false
+@description('New agent only: connect Azure Monitor and grant Monitoring Contributor across the lab subscription. A response plan is still required.')
+param connectAzureMonitor bool = false
 
 @minLength(3)
 @maxLength(12)
@@ -24,7 +26,10 @@ param alertName string = 'sre-checkout-5xx'
 
 module investigator '../agent.bicep' = if (createAgent) {
   name: 'sre-lite-agent'
-  params: { prefix: agentPrefix }
+  params: {
+    prefix: agentPrefix
+    connectAzureMonitor: connectAzureMonitor
+  }
 }
 
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
@@ -126,3 +131,4 @@ output logsWorkspaceId string = workspace.id
 output alertRuleName string = alert.name
 output reviewCommand string = 'az webapp config appsettings set --ids "${shop.id}" --settings CHECKOUT_TIMEOUT_MS=1200 --output none'
 output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''
+output incidentSetup string = 'Before triggering failures: in SRE Agent > Incidents > Triggers & response plans, verify Azure Monitor connected and enable a Sev2 plan in Review mode with Title contains ${alert.name}.'

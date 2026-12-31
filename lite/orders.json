@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "5261411514660336505"
+      "templateHash": "2373516270784303208"
     }
   },
   "parameters": {
@@ -16,6 +16,13 @@
     "createAgent": {
       "type": "bool",
       "defaultValue": false
+    },
+    "connectAzureMonitor": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "New agent only: connect Azure Monitor and grant Monitoring Contributor across the lab subscription. A response plan is still required."
+      }
     },
     "agentPrefix": {
       "type": "string",
@@ -91,6 +98,9 @@
         "parameters": {
           "prefix": {
             "value": "[parameters('agentPrefix')]"
+          },
+          "connectAzureMonitor": {
+            "value": "[parameters('connectAzureMonitor')]"
           }
         },
         "template": {
@@ -100,12 +110,16 @@
             "_generator": {
               "name": "bicep",
               "version": "0.46.1.21595",
-              "templateHash": "9030148828939385363"
+              "templateHash": "1149319253651626838"
             }
           },
           "parameters": {
             "prefix": {
               "type": "string"
+            },
+            "connectAzureMonitor": {
+              "type": "bool",
+              "defaultValue": false
             }
           },
           "variables": {
@@ -186,31 +200,7 @@
                   "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))))]": {}
                 }
               },
-              "properties": {
-                "actionConfiguration": {
-                  "accessLevel": "Low",
-                  "mode": "Review",
-                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]"
-                },
-                "knowledgeGraphConfiguration": {
-                  "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
-                  "managedResources": [
-                    "[resourceGroup().id]"
-                  ]
-                },
-                "logConfiguration": {
-                  "applicationInsightsConfiguration": {
-                    "appId": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId]",
-                    "connectionString": "[reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').ConnectionString]"
-                  }
-                },
-                "defaultModel": {
-                  "provider": "MicrosoftFoundry",
-                  "name": "Automatic"
-                },
-                "monthlyAgentUnitLimit": 1000,
-                "upgradeChannel": "Preview"
-              },
+              "properties": "[shallowMerge(createArray(createObject('actionConfiguration', createObject('accessLevel', 'Low', 'mode', 'Review', 'identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))), 'knowledgeGraphConfiguration', createObject('identity', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name'))), 'managedResources', createArray(resourceGroup().id)), 'logConfiguration', createObject('applicationInsightsConfiguration', createObject('appId', reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').AppId, 'connectionString', reference(resourceId('Microsoft.Insights/components', format('appinsights-{0}', variables('name'))), '2020-02-02').ConnectionString)), 'defaultModel', createObject('provider', 'MicrosoftFoundry', 'name', 'Automatic'), 'monthlyAgentUnitLimit', 1000, 'upgradeChannel', 'Preview'), if(parameters('connectAzureMonitor'), createObject('incidentManagementConfiguration', createObject('type', 'AzMonitor', 'connectionName', 'azmonitor')), createObject())))]",
               "dependsOn": [
                 "access",
                 "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-{0}', variables('name')))]",
@@ -288,6 +278,79 @@
                 "[resourceId('Microsoft.App/agents', variables('name'))]",
                 "[resourceId('Microsoft.App/agents/connectors', variables('name'), 'app-insights')]",
                 "[resourceId('Microsoft.OperationalInsights/workspaces', format('logs-{0}', variables('name')))]"
+              ]
+            },
+            {
+              "condition": "[parameters('connectAzureMonitor')]",
+              "type": "Microsoft.App/agents/connectors",
+              "apiVersion": "2025-05-01-preview",
+              "name": "[format('{0}/{1}', variables('name'), 'azure-monitor')]",
+              "properties": {
+                "identity": "system",
+                "dataConnectorType": "AzureMonitor",
+                "dataSource": "[subscription().id]",
+                "extendedProperties": {
+                  "armResourceId": "[subscription().id]",
+                  "lookbackDays": 7
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]",
+                "[resourceId('Microsoft.App/agents/connectors', variables('name'), 'log-analytics')]",
+                "[subscriptionResourceId('Microsoft.Resources/deployments', format('sre-monitor-{0}', uniqueString(resourceId('Microsoft.App/agents', variables('name')), resourceGroup().location)))]"
+              ]
+            },
+            {
+              "condition": "[parameters('connectAzureMonitor')]",
+              "type": "Microsoft.Resources/deployments",
+              "apiVersion": "2025-04-01",
+              "name": "[format('sre-monitor-{0}', uniqueString(resourceId('Microsoft.App/agents', variables('name')), resourceGroup().location))]",
+              "subscriptionId": "[subscription().subscriptionId]",
+              "location": "[resourceGroup().location]",
+              "properties": {
+                "expressionEvaluationOptions": {
+                  "scope": "inner"
+                },
+                "mode": "Incremental",
+                "parameters": {
+                  "connectorPrincipalId": {
+                    "value": "[reference(resourceId('Microsoft.App/agents', variables('name')), '2025-05-01-preview', 'full').identity.principalId]"
+                  }
+                },
+                "template": {
+                  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+                  "contentVersion": "1.0.0.0",
+                  "metadata": {
+                    "_generator": {
+                      "name": "bicep",
+                      "version": "0.46.1.21595",
+                      "templateHash": "277200043452629377"
+                    }
+                  },
+                  "parameters": {
+                    "connectorPrincipalId": {
+                      "type": "string"
+                    }
+                  },
+                  "variables": {
+                    "monitoringContributor": "749f88d5-cbae-40b8-bcfc-e573ddc772fa"
+                  },
+                  "resources": [
+                    {
+                      "type": "Microsoft.Authorization/roleAssignments",
+                      "apiVersion": "2022-04-01",
+                      "name": "[guid(subscription().id, parameters('connectorPrincipalId'), variables('monitoringContributor'))]",
+                      "properties": {
+                        "principalId": "[parameters('connectorPrincipalId')]",
+                        "principalType": "ServicePrincipal",
+                        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('monitoringContributor'))]"
+                      }
+                    }
+                  ]
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/agents', variables('name'))]"
               ]
             }
           ],
@@ -444,6 +507,10 @@
     "agentPortal": {
       "type": "string",
       "value": "[if(parameters('createAgent'), reference(resourceId('Microsoft.Resources/deployments', 'sre-lite-agent'), '2025-04-01').outputs.portalUrl.value, '')]"
+    },
+    "incidentSetup": {
+      "type": "string",
+      "value": "[format('Before triggering failures: in SRE Agent > Incidents > Triggers & response plans, verify Azure Monitor connected and enable a Sev2 plan in Review mode with Title contains {0}.', parameters('alertName'))]"
     }
   }
 }

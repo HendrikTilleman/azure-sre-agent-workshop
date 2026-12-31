@@ -10,22 +10,54 @@ This standalone lab uses **real HTTP requests** and a **simulated shipping quote
 
 1. Use an isolated subscription that allows a public HTTPS app, a **Linux Basic B1 App Service plan**, a Log Analytics workspace and a metric alert. All can incur charges. Pick a region with B1 capacity. The app name gets a unique suffix. Use unused names for the dedicated plan, workspace and rule.
 2. In a new group, leave agent creation on unless you already have one. New agents run in Sweden Central and require role assignment permissions. To [share your Logic App group](../../README.md#share-one-group-across-both-lite-labs), select that existing group and use its agent. If you already have a lab agent and group, the CLI alternative is `.\lite\deploy.ps1 -Lab webapp -ResourceGroup rg-sre-workshop -ReuseResourceGroup` from your clone. Substitute your group. Use only one deployment method.
-3. Review the resources and select **Create**. Save `appUrl`, `webAppId`, `logsWorkspaceId` and `alertRuleName` from **Deployment > Outputs**. Open `agentPortal` or your existing [SRE Agent](https://sre.azure.com/). Verify the agent can read the site and query the **checkout workspace**, which is separate from the agent's own telemetry. Connect that workspace in the agent's log sources if necessary.
-4. Complete the [approval setup](../REVIEW.md#before-the-incident). Keep the agent read-only and use **Review**. If you already installed the skill, update it to the Web App version. Never use production data, credentials or customer settings in this public demo.
+3. **For automatic investigations with a new agent:** on **Basics**, select **Connect Azure Monitor and grant Monitoring Contributor on this subscription** only with subscription administrator approval. It is off by default. This option needs subscription deployment and role assignment permissions. Existing groups skip this step.
+4. Review the resources and select **Create**. Save `appUrl`, `webAppId`, `logsWorkspaceId`, `alertRuleName` and `incidentSetup` from **Deployment > Outputs**. Open `agentPortal` or your existing [SRE Agent](https://sre.azure.com/). Verify the agent can read the site and query the **checkout workspace**, which is separate from the agent's own telemetry. Connect that workspace in the agent's log sources if necessary.
+5. Complete the [approval setup](../REVIEW.md#before-the-incident). Keep workload access read-only and use **Review**. If you already installed the skill, update it to the Web App version. Never use production data, credentials or customer settings in this public demo.
 
-**Optional automatic investigation:** Before the fault, connect Azure Monitor following the [incident connection guide](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) only with approval for subscription-level Monitoring Contributor. Match your alert rule title and Sev2 in one Review-mode response plan. Otherwise start a chat manually. The alert itself has no notification action group.
+### Connect Azure Monitor before triggering the incident
+
+The template always creates the alert. With the checkbox selected it also configures the Azure Monitor incident platform, connector and subscription role. **The response plan still needs to be created in SRE Agent.** The Application Insights and Log Analytics connectors alone do not route alerts. No action group is needed for the SRE Agent scanner.
+
+For automatic investigation, complete these steps once per agent and subscription. The [Azure Monitor connector](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) needs **Monitoring Contributor on the subscription** for its managed identity. This is broader than reading the lab group. Only proceed with administrator approval in an isolated subscription. Otherwise use **New chat** in step 3 and label the investigation manual.
+
+1. Open [SRE Agent](https://sre.azure.com/) and select your lab agent. In the left navigation, select **Incidents → Triggers & response plans**.
+2. If **Azure Monitor connected** is already shown, verify the subscription and go to step 4. Otherwise select **Connect an incident platform → Azure Monitor**, choose the checkout subscription and select **Save**. Do not disconnect a different platform on a shared agent. No workload redeployment is required.
+3. If access is missing, ask the subscription administrator to open **Subscriptions → lab subscription → Access control (IAM) → Check access**. Check the identity used by the connector. The template uses the agent's **system-assigned** identity. If approved, select **Add → Add role assignment → Monitoring Contributor → Members → Managed identity** and select that identity. Verify the scope and select **Review + assign**. Allow time for propagation, reconnect if needed and confirm **Azure Monitor connected**. Do not grant both identities the role.
+4. Check for overlapping plans. If you need a response subagent, go to **Builder → Agent Canvas → Create → Custom Agent**, name it `checkout-investigator`, enter `Compare express and standard checkout logs against the last healthy interval. Report the evidence and propose a reversible fix. Do not execute changes.` and select **Create**. Return to **Incidents → Triggers & response plans** and select **Add an incident response plan** or **Create a response plan**.
+
+| Field | Value |
+|---|---|
+| Incident response plan name | `checkout-review` |
+| Severity | **Sev2 / Warning** |
+| Title contains | `sre-checkout-5xx` or the exact `alertRuleName` deployment output |
+| Response subagent | `checkout-investigator` or your existing lab investigator |
+| Agent autonomy level | **Review** (set this explicitly, even if the agent is in Review mode) |
+
+5. Select **Next → Last 7 days**. Check any matches against the lab site. An empty preview is normal before the first alert. Select **Create** and verify the plan shows **On** and **Review**. [Microsoft's walkthrough](https://learn.microsoft.com/azure/sre-agent/automate-incidents) shows the screens.
+
+**Already triggered the fault?** Check **Azure portal → Monitor → Alerts → Monitor condition**. If it still says **Fired**, check existing threads rather than sending more traffic. If it says **Resolved**, the earlier alert may not open a thread retroactively. Once the plan is on, confirm the timeout is still `300` and run one new batch. A resolved alert can mean the failures aged out of the window, not that checkout recovered.
 
 ## 2. Establish a healthy baseline
 
-Open `appUrl` and wait for the **Parcel & Pine** page. Choose **Run 10 checkouts**. The browser alternates five standard and five express requests. Save the UTC interval and one request ID from each route. Expect 10 confirmations, with express taking longer. If the site cannot start, check the App Service logs and outbound access to the pinned GitHub package before changing any settings.
+Keep these tabs open so you can switch between configuration, customer traffic and evidence:
 
-In the checkout workspace, run [checkout.kql](checkout.kql). Wait for ingestion and match the request IDs to the page. If unavailable, check the site's diagnostic settings and workspace access. Share only the relevant lab results with the agent. Do not mistake an empty table for successful requests.
+1. **Azure portal:** Open **Resource groups → your lab group → the App Service** (`sre-checkout-…` by default). Choose the web app, not the App Service plan. On **Overview**, select **Browse**.
+2. **Parcel & Pine:** In the storefront tab, click **Run 10 checkouts** beside the health indicator. Wait for **10 of 10 confirmed in this run** under **Request history**. Save the UTC time and one request ID each for standard and express. The newest entries are at the top. If the storefront does not load, check App Service logs and access to the pinned GitHub package before continuing.
+3. **Logs:** In another Azure portal tab, open **Resource groups → your lab group → `sre-checkout-logs` → Logs**. Use the checkout workspace, not the agent workspace. Switch to **KQL mode** if needed, paste [checkout.kql](checkout.kql) and select **Run**. Match a request ID from the page and confirm `budgetMs` is `1200`. If the row hasn't arrived, wait for ingestion and rerun the query.
+4. **SRE Agent:** Open [sre.azure.com](https://sre.azure.com/), select your lab agent and choose **New chat**. Replace the IDs in the prompt with the deployment outputs and include the UTC interval from step 2.
 
 > Inspect only `<webAppId>` and its checkout logs at `<logsWorkspaceId>`. For this UTC interval, compare the health probe and both checkout routes. Show request counts, latency and errors. Identify a signal that could stay green during a customer outage. Make no changes.
 
 ## 3. Introduce the incident
 
-The designated operator changes one app setting in the **lab site**. In **Settings > Environment variables > App settings**, verify `CHECKOUT_TIMEOUT_MS` is `1200`, note UTC time, change it to `300` and apply. Alternatively use Azure Cloud Shell PowerShell:
+### Change the timeout
+
+1. In the **App Service** tab, select **Settings → Environment variables → App settings**. Select `CHECKOUT_TIMEOUT_MS`. Confirm the starting value is `1200` and note the UTC time.
+2. Enter `300` and select **Apply** in the editor. Then select **Apply** on the Environment variables page and confirm the restart if prompted.
+3. Select **Refresh** in the toolbar and **Show value** for that setting. A saved value of `300` does not mean the running app has picked it up yet. Continue to [check the running app](#check-the-running-app).
+
+<details>
+<summary>Alternative: change the setting in Azure Cloud Shell PowerShell instead of the portal</summary>
 
 ```powershell
 $site = Read-Host 'Paste the webAppId deployment output'
@@ -38,9 +70,19 @@ Confirm the lab subscription, group, site and `sre-lite-checkout` tag before con
 az webapp config appsettings set --ids "$site" --settings CHECKOUT_TIMEOUT_MS=300 --output none
 ```
 
-App Service recycles the application. Wait for the homepage to return, then select **Run 10 checkouts** once. Save the new UTC interval and request IDs. Check **Monitor > Alerts** for `sre-checkout-5xx` or your chosen name. It fires on at least three site-wide HTTP 5xx responses within five minutes. Evaluation and log ingestion can lag. Do not generate continuous traffic.
+</details>
 
-In the alert thread, or a new **Deep investigation** chat, ask:
+### Check the running app
+
+1. Return to **Parcel & Pine**. Click **Try express checkout** once. Look at the **newest express row** under **Request history**, not the `/health` indicator. Wait for **HTTP 504 · quote_timeout** before running a batch. `/health` stays green because it does not request a delivery quote.
+2. **Still HTTP 200?** In the **Logs** tab, rerun the query and match the new request ID. If `budgetMs` is `1200`, that request still used the old timeout. Allow a few minutes for the app to restart, then try one express checkout again. If it persists, compare the storefront hostname with **App Service → Overview → Default domain** and verify the saved setting on that exact app. Do not keep running batches.
+3. Once express returns 504, click **Run 10 checkouts** once. Expect **5 of 10 confirmed**: five standard HTTP 200 responses and five express HTTP 504 responses. Save the new UTC interval and request IDs. Verify `budgetMs=300` for those IDs.
+
+### Find the alert and investigate
+
+In the Azure portal, open **Monitor → Alerts**, filter to the lab resource group and the last hour, then select `sre-checkout-5xx` or your chosen alert name. The threshold is three site-wide HTTP 5xx responses in five minutes. One failed express request alone is not enough. Allow time for evaluation and select **Refresh**.
+
+In **SRE Agent → Incidents**, look for the alert title and open the matching investigation. Allow a few minutes for scanning. Repeated alerts may join an existing thread. If you see a fired alert but no investigation, [check the connector and response plan](#connect-azure-monitor-before-triggering-the-incident). For manual investigation, select **New chat**, turn on **Deep investigation** and ask:
 
 > Customers report intermittent checkout failures on `<webAppId>`. Compare standard and express outcomes with `/health` in the incident and baseline windows. Correlate the request IDs, console logs, HTTP 5xx metric and Activity Log. Test a site outage, slower quotes and a configuration change. What would disprove your leading hypothesis? Do not change anything.
 
@@ -79,7 +121,7 @@ Verify five standard and five express successes, all with fresh IDs, and the res
 
 ## 5. Clean up
 
-Disable the test response plan, remove the fictional ticket when everyone finishes and review agent usage. Keep shared resources until the last exercise ends. If retaining the Logic App, remove only the dedicated web app, alert, checkout workspace and unused App Service plan. **Stopping the app does not stop plan charges.** Delete the group only if everything in it is disposable.
+Disable the test response plan, remove the fictional ticket when everyone finishes and review agent usage. Before deleting the agent, have the administrator remove the lab-only subscription role assignment if no other lab needs it. Deleting a resource group does not remove subscription-scoped grants. If retaining the Logic App, remove only the dedicated web app, alert, checkout workspace and unused App Service plan. **Stopping the app does not stop plan charges.** Delete the group only if everything in it is disposable.
 
 ## Running the app locally
 
