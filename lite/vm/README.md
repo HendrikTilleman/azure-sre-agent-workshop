@@ -12,7 +12,9 @@ The worker bootstrap is embedded. The VM has a Standard public IP for outbound a
 
 Select your lab subscription and check that the VM and network resource names are unused. The default is `Standard_B2ats_v2` (Basv2, 2 vCPUs, 1 GiB RAM). If unavailable, choose another x64 size supported in your region and subscription.
 
-For a **new VM**, under **SSH public key source**, choose **Generate new key pair** and keep or change `sre-orders-vm-key`. Alternatively, select a public key stored in Azure or paste your own public key. Never paste a private key.
+For a **new VM**, under **SSH public key source**, choose **Generate new key pair** and use an unused key name. If the portal passes only the name, the template reads the generated SSH public key in the deployment group. Alternatively, select a public key stored in Azure or paste your own public key. Never paste a private key.
+
+> **`InvalidParameter` on `keyData` or a missing SSH key resource?** Check the deployment and group before retrying. If the VM does not exist, choose **Use existing public key** and paste one full line from your `.pub` file, including `ssh-rsa` or `ssh-ed25519`. You can also copy the public key from an [Azure SSH key resource](https://learn.microsoft.com/azure/virtual-machines/ssh-keys-portal). Do not paste a key name, fingerprint or `.pem` file. If the group already exists, verify whether the first deployment created the agent; the existing-group wizard skips agent creation.
 
 > [!IMPORTANT]
 > **Retrying after `PropertyChangeNotAllowed` on `linuxConfiguration.ssh.publicKeys`?** Check the resource group for `sre-orders-vm` (or your chosen name). If it is your running lab VM, go to [Check the worker](#check-the-worker) instead of redeploying. The template leaves an existing VM unchanged: it does not install a newly generated key, repair a failed VM or rerun cloud-init. Check any failed deployment operations separately. For a second VM, use distinct VM, disk and network resource names. Do not delete a shared group.

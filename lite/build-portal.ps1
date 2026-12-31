@@ -11,10 +11,11 @@ foreach ($lab in 'orders','worker') {
     $outputs = [ordered]@{location='[location()]'; createAgent="[if($newGroup, basics('createAgent'), false)]"}
     $fields = foreach ($entry in $params.GetEnumerator()) {
         $key = $entry.Key
-        if ($key -in 'location','createAgent') { continue }
+        if ($key -in 'location','createAgent','portalGeneratedKey') { continue }
         $p = $entry.Value
         if ($key -eq 'sshPublicKey') {
-            $outputs[$key] = "[steps('workload').vmCredentials.sshPublicKey]"
+            $outputs[$key] = "[coalesce(steps('workload').vmCredentials.sshPublicKey, '')]"
+            $outputs['portalGeneratedKey'] = "[if(steps('workload').vmCredentials.generateNewSshKey, steps('workload').vmCredentials.sshKeyName, '')]"
             [ordered]@{
                 name='vmCredentials'
                 type='Microsoft.Compute.CredentialsCombo'

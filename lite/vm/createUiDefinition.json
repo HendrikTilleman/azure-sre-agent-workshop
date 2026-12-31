@@ -174,7 +174,8 @@
     "outputs": {
       "location": "[location()]",
       "createAgent": "[if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false)]",
-      "sshPublicKey": "[steps('workload').vmCredentials.sshPublicKey]",
+      "sshPublicKey": "[coalesce(steps('workload').vmCredentials.sshPublicKey, '')]",
+      "portalGeneratedKey": "[if(steps('workload').vmCredentials.generateNewSshKey, steps('workload').vmCredentials.sshKeyName, '')]",
       "vmSize": "[steps('workload').vmSize]",
       "vmName": "[steps('workload').vmName]",
       "osDiskName": "[steps('workload').osDiskName]",
