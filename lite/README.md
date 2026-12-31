@@ -8,7 +8,7 @@ One Consumption Logic App processes a sample order every minute. One Azure Monit
 
 [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json)
 
-Choose a region supporting Consumption Logic Apps. For a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the VM, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) to add only the workflow and alert. Check for name conflicts and review costs before selecting **Review + create → Create**. The workflow runs every minute until disabled or deleted.
+Choose a region supporting Consumption Logic Apps. For a new group, the wizard defaults to creating a billable SRE Agent in Sweden Central. If you started with the Web App, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) to add only the workflow and alert. Check for name conflicts and review costs before selecting **Review + create → Create**. The workflow runs every minute until disabled or deleted.
 
 Keep or edit the defaults for `workflowName` (`sre-lite-orders`), `alertName` (`sre-lite-orders-failed`) and `baselineDeploymentName` (`orders-baseline`). If you change names, substitute them in the prompts and alert filter below.
 
@@ -118,7 +118,7 @@ Repeat the verification above. Record this as a manual rollback.
 
 ## 5. Clean up
 
-Disable the orders response plan. **Keeping the VM or adding it later?** Keep the group, agent, monitoring resources and permissions. Disable or remove only the orders workflow and its alert. The agent can still incur charges.
+Disable the orders response plan. **Keeping the Web App or adding it later?** Keep the group, agent, monitoring resources and permissions. Disable or remove only the orders workflow and its alert. The agent can still incur charges.
 
 Delete the entire group only after both labs are finished and you have verified that everything in `$rg` is disposable. Remove temporary access only when no remaining lab depends on it.
 

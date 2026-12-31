@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="lite/README.md"><strong>Start Lite</strong></a> &nbsp; · &nbsp;
-  <a href="lite/vm/README.md"><strong>VM deep dive</strong></a> &nbsp; · &nbsp;
+  <a href="lite/webapp/README.md"><strong>Web App deep dive</strong></a> &nbsp; · &nbsp;
   <a href="WORKSHOP.md"><strong>Full workshop</strong></a> &nbsp; · &nbsp;
   <a href="https://sre.azure.com/">Open SRE Agent</a>
 </p>
@@ -21,7 +21,7 @@ Choose one exercise. The two Lite labs are independent and do not require the fu
 | Lab | Resources and investigation | Launch |
 |---|---|---|
 | **[Lite: start here](lite/README.md)** | Consumption Logic App and failed-run alert | [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
-| **[Lite: VM deep dive](lite/vm/README.md)** | Ubuntu VM, order processor, network and Standard public IP | [![Deploy VM to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2Fworker.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fvm%2FcreateUiDefinition.json) |
+| **[Lite: Web App deep dive](lite/webapp/README.md)** | The store is healthy, but express checkout returns HTTP 504. Investigate the live app, logs and alert. | [![Deploy Web App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2Fwebapp.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2FcreateUiDefinition.json) |
 | **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy full workshop to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
 
 ### Human-reviewed remediation
@@ -31,9 +31,9 @@ Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per
 | Lab | Action to review | Evidence of recovery |
 |---|---|---|
 | [Logic App](lite/README.md#4-restore-and-verify) | Restore one input to integer `3` without weakening validation | Two new successful runs |
-| [VM](lite/vm/README.md#4-restore-and-verify) | Invoke the installed `sre-lab restore` helper on one VM | Completions advance and the backlog drains |
+| [Web App](lite/webapp/README.md#4-restore-and-verify) | Restore the checkout timeout on one App Service | Both delivery methods succeed in a fresh batch |
 
-**VM incident history:** [Compare the investigation before and after adding a past incident](lite/vm/README.md#has-this-happened-before). Upload a simulated ServiceNow record, check what the agent retrieved and test the previous fix against live evidence before approval.
+**Web App incident history:** [Compare the investigation before and after adding a past incident](lite/webapp/README.md#has-this-happened-before). Upload a simulated ServiceNow record, check what the agent retrieved and test the previous fix against live evidence before approval.
 
 ### Share one group across both Lite labs
 
@@ -41,24 +41,24 @@ Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per
 2. **Second lab, now or later:** open the other button and select the same subscription and **existing** group. The wizard deploys only the workload. It skips agent creation, monitoring infrastructure and new role assignments. Check for resource name conflicts before selecting **Create**.
 3. **Use the first agent:** open the original agent link and ask it to list both workloads. The first wizard's read permissions cover new resources in the group. If you supplied your own agent, verify its scope. Selecting an existing group does not discover or configure an agent.
 
-For the VM, choose **Generate new key pair** or reuse an existing SSH public key. Review lab settings and costs before choosing **Review + create → Create**. Keep the group, agent, monitoring resources and shared access until both labs are finished.
+The Web App deploys a public demo storefront on a billable Linux Basic B1 plan, a dedicated log workspace and an HTTP 5xx alert. No SSH keys or local build are needed. Review costs before choosing **Review + create → Create**. Keep the shared group and agent until both labs are finished.
 
 With **Create a billable Azure SRE Agent** selected, the same deployment adds a Review-mode agent, managed identities, Application Insights, Log Analytics and their connectors in Sweden Central. The identities get read roles on this lab group and the deployer gets SRE Agent Administrator on the agent. You need permission to assign roles. Open the `agentPortal` deployment output. Subscription-wide incident routing is [a separate opt-in](lite/README.md#check-agent-access). If you reuse an agent, grant it read access to the group yourself.
 
-**Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab vm`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
+**Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab webapp`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
 
-To add the other workload to an existing group, use `.\lite\deploy.ps1 -Lab vm -ResourceGroup rg-sre-workshop -ReuseResourceGroup` (or `-Lab orders`). Substitute your group name. The launcher checks for conflicting resource names and leaves group permissions unchanged.
+To add the other workload to an existing group, use `.\lite\deploy.ps1 -Lab webapp -ResourceGroup rg-sre-workshop -ReuseResourceGroup` (or `-Lab orders`). Substitute your group name. The launcher checks for conflicting resource names and leaves group permissions unchanged.
 
 **Resource names are prefilled.** Keep the Lite template defaults or edit individual names before deploying. The full workshop uses the official wizard's **Name prefix** (`amlab` by default) rather than individual overrides. Participants select their subscription, region and resource group in Azure. The local launcher suggests a unique group unless you pass `-ResourceGroup`.
 
 <details>
 <summary>Optional PowerShell name overrides</summary>
 
-Run from PowerShell 7. Omitted names keep their defaults. A custom VM deployment uses the portal template and prompts for an SSH public key; without name overrides Azure CLI handles supporting resource names and key generation.
+Run from PowerShell 7. Omitted names keep their defaults. The Web App adds a resource-group-specific suffix to `appName` for DNS uniqueness.
 
 ```powershell
 .\lite\deploy.ps1 -Lab orders -ResourceGroup rg-orders-demo -ResourceNames @{workflowName='demo-orders'; alertName='demo-failures'}
-.\lite\deploy.ps1 -Lab vm -ResourceNames @{vmName='demo-worker'; vnetName='demo-network'}
+.\lite\deploy.ps1 -Lab webapp -ResourceNames @{appName='demo-checkout'; planName='demo-plan'}
 ```
 
 </details>

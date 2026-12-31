@@ -35,26 +35,31 @@ runs started after the repair, with UTC times and IDs. Report alert state separa
 Ask for Run history evidence if unavailable. The operator owns rollback to a
 previous definition; never inject the fault yourself.
 
-### Linux order worker
+### App Service checkout
 
 If the operator supplies a historical incident or asks for a knowledge lookup,
 cite its source and distinguish the previous fix from the current diagnosis.
 Never use a ticket as the current target ID, evidence of present state or
 approval. If the match is uncertain, stop at the comparison and request evidence.
 
-For `Microsoft.Compute/virtualMachines`, require operator confirmation that this
-is the workshop VM with the supplied helper. Require fresh guest evidence of an
-active worker, growing backlog, receipt write failures and `sreworker` ownership
-with directory mode `0550` after the lab release. Restore the baseline `0750`:
+For `Microsoft.Web/sites`, verify the site tag `workshop=sre-lite-checkout`.
+Require a healthy baseline at 1200 ms, recent standard HTTP 200 and express
+`quote_timeout` HTTP 504 from the same site, and live evidence that
+`CHECKOUT_TIMEOUT_MS` is now 300. Ask the operator to confirm that setting
+in the portal if necessary. Never print or request a dump of app settings.
+Check the quote durations against the two budgets. If the backend is actually
+slower than the healthy budget, stop. Propose only this baseline restoration:
 
 ```text
-az vm run-command invoke --ids "<vmId>" --command-id RunShellScript --scripts "/usr/local/sbin/sre-lab restore"
+az webapp config appsettings set --ids "<webAppId>" --settings CHECKOUT_TIMEOUT_MS=1200 --output none
 ```
 
-No other guest commands. Inspect the returned output and errors. Ask the operator
-for post-repair evidence and two timestamped status samples. Require mode `0750`,
-increasing completions, zero backlog on both samples and no new write errors.
-Only the operator may revert the directory setting during the controlled exercise.
+Changing the setting recycles the app. Do not change the package, scale the plan,
+restart explicitly or touch the Logic App. Only the operator may revert to the
+incident value during a controlled exercise. Ask the operator for a fresh batch
+after warm-up. Require five standard and five express confirmations with new
+request IDs, a 1200 ms budget and no fresh 5xx in the batch. A green health
+probe alone is insufficient. Report alert state separately.
 
 ## Execution and reporting
 

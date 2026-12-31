@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('orders', 'vm')]
+    [ValidateSet('orders', 'webapp')]
     [string]$Lab,
     [ValidatePattern('^[a-zA-Z0-9_()-][a-zA-Z0-9_.()-]{0,89}(?<!\.)$')]
     [string]$ResourceGroup = "rg-sre-$Lab-$([guid]::NewGuid().ToString('N').Substring(0,8))",
@@ -20,7 +20,7 @@ function Invoke-Azure {
     if ($LASTEXITCODE -ne 0) { throw "Azure CLI failed: az $($args[0]) $($args[1]). Check the error above." }
 }
 
-$template = Join-Path $PSScriptRoot $(if ($Lab -eq 'vm') { 'vm/worker.json' } else { 'orders.json' })
+$template = Join-Path $PSScriptRoot $(if ($Lab -eq 'webapp') { 'webapp/webapp.json' } else { 'orders.json' })
 $parameters = (Get-Content -LiteralPath $template -Raw | ConvertFrom-Json -AsHashtable).parameters
 $names = @{}
 foreach ($key in $parameters.Keys) {
@@ -30,6 +30,7 @@ foreach ($key in $ResourceNames.Keys) {
     if (!$names.ContainsKey($key)) { throw "Unknown name parameter for ${Lab}: $key" }
     $value = $ResourceNames[$key]
     if ($value -isnot [string] -or $value -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.-]*$' -or
+        ($Lab -eq 'webapp' -and $value -cnotmatch '^[a-z0-9][a-z0-9-]*[a-z0-9]$') -or
         $value.Length -lt $parameters[$key].minLength -or $value.Length -gt $parameters[$key].maxLength) {
         throw "Invalid resource name for $key."
     }
@@ -54,6 +55,9 @@ if ($ReuseResourceGroup) {
     if ($exists -ne 'true') { throw "Could not verify existing lab group $group." }
     $inventory = Invoke-Azure resource list --subscription $subscription -g $group --query '[].name' -o json | ConvertFrom-Json
     $conflicts = @($inventory | Where-Object { $_ -in $names.Values })
+    if ($Lab -eq 'webapp') {
+        $conflicts += @($inventory | Where-Object { $_ -match "^$($names.appName)-[a-z0-9]{13}$" })
+    }
     if ($conflicts.Count) { throw "Choose unused lab resource names. Already present: $($conflicts -join ', ')" }
     Write-Host "Reusing $group. Existing agent access and role assignments will not be changed."
 } elseif ($exists -ne 'false') {
@@ -74,21 +78,9 @@ if ($identityId) {
 }
 
 Write-Host "`nBillable deployment: $($account.name) ($subscription) / $group / $location"
-$autoKeys = $Lab -eq 'vm' -and $ResourceNames.Count -eq 0
-if ($autoKeys) {
-    Write-Host "VM: $($names.vmName). Azure CLI names the supporting resources."
-} else {
-    foreach ($key in $names.Keys) { Write-Host "${key}: $($names[$key])" }
-}
-if ($Lab -eq 'vm') {
-    $vmSize = $parameters.vmSize.defaultValue
-    Write-Host "Ubuntu 22.04 $vmSize, disk, network, Standard public IP, no SSH allow rule."
-    if ($autoKeys) {
-        Write-Host 'Azure CLI generates local SSH keys if absent.'
-    } else {
-        $publicKey = (Read-Host 'OpenSSH public key for the custom VM template').Trim()
-        if ($publicKey -notmatch '^ssh-(rsa|ed25519) [A-Za-z0-9+/]+=*($| )') { throw 'Expected an OpenSSH public key.' }
-    }
+foreach ($key in $names.Keys) { Write-Host "${key}: $($names[$key])" }
+if ($Lab -eq 'webapp') {
+    Write-Host 'Public HTTPS checkout app (name gets a unique suffix), Linux Basic B1 plan, Log Analytics and a Sev2 5xx alert.'
 } else {
     Write-Host 'Consumption Logic App running once per minute and a Sev2 failed-run metric alert.'
 }
@@ -102,24 +94,10 @@ Write-Host "If setup fails, inspect $group before retrying. Partial resources ca
 if (!$ReuseResourceGroup) {
     Invoke-Azure group create --subscription $subscription -n $group -l $location -o none
 }
-if ($autoKeys) {
-    $bootstrap = Join-Path $PSScriptRoot 'vm/bootstrap.sh'
-    $network = @()
-    if ($ReuseResourceGroup) {
-        $network = @('--vnet-name', $names.vnetName, '--subnet', $names.subnetName,
-            '--nsg', $names.nsgName, '--public-ip-address', $names.publicIpName, '--os-disk-name', $names.osDiskName)
-    }
-    Invoke-Azure vm create --subscription $subscription -g $group -n $names.vmName `
-        --image Ubuntu2204 --size $vmSize --admin-username labadmin --generate-ssh-keys `
-        --location $location @network --nsg-rule NONE --public-ip-sku Standard --storage-sku StandardSSD_LRS `
-        --custom-data $bootstrap --output none
-} else {
-    $overrides = @("location=$location", 'createAgent=false')
-    $overrides += @(foreach ($key in $ResourceNames.Keys) { "$key=$($names[$key])" })
-    if ($Lab -eq 'vm') { $overrides += "sshPublicKey=$publicKey" }
-    Invoke-Azure deployment group create --subscription $subscription -g $group -n "lite-$Lab-start" `
-        --mode Incremental --template-file $template --parameters @overrides --query properties.outputs -o json
-}
+$overrides = @("location=$location", 'createAgent=false')
+$overrides += @(foreach ($key in $ResourceNames.Keys) { "$key=$($names[$key])" })
+Invoke-Azure deployment group create --subscription $subscription -g $group -n "lite-$Lab-start" `
+    --mode Incremental --template-file $template --parameters @overrides --query properties.outputs -o json
 if ($identityId) {
     Invoke-Azure role assignment create --subscription $subscription --role Reader `
         --assignee-object-id $identity.principalId --assignee-principal-type ServicePrincipal `
@@ -129,9 +107,8 @@ if ($identityId) {
 }
 Write-Host "`nDeployment complete. Use these commands in PowerShell from the repository root:"
 Write-Host "az account set --subscription $subscription"
-if ($Lab -eq 'vm') {
-    Write-Host "`$vmGroup = '$group'; `$vm = '$($names.vmName)'"
-    Write-Host 'Continue at Check the worker in lite/vm/README.md. Wait for cloud-init to finish.'
+if ($Lab -eq 'webapp') {
+    Write-Host 'Save appUrl, webAppId and logsWorkspaceId from the outputs. Continue in lite/webapp/README.md.'
 } else {
     Write-Host "`$rg = '$group'; `$workflowName = '$($names.workflowName)'"
     Write-Host "Use alert rule $($names.alertName) in your response plan."

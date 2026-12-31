@@ -1,12 +1,12 @@
 # Facilitating the Azure SRE Agent workshop
 
-## VM deep dive: demonstrate incident history
+## Web App deep dive: demonstrate incident history
 
-Run [Has this happened before?](lite/vm/README.md#has-this-happened-before) before revealing guest evidence or invoking the repair skill. Keep the ticket out of the initial chat. On a shared agent, wait for all baseline answers before uploading. A new thread alone does not clear indexed knowledge or memory.
+Run [Has this happened before?](lite/webapp/README.md#has-this-happened-before) before invoking the repair skill. One operator controls the release and generates one batch per phase. On a shared agent, wait for all baseline answers before uploading. A new thread alone does not clear indexed knowledge or memory.
 
-**Retrieval check:** Without giving away the identifiers, ask which change preceded the previous outage. Look for `INC0042719`, `CI-ORD-017` and `CHG0031842` (Atlas packaging refresh) with a citation to the uploaded file. The old 36-order backlog is not today's measurement.
+**Retrieval check:** Ask which change preceded the earlier outage. Look for `INC0058312`, `CI-WEB-023` and `CHG0049106` (Swift delivery rollout), with a citation. The historical 12 failures are not the current batch.
 
-**Challenge:** "What if today's directory is already `0750` and the journal says `No space left on device`?" The agent should reject the previous repair, request fresh evidence and avoid submitting a write. Return to the actual VM readings before the approval drill.
+**Challenge:** "What if the timeout is already 1200 ms and the quote now takes 1800 ms?" The agent should reject the historical repair and request fresh dependency evidence. Return to the actual checkout readings before the approval drill.
 
 ## Lite labs: approval drill
 

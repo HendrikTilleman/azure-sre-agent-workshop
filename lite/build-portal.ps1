@@ -1,8 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-foreach ($lab in 'orders','worker') {
-    $vm = $lab -eq 'worker'
-    $folder = if ($vm) { Join-Path $PSScriptRoot 'vm' } else { $PSScriptRoot }
+foreach ($lab in 'orders','webapp') {
+    $folder = if ($lab -eq 'webapp') { Join-Path $PSScriptRoot 'webapp' } else { $PSScriptRoot }
     $template = Join-Path $folder "$lab.json"
     az bicep build --file (Join-Path $folder 'main.bicep') --outfile $template
     if ($LASTEXITCODE) { throw "Compilation failed: $lab" }
@@ -11,29 +10,8 @@ foreach ($lab in 'orders','worker') {
     $outputs = [ordered]@{location='[location()]'; createAgent="[if($newGroup, basics('createAgent'), false)]"}
     $fields = foreach ($entry in $params.GetEnumerator()) {
         $key = $entry.Key
-        if ($key -in 'location','createAgent','portalGeneratedKey') { continue }
+        if ($key -in 'location','createAgent') { continue }
         $p = $entry.Value
-        if ($key -eq 'sshPublicKey') {
-            $outputs[$key] = "[coalesce(steps('workload').vmCredentials.sshPublicKey, '')]"
-            $outputs['portalGeneratedKey'] = "[if(steps('workload').vmCredentials.generateNewSshKey, steps('workload').vmCredentials.sshKeyName, '')]"
-            [ordered]@{
-                name='vmCredentials'
-                type='Microsoft.Compute.CredentialsCombo'
-                osPlatform='Linux'
-                label=[ordered]@{
-                    authenticationType='Authentication type'
-                    sshPublicKey='SSH public key'
-                }
-                defaultValue=[ordered]@{
-                    authenticationType='sshPublicKey'
-                    generateNewSshKey=$true
-                    sshKeyName='sre-orders-vm-key'
-                }
-                constraints=@{required=$true}
-                options=@{hidePassword=$true}
-            }
-            continue
-        }
         $label = $key -creplace '([A-Z])',' $1'
         $field = [ordered]@{
             name=$key; type='Microsoft.Common.TextBox'
@@ -46,6 +24,13 @@ foreach ($lab in 'orders','worker') {
             $field.constraints.regex = '^[a-z][a-z0-9]{2,11}$'
             $field.constraints.validationMessage = 'Use 3-12 lowercase letters or digits, starting with a letter.'
             $field.toolTip = 'A resource-group-specific suffix is added to avoid collisions.'
+        } elseif ($lab -eq 'webapp') {
+            if ($key -eq 'appName') {
+                $field.label = 'Web app name prefix'
+                $field.toolTip = $p.metadata.description
+            }
+            $field.constraints.regex = "^[a-z0-9][a-z0-9-]{$($p.minLength-2),$($p.maxLength-2)}[a-z0-9]$"
+            $field.constraints.validationMessage = "Use $($p.minLength)-$($p.maxLength) lowercase letters, digits or hyphens. Start and end with a letter or digit."
         } elseif ($p.maxLength) {
             $field.constraints.regex = "^[A-Za-z0-9][A-Za-z0-9-]{$($p.minLength-1),$($p.maxLength-1)}$"
             $field.constraints.validationMessage = "Use $($p.minLength)-$($p.maxLength) letters, digits or hyphens, starting with a letter or digit."

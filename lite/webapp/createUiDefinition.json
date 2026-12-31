@@ -1,0 +1,101 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#",
+  "handler": "Microsoft.Azure.CreateUIDef",
+  "version": "0.1.2-preview",
+  "parameters": {
+    "config": {
+      "basics": {
+        "description": "SRE Agent Lite: webapp. Select your existing Lite lab group to add only this workload, or create a new group. Check for name conflicts. New agents run in Sweden Central and require role assignment permissions. Azure charges apply.",
+        "resourceGroup": {
+          "allowExisting": true
+        }
+      },
+      "isWizard": true
+    },
+    "basics": [
+      {
+        "label": "Create a billable Azure SRE Agent in Review mode",
+        "name": "createAgent",
+        "toolTip": "Clear to deploy the workload only and configure an existing agent manually.",
+        "visible": "[equals(resourceGroup().mode, 'New')]",
+        "type": "Microsoft.Common.CheckBox",
+        "defaultValue": true
+      }
+    ],
+    "steps": [
+      {
+        "label": "Lab settings",
+        "elements": [
+          {
+            "name": "agentPrefix",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Agent prefix",
+            "defaultValue": "srestore",
+            "constraints": {
+              "validationMessage": "Use 3-12 lowercase letters or digits, starting with a letter.",
+              "regex": "^[a-z][a-z0-9]{2,11}$",
+              "required": true
+            },
+            "visible": "[equals(resourceGroup().mode, 'New')]",
+            "toolTip": "A resource-group-specific suffix is added to avoid collisions."
+          },
+          {
+            "name": "appName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Web app name prefix",
+            "defaultValue": "sre-checkout",
+            "constraints": {
+              "validationMessage": "Use 3-40 lowercase letters, digits or hyphens. Start and end with a letter or digit.",
+              "regex": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$",
+              "required": true
+            },
+            "toolTip": "App name prefix. A resource-group-specific suffix is added for DNS uniqueness."
+          },
+          {
+            "name": "planName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Plan name",
+            "defaultValue": "sre-checkout-plan",
+            "constraints": {
+              "validationMessage": "Use 3-40 lowercase letters, digits or hyphens. Start and end with a letter or digit.",
+              "regex": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$",
+              "required": true
+            }
+          },
+          {
+            "name": "logsName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Logs name",
+            "defaultValue": "sre-checkout-logs",
+            "constraints": {
+              "validationMessage": "Use 4-40 lowercase letters, digits or hyphens. Start and end with a letter or digit.",
+              "regex": "^[a-z0-9][a-z0-9-]{2,38}[a-z0-9]$",
+              "required": true
+            }
+          },
+          {
+            "name": "alertName",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Alert name",
+            "defaultValue": "sre-checkout-5xx",
+            "constraints": {
+              "validationMessage": "Use 3-64 lowercase letters, digits or hyphens. Start and end with a letter or digit.",
+              "regex": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "required": true
+            }
+          }
+        ],
+        "name": "workload"
+      }
+    ],
+    "outputs": {
+      "location": "[location()]",
+      "createAgent": "[if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false)]",
+      "agentPrefix": "[if(equals(resourceGroup().mode, 'New'), steps('workload').agentPrefix, 'srestore')]",
+      "appName": "[steps('workload').appName]",
+      "planName": "[steps('workload').planName]",
+      "logsName": "[steps('workload').logsName]",
+      "alertName": "[steps('workload').alertName]"
+    }
+  }
+}

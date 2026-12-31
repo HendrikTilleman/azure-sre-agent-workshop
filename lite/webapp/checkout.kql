@@ -1,0 +1,10 @@
+// Run in the dedicated checkout workspace. Match the UTC interval and request IDs shown in the browser.
+AppServiceConsoleLogs
+| where TimeGenerated > ago(30m)
+| where ResultDescription contains "/api/checkout/"
+| extend eventData = parse_json(extract(@"(\{.*\})", 1, ResultDescription))
+| where isnotempty(eventData.requestId)
+| project utc=todatetime(eventData.utc), requestId=tostring(eventData.requestId),
+    route=tostring(eventData.path), status=toint(eventData.status), result=tostring(eventData.result),
+    elapsedMs=toint(eventData.elapsedMs), quoteMs=toint(eventData.quoteMs), budgetMs=toint(eventData.budgetMs)
+| order by utc desc

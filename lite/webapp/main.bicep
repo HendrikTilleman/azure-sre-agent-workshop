@@ -1,0 +1,128 @@
+param location string = resourceGroup().location
+param createAgent bool = false
+
+@minLength(3)
+@maxLength(12)
+param agentPrefix string = 'srestore'
+
+@description('App name prefix. A resource-group-specific suffix is added for DNS uniqueness.')
+@minLength(3)
+@maxLength(40)
+param appName string = 'sre-checkout'
+
+@minLength(3)
+@maxLength(40)
+param planName string = 'sre-checkout-plan'
+
+@minLength(4)
+@maxLength(40)
+param logsName string = 'sre-checkout-logs'
+
+@minLength(3)
+@maxLength(64)
+param alertName string = 'sre-checkout-5xx'
+
+module investigator '../agent.bicep' = if (createAgent) {
+  name: 'sre-lite-agent'
+  params: { prefix: agentPrefix }
+}
+
+resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
+  name: planName
+  location: location
+  kind: 'linux'
+  sku: {
+    name: 'B1'
+    tier: 'Basic'
+    capacity: 1
+  }
+  properties: { reserved: true }
+}
+
+resource shop 'Microsoft.Web/sites@2023-12-01' = {
+  name: '${appName}-${uniqueString(resourceGroup().id)}'
+  location: location
+  kind: 'app,linux'
+  tags: { workshop: 'sre-lite-checkout' }
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    publicNetworkAccess: 'Enabled'
+    siteConfig: {
+      linuxFxVersion: 'NODE|24-lts'
+      appCommandLine: 'node server.js'
+      alwaysOn: true
+      ftpsState: 'Disabled'
+      minTlsVersion: '1.2'
+      healthCheckPath: '/health'
+      appSettings: [
+        {
+          name: 'WEBSITE_RUN_FROM_PACKAGE'
+          value: 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/fba676f14ab5340a671828d07f7251df13514c88/lite/webapp/checkout.zip'
+        }
+        {
+          name: 'CHECKOUT_TIMEOUT_MS'
+          value: '1200'
+        }
+      ]
+    }
+  }
+}
+
+resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: logsName
+  location: location
+  properties: {
+    sku: { name: 'PerGB2018' }
+    retentionInDays: 30
+  }
+}
+
+resource diagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: shop
+  name: 'checkout-requests'
+  properties: {
+    workspaceId: workspace.id
+    logAnalyticsDestinationType: 'Dedicated'
+    logs: [
+      { category: 'AppServiceConsoleLogs', enabled: true }
+      { category: 'AppServiceHTTPLogs', enabled: true }
+    ]
+  }
+}
+
+resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+  name: alertName
+  location: 'global'
+  properties: {
+    description: 'Checkout lab: at least three HTTP 5xx responses within five minutes.'
+    enabled: true
+    severity: 2
+    scopes: [shop.id]
+    evaluationFrequency: 'PT1M'
+    windowSize: 'PT5M'
+    autoMitigate: true
+    criteria: {
+      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
+      allOf: [
+        {
+          name: 'CheckoutErrors'
+          criterionType: 'StaticThresholdCriterion'
+          metricNamespace: 'Microsoft.Web/sites'
+          metricName: 'Http5xx'
+          timeAggregation: 'Total'
+          operator: 'GreaterThanOrEqual'
+          threshold: 3
+        }
+      ]
+    }
+    actions: []
+  }
+}
+
+output webAppId string = shop.id
+output appUrl string = 'https://${shop.properties.defaultHostName}'
+output logsWorkspaceId string = workspace.id
+output alertRuleName string = alert.name
+output reviewCommand string = 'az webapp config appsettings set --ids "${shop.id}" --settings CHECKOUT_TIMEOUT_MS=1200 --output none'
+output agentPortal string = createAgent ? investigator!.outputs.portalUrl : ''

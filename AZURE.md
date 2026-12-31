@@ -1,6 +1,6 @@
 # Azure SRE Agent | Live workshop
 
-**Full workshop only:** deploy the official [Azure-Samples/azure-monitor-lab](https://github.com/Azure-Samples/azure-monitor-lab) with the **Azure SRE Agent stage**. After setup, follow the [participant workbook](WORKSHOP.md). For [Lite](lite/README.md) or the [VM deep dive](lite/vm/README.md), skip this guide.
+**Full workshop only:** deploy the official [Azure-Samples/azure-monitor-lab](https://github.com/Azure-Samples/azure-monitor-lab) with the **Azure SRE Agent stage**. After setup, follow the [participant workbook](WORKSHOP.md). For [Lite](lite/README.md) or the [Web App deep dive](lite/webapp/README.md), skip this guide.
 
 **Participants:** if an instructor provides the lab, skip deployment and go to [Ready for the workshop](#ready-for-the-workshop). Only the designated operator should run Lab Operations.
 
