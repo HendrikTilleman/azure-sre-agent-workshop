@@ -18,6 +18,10 @@ Progress is saved in your browser. To use a local copy, open [docs/index.html](d
 
 Use a work or school account and an isolated nonproduction subscription. Check [permissions and billing](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access) before creating resources. The Azure Monitor incident connector requires **Monitoring Contributor at subscription scope**. Grant it only with explicit approval. Keep the agent and its response plans in **Review** mode.
 
+Every module lists its prerequisites with setup links, including when opened directly. Colour-coded homepage labels group topics as Foundations, Application reliability, End-to-end reliability, Infrastructure reliability and Operational improvement. Application reliability shares the checkout setup; fulfilment extends it, while Azure Observability Lab has separate setup. Audit can follow any completed live investigation.
+
+Review the [cost breakdown and budget controls](https://hendriktilleman.github.io/azure-sre-agent-workshop/#lab-costs). The small checkout hosting estimate excludes agent, telemetry and optional fulfilment charges; the larger monitoring lab needs its own estimate. Azure budgets alert rather than cap spending. Stopping an app or agent does not eliminate all provisioned-resource charges; clean up disposable resources when finished.
+
 ## Deploy the lab
 
 Choose one lab to start. The buttons open Azure portal forms. **Create** starts a billable deployment. If you deployed from the course, don't deploy again.

@@ -71,7 +71,15 @@ html[data-theme="dark"] {
   --cp-action:color-mix(in srgb,var(--cp-link) 84%,var(--cp-text));
   --cp-active:color-mix(in srgb,var(--cp-link) 10%,var(--cp-surface));
   --cp-good:color-mix(in srgb,var(--cp-success) 65%,var(--cp-text));
+  --cp-track-end: #067567;
+  --cp-track-infra: #5943c4;
+  --cp-track-improve: #865000;
   --cp-rail:296px
+}
+html[data-theme="dark"]{
+  --cp-track-end: #4fd6c2;
+  --cp-track-infra: #a99bff;
+  --cp-track-improve: #fbbf24;
 }
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.58 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-surface);color:var(--cp-text)}
@@ -230,9 +238,28 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
 .topic h3{font-size:20px}
 .topic p{font-size:15px;line-height:1.45}
 .topic .symbol{color:var(--cp-action);background:var(--cp-active);border-radius:10px;padding:8px;display:flex;font-size:19px}
-.topic small{margin-top:auto;line-height:1.4}
-.topic .go{border-top:1px solid var(--cp-border);padding-top:10px;color:var(--cp-action);font-size:14px;font-weight:600}
+.topic .pathLabel{align-self:flex-start;background:color-mix(in srgb,var(--track-color) 10%,var(--cp-surface));color:var(--track-color);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;overflow-wrap:normal}
+.track-foundations{--track-color:var(--cp-text-muted)}
+.track-application{--track-color:var(--cp-action)}
+.track-end{--track-color:var(--cp-track-end)}
+.track-infrastructure{--track-color:var(--cp-track-infra)}
+.track-improvement{--track-color:var(--cp-track-improve)}
+.modulePrep{font-size:14px;line-height:1.5}
+.topic .go{margin-top:auto;border-top:1px solid var(--cp-border);padding-top:10px;color:var(--cp-action);font-size:14px;font-weight:600}
 .topic .go .muted{font-weight:400}
+.costCards{display:grid;gap:12px;margin:20px 0}
+.costCard{padding:20px;border:1px solid var(--cp-border);border-radius:12px;background:var(--cp-surface)}
+.costCard.featured{background:var(--cp-active);border-color:var(--cp-link)}
+.costCard .costHeader{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.costCard h3{margin:0;font-size:18px}
+.costCard .costAmount{font-size:28px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.costCard .costAmount small{font-size:14px;font-weight:400}
+.costCard .costCaption{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--cp-text-muted)}
+.costCard .costTag{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--cp-action);margin-bottom:8px}
+.costDetails{border:1px solid var(--cp-border);border-radius:10px;padding:12px 16px;margin:12px 0}
+.costDetails summary{font-weight:600}
+.costDetails p{font-size:14px}
+.costNote{font-size:14px;color:var(--cp-text-muted)}
 .topicHome .topicNote{margin:16px 0 28px}
 .labPanel{background:var(--cp-active);border-radius:14px;padding:clamp(18px,2.4vw,32px);scroll-margin-top:16px}
 .labPanel h2{margin:0 0 16px}
@@ -510,6 +537,34 @@ quiz('q-slo','All health probes succeeded, but five of ten checkout requests fai
 chapter('Create your agent','cloud','Provision a real storefront and choose how to set up the agent that will investigate it.');
 unit('access','Prepare a safe Azure environment',4,`
 <p>Use a disposable nonproduction subscription. The Web App, hosting plan, telemetry and agent incur charges. Review ${learn('pricing-billing','agent billing')} and set a cleanup deadline before selecting Create.</p>
+<h2 id="lab-costs">What will this lab cost?</h2>
+<p><b>Budget for the environment you choose, not the course duration.</b> The checkout example below assumes 8 hours of provisioned time. There is no verified all-in lab price.</p>
+<div class="costCards" aria-label="Lab cost guide">
+  <section class="costCard featured">
+    <span class="costTag">Application reliability · hosting only</span>
+    <div class="costHeader"><h3>Checkout application</h3><span class="costAmount">≈ $0.14 <small>/ 8 hours</small></span></div>
+    <p class="costCaption">One Linux Basic B1 instance in Sweden Central: $0.018/hour. <b>Agent, logs and alerts are additional.</b> Left running for 730 hours, hosting alone is $13.14.</p>
+  </section>
+  <section class="costCard">
+    <span class="costTag">Additional · agent usage</span>
+    <div class="costHeader"><h3>Azure SRE Agent</h3><span class="costAmount">32 AAUs <small>/ 8 hours</small></span></div>
+    <p class="costCaption">Always-on usage is 4 AAUs per agent-hour while the resource exists. <b>Active processing is extra</b> and depends on the model and work performed. ${external('https://azure.microsoft.com/pricing/details/sre-agent/','Check the AAU price and evaluation offers')} before creating an agent; this is a usage figure, not a dollar estimate.</p>
+  </section>
+  <section class="costCard">
+    <span class="costTag">Infrastructure reliability · separate environment</span>
+    <div class="costHeader"><h3>Azure Observability Lab</h3></div>
+    <p class="costCaption">A larger deployment with VMs, AKS nodes, disks, networking and monitoring, plus any selected agents. <b>Estimate your selected configuration before deploying.</b> It is not covered by the checkout example. ${external('https://azure.microsoft.com/pricing/calculator/','Open the pricing calculator')}.</p>
+  </section>
+</div>
+<details class="costDetails"><summary>Other charges to include</summary>
+  <p><b>Logs &amp; alerts:</b> Log Analytics / Application Insights ingestion and retention, plus applicable alert charges. The amount depends on telemetry volume and settings.</p>
+  <p><b>End-to-end reliability option:</b> Fulfilment adds Storage capacity and transactions, Consumption Logic App executions and its alert. The enabled worker polls every minute, even when idle.</p>
+</details>
+<p class="costNote">Public retail example in USD, checked 31 December 2026. Not a quote or your negotiated price. ${external('https://prices.azure.com/api/retail/prices?$filter='+encodeURIComponent("serviceName eq 'Azure App Service' and armRegionName eq 'swedencentral' and skuName eq 'B1'"),'Hosting price source (Linux)')} · ${learn('pricing-billing','Agent billing details')}.</p>
+<h2>Keep spending under control</h2>
+${steps('In the lab subscription open <b>Cost Management → Budgets → Add</b>. Set an approved amount and alert recipients. A budget is an alert, not a hard spending cap; cost data can be delayed.',
+'In SRE Agent inspect <b>Build + setup → Monitor → Agent consumption</b> and set an approved active-flow allocation. This does not cap always-on or other Azure costs.',
+'Choose a cleanup time before deploying. Stopping the storefront does not stop hosting-plan charges; stopping the agent does not stop always-on charges. Use <a href="#cleanup">cleanup</a> to remove only your disposable resources.')}
 ${steps(`Open the ${portal}. Under your profile, confirm the directory. Search for <b>Subscriptions</b> and open the intended lab subscription.`,
 'Select <b>Access control (IAM) → View my access</b>. Creating an agent needs Owner or Contributor plus User Access Administrator at the appropriate scope. If using eligible roles, activate only approved access first.',
 'Verify Linux Basic B1 availability for the app and a supported agent region. The bundled deployment uses Sweden Central. Use a work or school account for the approval exercise.')}
@@ -1162,21 +1217,48 @@ const all=modules.flatMap(m=>m.units);
 const retired=new Set(['orders','order-plan','runs','break-order','compare-order','fix-order','q-order']);
 const findUnit=id=>all.find(u=>u.id===(retired.has(id)?'dispatch':id));
 const topics=[
-  ['brief','SRE fundamentals','Decide what a green health check misses and define customer success.','No Azure account needed','pulse'],
-  ['access','Build your agent','Set up identities, telemetry and a response plan for Parcel &amp; Pine.','Disposable Azure subscription','cloud'],
-  ['baseline','Investigate checkout','Find out why express orders fail. Review a repair and prove recovery.','Storefront + configured agent','site'],
-  ['fleet','Design a specialist team','Compare one investigator with three specialists on the same incident.','Lab agent + saved or sample case','agent'],
-  ['policy-lab','Governance &amp; game day','Test tool policies and quality checks. Decide when to escalate.','Lab agent + incident evidence','shield'],
-  ['dispatch','Trace missing orders','Checkout succeeded. Follow the order through a queue to dispatch.','Parcel &amp; Pine + fulfilment','route'],
-  ['infra','Investigate across Azure','Correlate VM, AKS and application signals during an outage.','Separate Azure Observability Lab','chart'],
-  ['trace','Audit &amp; improve','Review tool calls, cost and evidence before expanding automation.','Incident record + agent thread','book']
-].map(([id,title,description,needs,icon])=>({id,title,description,needs,icon,units:[]}));
+  ['brief','SRE fundamentals','Decide what a green health check misses and define customer success.','pulse'],
+  ['access','Build your agent','Set up identities, telemetry and a response plan for Parcel &amp; Pine.','cloud'],
+  ['baseline','Investigate checkout','Find out why express orders fail. Review a repair and prove recovery.','site'],
+  ['fleet','Design a specialist team','Compare one investigator with three specialists on the same incident.','agent'],
+  ['policy-lab','Governance &amp; game day','Test tool policies and quality checks. Decide when to escalate.','shield'],
+  ['dispatch','Trace missing orders','Checkout succeeded. Follow the order through a queue to dispatch.','route'],
+  ['infra','Investigate across Azure','Correlate VM, AKS and application signals during an outage.','chart'],
+  ['trace','Audit &amp; improve','Review tool calls, cost and evidence before expanding automation.','book']
+].map(([id,title,description,icon])=>({id,title,description,icon,units:[]}));
 let group;
 for(const u of all){
   group=topics.find(t=>t.id===u.id)||group;
   group.units.push(u);
 }
 const topicFor=u=>topics.find(t=>t.units.includes(u));
+const modulePrerequisites={
+  brief:'None. These concepts and the incident-record exercise need no Azure deployment.',
+  access:'An approved disposable Azure subscription, a work or school account and permission to create resources and required role assignments. Review <a href="#lab-costs">costs and budget controls</a> before deploying.',
+  identities:'A deployed <a href="#deploy">Parcel &amp; Pine storefront and agent</a>, their <a href="#outputs">resource IDs</a>, and permission to inspect or assign approved scoped read access.',
+  specialist:'Complete <a href="#deploy">storefront deployment</a>, <a href="#create">agent creation</a> and <a href="#scope">access</a> / <a href="#sources">telemetry setup</a> first. Keep your <a href="#outputs">app, workspace and alert IDs</a> ready. An agent alone is not enough; this module configures checkout investigation and routing.',
+  baseline:'A healthy <a href="#deploy">storefront</a> and the <a href="#specialist">checkout investigator</a>, <a href="#skill">reviewed repair skill</a>, <a href="#connect">incident connection</a> and <a href="#plan">response plan</a>. Verify them with <a href="#inspect">the setup checklist</a> before injecting a fault.',
+  before:'The <a href="#thread">checkout incident thread</a>, failed and successful request IDs, and an <a href="#before">independent diagnosis</a> to preserve before adding historical knowledge. Keep the lab agent and telemetry available.',
+  preview:'The diagnosed <a href="#challenge">checkout regression</a>, <a href="#skill">reviewed repair skill</a> and <a href="#policies">human-review controls</a>. You need approved change access to the exact lab site; do not inject a fault without a recovery plan.',
+  fleet:'An existing Review-mode lab agent and a <a href="#recover">recovered checkout incident</a> with saved IDs, UTC interval and retained telemetry. Without telemetry, the <a href="#replay">practice case</a> supports reasoning/routing only, not live access validation.',
+  replay:'The <a href="#fleet">agent-environment checks</a>, configuration access to the same lab agent, and a fixed recovered incident window. You may use the supplied <a href="#replay">no-tool practice case</a> for both comparison runs instead; no new outage is needed.',
+  'policy-lab':'A Review-mode lab agent and the <a href="#specialists">lab-change and lab-impact specialists</a> from the specialist-team topic. Configuration access is needed for hooks and temporary connectors; live checks also need retained checkout telemetry. Supplied fictional cases do not validate live tools.',
+  burn:'The <a href="#specialists">lab specialists</a> for the no-tool game day and saved <a href="#baseline">checkout traffic</a> in the readable workspace for live burn/report exercises. Keep temporary specialists until the game day ends; hook/MCP exercises are not prerequisites.',
+  dispatch:'A healthy <a href="#deploy">Parcel &amp; Pine deployment with fulfilment selected</a>, a Review-mode lab agent and non-empty <a href="#outputs">workflow/storage/alert outputs</a>. Setup in this module enables the worker and lab code. Checkout fault/repair and earlier specialist drills are not required.',
+  infra:'An approved disposable subscription with VM/AKS quota and required deployment/role-assignment permissions. Review <a href="#lab-costs">the larger lab’s costs</a> and the <a href="#infra">upstream prerequisites</a>. This module deploys its own environment; Parcel &amp; Pine and its specialists are not required.',
+  trace:'One completed investigation from <a href="#baseline">checkout</a>, <a href="#dispatch">fulfilment</a> or <a href="#infra">Azure Observability Lab</a>. Keep its incident record, actual agent thread/tool results and access to agent audit/usage data. You do not need all three labs.',
+  toil:'An <a href="#trace">audited investigation</a> and the same lab agent for the live scheduled-task exercise. Decision exercises need only your record; <a href="#cleanup">cleanup</a> applies only to environments you actually deployed.'
+};
+const topicPaths={
+  brief:['Foundations','foundations'],
+  access:['Application reliability','application'],
+  baseline:['Application reliability','application'],
+  fleet:['Application reliability','application'],
+  'policy-lab':['Application reliability','application'],
+  dispatch:['End-to-end reliability','end'],
+  infra:['Infrastructure reliability','infrastructure'],
+  trace:['Operational improvement','improvement']
+};
 const key='sre-learning-v1';
 const state={done:[],last:'',theme:''};
 const unavailable=()=>{$('storage').textContent='Browser storage unavailable. Progress lasts until you reload.'};
@@ -1227,6 +1309,7 @@ function moduleCard(m,i){
     <div class="row"><div class="medal">${svg(m.icon)}</div><div>
     <div class="meta"><span>Module ${number(i)}</span><span>${time(m.units)}</span><span>${m.units.length} units</span></div>
     <h3><a href="#${first.id}">${m.title}</a></h3></div></div><p>${m.description}</p>
+    <p class="modulePrep"><b>Prerequisites:</b> ${modulePrerequisites[m.units[0].id]}</p>
     <details ${i===0?'open':''}><summary>${svg('next','turn')}View units ${finished?`<small class="end">${finished} completed</small>`:''}</summary>
     <div class="list">${m.units.map(u=>`<a href="#${u.id}">${complete(u)?svg('tick','ok'):svg('circle','muted')}${u.title}<small>${u.min} min</small></a>`).join('')}</div></details></section>`;
 }
@@ -1237,7 +1320,8 @@ function topicCard(t){
   const label=!resume?'Review':done||resume===last?'Resume':'Start';
   return `<a class="topic" href="#${resume?.id||t.id}" data-min="${minutes(t.units)}">
     <div class="row between"><span class="symbol">${svg(t.icon)}</span><span class="muted">${svg('clock')} ${time(t.units)}</span></div>
-    <h3>${t.title}</h3><p>${t.description}</p><small>${t.needs}</small>
+    <span class="pathLabel track-${topicPaths[t.id][1]}">${topicPaths[t.id][0]}</span>
+    <h3>${t.title}</h3><p>${t.description}</p>
     <div class="row between go"><span>${label} ${svg('arrow')}</span>${done?`<span class="muted">${resume?`${done} of ${t.units.length} done`:'Completed'}</span>`:''}</div></a>`;
 }
 function overview(){
@@ -1253,8 +1337,9 @@ function overview(){
     ${!remaining?box('Learning path complete','You completed every unit and knowledge check. Revisit any module below.','check'):''}
     <div id="objectives" class="topicHead"><h2 id="topics">What do you want to learn?</h2>
     <div role="group" aria-label="Filter topics by duration"><button id="showAll" aria-pressed="true">All topics</button><button id="short" aria-pressed="false">Under an hour</button></div></div>
+    <p class="modulePrep"><b>Application reliability</b> topics share one lab: start with <a href="#access">Build your agent</a>, then follow them in order. <b>End-to-end reliability</b> extends that lab; <b>Infrastructure reliability</b> starts with a separate environment. Open any topic to see its prerequisites.</p>
     <div class="topics">${topics.map(topicCard).join('')}</div>
-    <p class="topicNote muted">Times exclude Azure provisioning. Progress is saved in this browser.</p>
+    <p class="topicNote muted">Times exclude Azure provisioning. Progress is saved in this browser. <a href="#lab-costs">Review lab costs and budget controls</a> before deploying.</p>
     <section class="labPanel" id="labs" aria-labelledby="labHeading">
       <h2 id="labHeading">Hands-on labs</h2>
       <div class="labPair">
@@ -1295,6 +1380,7 @@ function lesson(u){
     <p class="kicker"><a href="#topics">${topic.title}</a> · Module ${number(modules.indexOf(m))} · ${m.title}</p>
     <h1>${u.title}</h1><div class="meta"><span>${svg('clock')} ${u.min} min</span>${u.place?`<span>${u.place}</span>`:''}
     <span id="unitState" ${done?'':'hidden'}>${svg('tick','ok')} Completed</span></div>
+    ${box('Module prerequisites',`<p class="modulePrep">${modulePrerequisites[m.units[0].id]}</p>`)}
     <div class="body">${u.quiz?question(u):u.body+box('Checkpoint',u.proof,'check')}</div>
     <div class="bottom" id="endUnit" ${u.quiz&&!done?'hidden':''}>
     <h2 style="margin-top:0">${endTopic?'End of topic: '+topic.title:`Next ${next.mod===m?'unit':'module'}: ${next.mod===m?next.title:next.mod.title}`}</h2>
@@ -1323,7 +1409,7 @@ function mark(){
 }
 function display(){
   const anchor=location.hash.slice(1)||'overview';
-  current=findUnit(anchor);
+  current=findUnit(anchor==='lab-costs'?'access':anchor);
   document.body.classList.toggle('topicHome',!current);
   if(current){state.last=current.id;save()}
   $('filter').value='';
@@ -1355,7 +1441,7 @@ function display(){
   }
   h.tabIndex=-1;h.focus({preventScroll:true});
   window.scrollTo(0,0);
-  const target=!current&&anchor!=='overview'&&$('content').querySelectorAll('[id]');
+  const target=anchor!=='overview'&&$('content').querySelectorAll('[id]');
   const section=target&&[...target].find(el=>el.id===anchor);
   if(section){
     const syllabus=section.closest('.syllabus');
