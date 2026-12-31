@@ -4,125 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parcel &amp; Pine | Checkout lab</title>
-<script>
-  (() => {
-    const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", theme);
-  })();
-</script>
+<link rel="icon" href="data:,">
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
-  --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
-  --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
-  --cp-warning: #f59e0b;
-  --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
-  --cp-overlay: rgba(255, 255, 255, 0.8);
-  --cp-panel: rgba(255, 255, 255, 0.86);
-  --cp-panel-strong: rgba(255, 255, 255, 0.96);
-  --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --bg:#fbf7ef; --surface:#fff; --line:#eadfce; --text:#1d2b24; --muted:#5d6b62;
+  --pine:#1f5c46; --pine-dark:#143d2f; --amber:#f5a30d; --blue:#0a74da;
+  --ok:#147a3d; --ok-bg:#e3f5e8; --bad:#b4232c; --bad-bg:#fde8e8;
 }
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --cp-bg: #3d3b3a;
-  --cp-bg-elevated: #343231;
-  --cp-surface: #292929;
-  --cp-surface-soft: #2e2e2e;
-  --cp-border: #474747;
-  --cp-border-strong: #5f5f5f;
-  --cp-text: #dedede;
-  --cp-text-muted: #919191;
-  --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
-  --cp-accent-fg: #1a1a1a;
-  --cp-success: #4ade80;
-  --cp-danger: #f87171;
-  --cp-warning: #fbbf24;
-  --cp-link: #4da6ff;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-  --cp-overlay: rgba(41, 41, 41, 0.88);
-  --cp-panel: rgba(41, 41, 41, 0.72);
-  --cp-panel-strong: rgba(41, 41, 41, 0.96);
-  --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
-}
-body { background:var(--cp-bg); color:var(--cp-text); font:16px/1.5 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif; margin:0 }
-main { max-width:940px; margin:auto; padding:32px 20px }
-header,aside { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
-header { border-bottom:1px solid var(--cp-border); padding-bottom:20px }
-strong { font-size:20px }
-small { color:var(--cp-text-muted) }
-h1 { font-size:clamp(32px,6vw,52px); letter-spacing:-.04em; margin:32px 0 0 }
-p { margin:4px 0 20px; color:var(--cp-text-muted) }
-section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px }
-article,aside { border-radius:16px; border:1px solid var(--cp-border); padding:24px; background:var(--cp-surface) }
-aside { margin:16px 0; background:var(--cp-bg-elevated) }
-h2 { margin:0 }
-button { border-radius:.625rem; border:0; padding:12px 16px; font:inherit; font-weight:600; color:var(--cp-accent-fg); background:var(--cp-accent); cursor:pointer }
-button:hover { background:var(--cp-accent-hover) }
-button:disabled { cursor:wait; opacity:.6 }
-article button { width:100% }
-#dispatch[hidden]{display:none}
-#dispatch label{display:grid;gap:4px;max-width:100%}
-#dispatch input{box-sizing:border-box;max-width:100%;width:220px;font:inherit;padding:8px;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border-strong);border-radius:8px}
-#dispatch p{margin:0}
-#orderStatus{overflow-wrap:anywhere}
-output { font-weight:600 }
-output::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; background:var(--cp-border-strong) }
-output[data-ok=true]::before { background:var(--cp-success) }
-output[data-ok=false]::before { background:var(--cp-danger) }
-ol { padding:0; list-style:none }
-li { padding:12px 0; border-bottom:1px solid var(--cp-border); overflow-wrap:anywhere; font:14px/1.6 Consolas,"Courier New",Courier,monospace }
-li[data-ok=false] { border-left:4px solid var(--cp-danger); padding-left:8px }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 "Segoe UI",Aptos,-apple-system,BlinkMacSystemFont,sans-serif }
+.bar { background:var(--pine-dark); color:#fff }
+.bar div { max-width:980px; margin:auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
+.brand { display:flex; align-items:center; gap:10px; font:700 22px Georgia,serif }
+.bar small { background:rgba(255,255,255,.14); border-radius:99px; padding:4px 12px; font-size:12px; letter-spacing:.06em }
+main { max-width:980px; margin:auto; padding:24px 20px 56px }
+h1,h2,h3 { font-family:Georgia,serif; margin:0; line-height:1.2 }
+h1 { font-size:clamp(30px,5vw,44px) }
+h2 { font-size:24px }
+p { margin:6px 0 0; color:var(--muted) }
+.hero { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:24px; background:linear-gradient(135deg,#fff3d6,#e4f0e6); border-radius:24px; padding:32px }
+.hero svg { width:100%; max-width:300px; height:auto; justify-self:center }
+.eyebrow { color:var(--pine); font-weight:700; font-size:13px; letter-spacing:.1em; text-transform:uppercase; margin:0 0 8px }
+.note { display:inline-block; margin-top:16px; background:#fff; border-radius:99px; padding:6px 14px; font-size:14px }
+.options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; margin-top:20px }
+.card { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-top:6px solid var(--pine); border-radius:18px; padding:24px; box-shadow:0 8px 24px rgba(60,45,20,.07) }
+.card.express { border-top-color:var(--amber) }
+.card .icon { font-size:36px; line-height:1; margin-bottom:12px }
+.card button { margin-top:20px; width:100% }
+button { border:0; border-radius:12px; padding:13px 18px; font:inherit; font-weight:700; cursor:pointer; color:#fff; background:var(--pine); transition:transform .1s,filter .1s }
+.express button { background:var(--amber); color:#2b1c00 }
+button:hover:not(:disabled) { filter:brightness(1.1); transform:translateY(-1px) }
+button:focus-visible,input:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+button:disabled { cursor:wait; opacity:.55 }
+.panel { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-top:16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px 24px }
+output { font-weight:700; border-radius:99px; padding:8px 16px; background:#f1ede4 }
+output::before { content:"●"; margin-right:8px }
+output[data-ok=true] { background:var(--ok-bg); color:var(--ok) }
+output[data-ok=false] { background:var(--bad-bg); color:var(--bad) }
+#dispatch[hidden] { display:none }
+#dispatch label { display:grid; gap:4px; max-width:100% }
+#dispatch input { max-width:100%; width:220px; font:inherit; padding:10px; color:var(--text); border:1px solid #9a9184; border-radius:10px }
+#dispatch p { margin:0 }
+#orderStatus { width:100%; overflow-wrap:anywhere }
+#orderStatus:empty { display:none }
+.history { margin-top:32px }
+ol { padding:0; margin:14px 0 0; list-style:none; display:grid; gap:8px }
+li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--ok); border-radius:12px; padding:10px 14px; font:13px/1.6 Consolas,"Courier New",monospace; overflow-wrap:anywhere }
+li[data-ok=false] { border-left-color:var(--bad); background:var(--bad-bg) }
+li span:not(:last-child)::after { content:" ·"; color:#b5a993 }
+li .result { font-weight:700; color:var(--ok) }
+li[data-ok=false] .result { color:var(--bad) }
+@media (max-width:640px) { .hero { grid-template-columns:1fr; padding:22px } .hero svg { max-width:220px } }
 </style>
 </head>
 <body>
+<header class="bar"><div>
+  <span class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 6 13h4l-6 9h8v4h4v-4h8l-6-9h4z" fill="#f5a30d"/></svg>
+    Parcel &amp; Pine
+  </span>
+  <small>AZURE SRE AGENT / CHECKOUT LAB</small>
+</div></header>
 <main>
-  <header><strong>Parcel &amp; Pine</strong><small>AZURE SRE AGENT / CHECKOUT LAB</small></header>
-  <h1>Choose your delivery</h1>
-  <p>One field notebook &middot; Demo orders only. No payment or delivery.</p>
-  <section>
-    <article><h2>Standard</h2><p>3&ndash;5 business days</p><button data-mode="standard">Try standard checkout</button></article>
-    <article><h2>Express</h2><p>Next business day</p><button data-mode="express">Try express checkout</button></article>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">The field notebook shop</p>
+      <h1>Choose your delivery</h1>
+      <p>One field notebook for people who write things down before they forget them.</p>
+      <span class="note">Demo orders only. No payment or delivery.</span>
+    </div>
+    <svg viewBox="0 0 300 220" role="img" aria-label="A green field notebook on top of a parcel">
+      <ellipse cx="150" cy="204" rx="120" ry="12" fill="#000" opacity=".08"/>
+      <path d="M40 135h220v66H40z" fill="#d8a864"/>
+      <path d="M40 135l24-20h172l24 20z" fill="#e9c288"/>
+      <path d="M138 115h24v86h-24z" fill="#f5a30d"/>
+      <g transform="rotate(-8 150 72)">
+        <rect x="102" y="14" width="100" height="122" rx="8" fill="#1f5c46"/>
+        <rect x="102" y="14" width="14" height="122" rx="6" fill="#143d2f"/>
+        <rect x="178" y="14" width="7" height="122" fill="#f5a30d"/>
+        <path d="M148 40l-17 26h9l-12 20h17v12h6V86h17l-12-20h9z" fill="#fbf7ef"/>
+      </g>
+    </svg>
+  </div>
+  <section class="options">
+    <article class="card"><div class="icon" aria-hidden="true">📦</div><h2>Standard</h2><p>3&ndash;5 business days</p><button data-mode="standard">Try standard checkout</button></article>
+    <article class="card express"><div class="icon" aria-hidden="true">🚀</div><h2>Express</h2><p>Next business day</p><button data-mode="express">Try express checkout</button></article>
   </section>
-  <aside>
+  <aside class="panel">
     <output id="health">Checking /health</output>
     <button data-mode="both">Run 10 checkouts</button>
   </aside>
-  <aside id="dispatch" hidden>
+  <aside class="panel" id="dispatch" hidden>
     <div><h2>Fulfilment lab</h2><p>Only this button queues an order. Accepted does not mean dispatched.</p></div>
     <label>Lab code<input id="labCode" type="password" autocomplete="off"></label>
     <button id="sendOrder">Send test order</button>
     <p id="orderStatus" role="status"></p>
   </aside>
-  <h2>Request history</h2>
-  <p id="summary" aria-live="polite">Run a comparison to try each delivery method five times.</p>
-  <ol id="history"></ol>
+  <section class="history">
+    <h2>Request history</h2>
+    <p id="summary" aria-live="polite">Run a comparison to try each delivery method five times.</p>
+    <ol id="history"></ol>
+  </section>
 </main>
 <script>
 const health = document.querySelector('#health');
 const summary = document.querySelector('#summary');
 const list = document.querySelector('#history');
 const buttons = document.querySelectorAll('button');
+function addEntry(ok, parts, resultIndex) {
+  const item = document.createElement('li');
+  item.dataset.ok = ok;
+  parts.forEach((text, index) => {
+    const part = document.createElement('span');
+    part.textContent = text;
+    if (index === resultIndex) part.className = 'result';
+    item.append(part, ' ');
+  });
+  list.prepend(item);
+  if (list.children.length > 30) list.lastElementChild.remove();
+}
 async function checkHealth() {
   try {
     const response = await fetch('/health', { signal: AbortSignal.timeout(8000) });
@@ -137,20 +138,16 @@ async function checkHealth() {
   }
 }
 async function checkout(mode) {
-  const item = document.createElement('li');
-  let ok = false;
   try {
     const response = await fetch('/api/checkout/' + mode, { signal: AbortSignal.timeout(8000) });
     const data = await response.json();
-    ok = response.ok && data.result === 'confirmed';
-    item.textContent = `${data.utc} · ${mode} · HTTP ${response.status} · ${data.result} · ${data.elapsedMs} ms · ${data.requestId}`;
+    const ok = response.ok && data.result === 'confirmed';
+    addEntry(ok, [data.utc, mode, `HTTP ${response.status}`, data.result, `${data.elapsedMs} ms`, data.requestId], 3);
+    return ok;
   } catch {
-    item.textContent = `${new Date().toISOString()} · ${mode} · No valid app response. Check startup or connectivity.`;
+    addEntry(false, [new Date().toISOString(), mode, 'No valid app response. Check startup or connectivity.'], 2);
+    return false;
   }
-  item.dataset.ok = ok;
-  list.prepend(item);
-  if (list.children.length > 30) list.lastElementChild.remove();
-  return ok;
 }
 document.querySelector('#sendOrder').onclick = async () => {
   const status = document.querySelector('#orderStatus');
@@ -164,10 +161,7 @@ document.querySelector('#sendOrder').onclick = async () => {
       status.textContent = data.result || 'Check the app logs before trying again.';
       return;
     }
-    const item = document.createElement('li');
-    item.textContent = `${data.utc} · fulfilment · HTTP ${response.status} · ${data.result} · ${data.requestId}`;
-    item.dataset.ok = response.status === 202;
-    list.prepend(item);
+    addEntry(response.status === 202, [data.utc, 'fulfilment', `HTTP ${response.status}`, data.result, data.requestId], 3);
     status.textContent = response.status === 202 ? 'Accepted. Save the ID in Request history and check for a dispatch receipt.' :
       'Outcome uncertain. Match the ID in the logs and receipts before sending another order.';
   } catch {
