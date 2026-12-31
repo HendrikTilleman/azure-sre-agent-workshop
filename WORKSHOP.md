@@ -28,7 +28,7 @@ AppRequests
     P95ms=percentile(DurationMs, 95) by AppRoleName
 ```
 
-Each row represents one application role. Save the row for the lab app, the interval and the chat link. Log ingestion can lag. If no requests appear, confirm the workspace, ask the operator to generate traffic and wait for new rows. An empty result is not a zero failure rate.
+Each row represents one application role. Save the row for the lab app, the interval and the chat link. Log ingestion can lag. If no requests appear, confirm the workspace, open **Control Center → Lab Operations → Generate Customer Traffic** and wait for new rows. An empty result is not a zero failure rate.
 
 **Checkpoint:** Can you distinguish a healthy resource from one the agent could not read?
 
@@ -62,7 +62,7 @@ Check existing filters before adding a plan. Do not create competing plans.
 
 ## 4. Review an incident
 
-**Operator only:** In **Control Center → Lab Operations**, locate **Restore Lab** before starting. Agree on a restoration time. Select **Break Lab**, review the targets and warning, confirm the lab group and approve once. Record the UTC start time. This disrupts the lab VMs, AKS frontend and test traffic.
+In **Control Center → Lab Operations**, locate **Restore Lab** before starting. Set a restoration deadline. Select **Break Lab**, review the targets and warning, confirm the lab group and approve once. Record the UTC start time. This disrupts the lab VMs, AKS frontend and test traffic.
 
 1. **Azure:** Search for **Monitor → Alerts** (not **Alert rules**). Select the lab subscription, group and last hour. Select **Refresh**. Open a fired alert and note its title, target, severity and start time.
 2. **SRE Agent:** Select **Incidents**, find the matching title and time, and open the thread. Note which plan and agent responded and what they found without a prompt. If missing, use the [routing checklist](TROUBLESHOOTING.md#when-a-thread-does-not-open). Label a manual investigation as manual.
@@ -71,11 +71,11 @@ Check existing filters before adding a plan. Do not create competing plans.
 
    > Which symptoms have separate causes? For each proposed change, show the affected resource, evidence, required permission, expected impact and rollback. Do not execute anything.
 
-5. Explain which proposal you would approve or reject and why. Do not approve writes in this exercise. **Operator:** at the agreed time open **Control Center → Lab Operations → Restore Lab**. Check the targets and approve the restore. Track the job until it finishes. If its state is unclear, inspect the status before retrying. Do not wait for the agent to restore a degraded lab.
+5. Explain which proposal you would approve or reject and why. Do not approve agent writes in this exercise. At your deadline open **Control Center → Lab Operations → Restore Lab**. Check the targets and approve the restore. Track the job until it finishes. If its state is unclear, inspect the status before retrying. Do not wait for the agent to restore a degraded lab.
 
 ## 5. Verify recovery and audit the thread
 
-Return to the incident thread after the operator restores the lab.
+Return to the incident thread after you restore the lab.
 
 > Compare the original alert signals with the pre-incident baseline and the latest complete interval after restoration. Show request volume, errors, latency and workload health. Flag missing or delayed data. What still needs human attention?
 

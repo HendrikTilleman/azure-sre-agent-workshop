@@ -4,11 +4,11 @@
 
 **Choose one route.** For the browser route, complete [Deploy in the Azure portal](#deploy-in-the-azure-portal), including the Cloud Shell step, then skip to the checklist. For local PowerShell, start at [Prepare the official sample](#prepare-the-official-sample). If the environment already exists, [verify it](#ready-for-the-workshop) rather than creating a second copy.
 
-## 0. Before deployment
+## Before deployment
 
 Use an isolated, disposable subscription with an approved budget, region and end date. The deployment includes compute, monitoring, data ingestion and an agent. Stopping compute does not end all charges. Check [current agent billing](https://learn.microsoft.com/azure/sre-agent/pricing-billing) and the Azure pricing calculator before committing. Stop if you cannot isolate the environment.
 
-Check the [deployment tools and permissions](README.md#prerequisites) first. Confirm **Sweden Central** is allowed for the agent, even if the workloads run elsewhere. The deployment needs permission to create resources and assign roles at subscription scope. The connector identity receives Monitoring Contributor on the subscription, separate from the agent's workload read permissions.
+Check the [official prerequisites](https://github.com/Azure-Samples/azure-monitor-lab/tree/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6#prerequisites), including Microsoft Entra permissions for the Control Center. Confirm **Sweden Central** is allowed for the agent, even if the workloads run elsewhere. The deployment needs permission to create resources and assign roles at subscription scope. The connector identity receives Monitoring Contributor on the subscription, separate from the agent's workload read permissions.
 
 ### Deploy in the Azure portal
 
@@ -43,7 +43,7 @@ if ((az account show --query tenantId -o tsv) -ne $tenant) { throw 'Wrong Azure 
 
 ### Prepare the official sample
 
-**Local deployment only.** Open PowerShell 7 and [clone the workshop](README.md#deploy-the-lab) if necessary. Run the following from the folder containing `prepare-azure.ps1`. If you already ran the helper, skip the first line. This step prepares local files; it does not deploy resources. The helper will not overwrite an existing checkout.
+**Local deployment only.** Check that you have Git, PowerShell 7+, Azure CLI 2.60+, Bicep, `kubectl`, .NET 8 SDK, `npm` and `tar`. [Clone the workshop](README.md#deploy-the-lab) if necessary. Run the following from the folder containing `prepare-azure.ps1`. If you already ran the helper, skip the first line. This step prepares local files; it does not deploy resources. The helper will not overwrite an existing checkout.
 
 ```powershell
 .\prepare-azure.ps1
@@ -111,15 +111,7 @@ This **validates** the agent; it does not deploy a missing stage. Resolve missin
 
 **Start here:** Keep the group name, Control Center URL, agent name, application workspace and Application Insights names handy. Set a restoration deadline. Start the [investigation workbook](WORKSHOP.md#1-establish-a-baseline). Do not run **Break Lab** before the response plan is **On** and **Review**.
 
-## 1. Access, telemetry and investigations
-
-Use sections 1–3 as reference alongside the [workbook](WORKSHOP.md). Run each fault only once.
-
-1. Draw the path from an alert to a person and to the agent. Record what the signed-in operator, connector and action identity can each do. Ask the agent to list only lab resources and unreadable data sources without changing anything. Compare to the Azure resource inventory.
-2. Ask SRE Agent to identify a request that calls a dependency. Open [trace-coverage.kql](trace-coverage.kql) → **Raw** and copy it. In the application **Log Analytics workspace → Logs → KQL mode**, paste it and select **Run**. `WithoutDirectChild` counts requests with no directly linked dependency record. That can be normal, or due to sampling or intermediary spans. The query excludes the newest five minutes. Check traffic and scope before interpreting empty results.
-3. During **Simulate High CPU**, ask for three explanations and the earliest supporting evidence for each. Compare the timing with the Azure Activity Log and actual customer symptoms. Wait for the self-expiring load to finish. A platform metric alone cannot justify a customer impact claim.
-
-## 2. Knowledge, code and connectors
+## Knowledge, code and connectors
 
 In SRE Agent → **New chat**, ask *Who owns this service and what is its usual request volume?* Save the response. Go to **Build + setup → Workflows → Agent Canvas → Create → Skill**. Name it `lab-service-context`. Enter the lab owner, baseline request rate, escalation contact and an instruction to separate facts from assumptions. Select **Create**, open a new chat and repeat the question. Compare the cited evidence.
 
@@ -127,15 +119,9 @@ In SRE Agent → **New chat**, ask *Who owns this service and what is its usual 
 
 **Microsoft Learn:** If permitted, open **Builder → Connectors** and add an [MCP connector](https://learn.microsoft.com/azure/sre-agent/mcp-connectors). MCP lets the agent use external tools. Enter `https://learn.microsoft.com/api/mcp`. Under **Select tools**, keep only documentation lookup, then **Done**. In **New chat**, ask for the distinction between a response plan and an approval. Check the citation and tool result. If unavailable, skip this extension.
 
-## 3. Live incident, guardrails and escalation
+<a id="4-production-decision-and-cleanup"></a>
 
-1. In the isolated agent, match a real lab alert's severity and title in a Review response plan. Compare the preview against the intended resource. Keep human routing independent. Verify a harmless proposal can be declined; verify the resource is unchanged. Test a policy using a benign lab tag proposal, not production actions.
-2. The designated operator records UTC time and runs **Break Lab** once. This disrupts lab VMs, the AKS frontend and synthetic traffic. Observe the alert and thread. If no thread opens, inspect alert state, filter, cooldown, connector and scope. Do not repeatedly inject. Open a manual thread if necessary and identify it as manual.
-3. Ask: *Quantify impact per component. Cite two independent signals, report the timeline and any missing data, and propose the smallest reversible response. Change nothing.* Do not accept a single explanation just because alerts arrived together.
-4. Run **Restore Lab** even if investigation fails. Check VM state, frontend, error rate and fresh requests against baseline. Restore Lab does not undo arbitrary changes. If still degraded, inspect job output and record the unresolved symptoms. Complete the [agent-assisted incident handoff](WORKSHOP.md#5-verify-recovery-and-audit-the-thread).
-5. **Optional:** In SRE Agent → **Automation → Create → Scheduled task**, name it `lab-health`, choose **Review** and enter *Report the lab resource group's current health. Make no changes.* Check the time zone and schedule before saving. Select the task name to review its execution history. Disable it after one run and confirm it is off.
-
-## 4. Production decision and cleanup
+## Production decision and cleanup
 
 In SRE Agent → **Operations hub → [Incident Analytics](https://learn.microsoft.com/azure/sre-agent/track-incident-value)**, filter by response plan and interval. Record sample size, escalations, median mitigation time and reviewer quality if available. In **Build + setup → Monitor → Agent consumption**, find the investigation thread. Record its active Azure Agent Units (AAU) separately from fixed cost. No matching thread means unknown usage, not zero. A single run is not an ROI claim.
 

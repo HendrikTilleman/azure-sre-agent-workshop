@@ -2,9 +2,9 @@
 
 Parcel & Pine sells a fictional notebook. You can load the storefront and place a standard order. Customers choosing express delivery report a timeout. Can SRE Agent explain why a healthy App Service is losing orders?
 
-This standalone lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. It stores no orders, takes no payment and calls no third-party shipping service. One operator introduces the fault. The public site has no controls that change Azure settings.
+This lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. It stores no orders, takes no payment and calls no third-party shipping service. You introduce the fault in Azure, not on the public site.
 
-**Already deployed?** [Find your resources](#find-your-resources) and check your response plan before generating traffic. To create the agent yourself, use modules 2–4 of the [interactive course](../../docs/index.html) and clear the agent checkbox in the workload deployment.
+**Already deployed?** [Find your resources](#find-your-resources) and check your response plan before generating traffic. To create the agent yourself, use the [guided setup](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access).
 
 **Your goal:** explain why the two delivery methods behave differently and prove the repair with new requests. Times ending in `Z` are UTC. Compare the same interval in every tab.
 
@@ -12,10 +12,10 @@ This standalone lab uses **real HTTP requests** and a **simulated shipping quote
 
 [![Deploy Web App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2Fwebapp.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2FcreateUiDefinition.json)
 
-**Operator only.** This creates a public app, a Linux Basic B1 hosting plan, a log workspace and an alert. These can incur charges. Use only a lab subscription and fictional data.
+This creates a public app, a Linux Basic B1 hosting plan, a log workspace and an alert. These can incur charges. Use only a lab subscription and fictional data.
 
 1. Click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. If the Logic App lab already exists, select its group instead. Choose a region with Linux B1 capacity.
-2. In a new group, keep **Create a billable Azure SRE Agent** selected unless you already have one. The new agent runs in Sweden Central and requires role assignment permissions. Existing groups reuse your agent; you won't see the creation options.
+2. For manual setup, clear **Create a billable Azure SRE Agent** and [create the agent after deployment](https://hendriktilleman.github.io/azure-sre-agent-workshop/#create). Leave it selected to provision an agent in Sweden Central with the workload. This requires role assignment permissions. Existing groups skip agent creation and permissions.
 3. **Automatic investigation:** only with subscription administrator approval, select **Connect Azure Monitor and grant Monitoring Contributor on this subscription**. **Manual investigation:** leave it off. The rule can still fire in Azure Monitor.
 4. Click **Next → Lab settings**. Keep the defaults unless a name is in use. Click **Review + create**, check the subscription and group, then **Create**. Wait for **Deployment succeeded**. If it fails, open **Deployment details**, select the failed operation and inspect the error code. Don't deploy a second copy.
 
@@ -32,13 +32,13 @@ On the completed deployment, open **Outputs**. If you closed the page, follow [F
 | `agentPortal` | Open this link. If blank, select the original agent at [sre.azure.com](https://sre.azure.com/). |
 | `reviewCommand` | Compare this with the proposed fix in section 4. Do not run it yourself. |
 
-Have the reviewer complete [Before the incident](../REVIEW.md#before-the-incident) once. **Stop** if you can't identify the site, the agent or the person who will restore the setting.
+Complete [Before the incident](../REVIEW.md#before-the-incident) once. **Stop** if you can't identify the site or agent, or if you cannot restore the setting.
 
 ### Connect Azure Monitor before triggering the incident
 
 The template always creates the alert. With the checkbox selected it also configures the Azure Monitor incident platform, connector and subscription role. **The response plan still needs to be created in SRE Agent.** The Application Insights and Log Analytics connectors alone do not route alerts. No action group is needed for the SRE Agent scanner.
 
-**Manual path:** skip to [section 2](#2-establish-a-healthy-baseline). Use **New chat** in section 3. No automatic incident thread is expected.
+**If incident routing is unavailable:** continue to [section 2](#2-establish-a-healthy-baseline) and use **New chat** in section 3. Record routing as untested. Creating the agent manually does not prevent you from setting up automatic routing.
 
 **Automatic investigation:** complete these steps before changing the timeout. The [Azure Monitor connector](https://learn.microsoft.com/azure/sre-agent/azure-monitor-alerts) needs **Monitoring Contributor on the subscription**. The response plan tells the agent which alerts to accept and whether it must ask before acting.
 
@@ -88,7 +88,7 @@ Keep four tabs open: **App Service** for configuration, **Parcel & Pine** for tr
 
 ### Change the timeout
 
-**Operator only.** A timeout is the maximum time the app waits for a shipping quote. Changing the setting restarts the app. It does **not** place any orders. Choose the portal steps below or the optional command, not both.
+A timeout is the maximum time the app waits for a shipping quote. Changing the setting restarts the app. It does **not** place any orders. Choose the portal steps below or the optional command, not both.
 
 1. In the **App Service** tab, select **Settings → Environment variables → App settings**. Select `CHECKOUT_TIMEOUT_MS`. Confirm the starting value is `1200` and note the UTC time.
 2. Enter `300` and select **Apply** in the editor. Then select **Apply** on the Environment variables page and confirm the restart if prompted.
@@ -149,7 +149,7 @@ Save the agent's first explanation before uploading the fictional record. A new 
 
 > Search indexed knowledge for an express checkout timeout. Cite the incident, configuration item and change ID. Compare historical facts with today's traces. What would rule out the historical fix? Do not execute it.
 
-Confirm the citation and compare the next diagnostic step with the first chat. If the agent cannot see the current timeout, have the operator confirm just that value in the portal. An old approval does not authorize a new action.
+Confirm the citation and compare the next diagnostic step with the first chat. If the agent cannot see the current timeout, confirm just that value in the portal. An old approval does not authorize a new action.
 
 <details>
 <summary>Check your diagnosis against the expected behavior</summary>

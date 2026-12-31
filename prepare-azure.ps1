@@ -19,4 +19,4 @@ $config = Get-Content -LiteralPath (Join-Path $folder 'lab.config.json.example')
 $config.advancedConfiguration.stageToggles.enableStageSreAgent = $true
 $config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $folder 'lab.config.json') -Encoding utf8
 Write-Host "Prepared Azure-Samples/azure-monitor-lab at $revision with the SRE Agent stage enabled."
-Write-Host "Nothing deployed. Edit $folder\lab.config.json and follow the instructor preflight in AZURE.md."
+Write-Host "Nothing deployed. Edit $folder\lab.config.json and follow 'Configure the lab' in AZURE.md."

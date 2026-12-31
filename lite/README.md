@@ -2,7 +2,7 @@
 
 One Consumption Logic App processes a sample order every minute. One Azure Monitor rule watches for failed runs. You investigate a real failure with Azure SRE Agent, decide on a rollback and prove recovery. No Azure Monitor Lab download, VM, AKS, app build or external data source.
 
-**Already deployed?** Find your workflow ID and [check agent access](#check-agent-access). To build your own agent, clear the agent checkbox and follow the creation and access units in the [interactive course](../docs/index.html). Use the workflow's run history instead of checkout logs.
+**Already deployed?** Find your workflow ID and [check agent access](#check-agent-access). To build your own agent, clear the agent checkbox and follow the [agent creation and access units](https://hendriktilleman.github.io/azure-sre-agent-workshop/#create). Use the workflow's run history instead of checkout logs.
 
 A **trigger** starts a run every minute. An **action** is one step in that run. A trigger can succeed even when an action fails. Configure automatic investigation and compare the time of the change, failure and alert.
 
@@ -10,8 +10,8 @@ A **trigger** starts a run every minute. An **action** is one step in that run. 
 
 [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json)
 
-1. **Operator:** click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. If you started with the Web App, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) instead. Choose a region supporting Consumption Logic Apps.
-2. For a new group, leave **Create a billable Azure SRE Agent** selected unless you already have an agent. The new agent runs in Sweden Central. In an existing group, use the original agent.
+1. Click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. If you started with the Web App, [select its existing lab group](../README.md#share-one-group-across-both-lite-labs) instead. Choose a region supporting Consumption Logic Apps.
+2. For a new group, clear **Create a billable Azure SRE Agent** to configure an agent yourself, or leave it selected to provision one in Sweden Central. In an existing group, use the original agent.
 
 3. For automatic investigations with a new agent, select **Connect Azure Monitor and grant Monitoring Contributor on this subscription** only with administrator approval. It grants subscription-wide monitoring permissions. For a manual investigation, leave it off.
 4. Select **Next → Lab settings**. Keep the default names unless already in use. Review the subscription, names and costs, then select **Review + create → Create**. The workflow runs every minute until disabled or deleted.
@@ -63,7 +63,7 @@ if ($LASTEXITCODE -ne 0 -or !$workflowLocation) { throw 'Check the subscription,
 
 ### Connect Azure Monitor before triggering the incident
 
-**Manual path:** skip to [section 2](#2-establish-a-baseline). The alert will still appear in Azure Monitor, but you will start the chat yourself.
+**If incident routing is unavailable:** continue to [section 2](#2-establish-a-baseline). The alert can still fire in Azure Monitor, but you will start the chat yourself. Record routing as untested.
 
 **Automatic investigation:** the alert rule decides when a failure warrants attention. A response plan tells SRE Agent which alerts to investigate. The template creates the rule, not the plan.
 
@@ -75,7 +75,7 @@ if ($LASTEXITCODE -ne 0 -or !$workflowLocation) { throw 'Check the subscription,
 ## 2. Establish a baseline
 
 1. In the [Azure portal](https://portal.azure.com/), search for **Resource groups**. Open the lab group and select `sre-lite-orders` with type **Logic app**, not the similarly named alert rule.
-2. Select **Overview → Runs history**. Click **Refresh** until you see two new **Succeeded** runs. Use **Runs history**, not **Trigger history**. If none appear after several minutes, verify the workflow is enabled and ask the operator to check deployment status.
+2. Select **Overview → Runs history**. Click **Refresh** until you see two new **Succeeded** runs. Use **Runs history**, not **Trigger history**. If none appear after several minutes, verify the workflow is enabled and check deployment status.
 3. Open the newest successful run. Select **Read_order** (may display as **Read order**) and expand **Outputs**. Look for `{"quantity": 3}`. Select **Validate_order** and check that it succeeded. Record the start time and run ID.
 4. In a separate tab, select your agent → **New chat**. Replace `<group>` with your lab resource group name, remove the brackets and send:
 
@@ -87,7 +87,7 @@ In Azure, open `sre-lite-orders` and wait for two successful runs in **Run histo
 
 ## 3. Introduce the change
 
-**Operator only.** Use the portal steps or the PowerShell alternative, not both.
+Use the portal steps or the PowerShell alternative, not both.
 
 1. Return to the Logic App resource, not the details of a single run. Select **Development Tools → Logic app code view**. Copy the original lab definition into a private note before editing.
 2. Find `"Read_order"` under `actions`. Inside its `inputs`, change **only** `"quantity": 3` to `"quantity": "three"`. Keep any trailing comma. Do not edit the `quantity` definition under `Validate_order` or the recurrence. If the original value is different, stop.
