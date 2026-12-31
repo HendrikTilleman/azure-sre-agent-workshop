@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel &amp; Pine | Checkout lab</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+body { background:var(--cp-bg); color:var(--cp-text); font:16px/1.5 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif; margin:0 }
+main { max-width:940px; margin:auto; padding:32px 20px }
+header,aside { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header { border-bottom:1px solid var(--cp-border); padding-bottom:20px }
+strong { font-size:20px }
+small { color:var(--cp-text-muted) }
+h1 { font-size:clamp(32px,6vw,52px); letter-spacing:-.04em; margin:32px 0 0 }
+p { margin:4px 0 20px; color:var(--cp-text-muted) }
+section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px }
+article,aside { border-radius:16px; border:1px solid var(--cp-border); padding:24px; background:var(--cp-surface) }
+aside { margin:16px 0; background:var(--cp-bg-elevated) }
+h2 { margin:0 }
+button { border-radius:.625rem; border:0; padding:12px 16px; font:inherit; font-weight:600; color:var(--cp-accent-fg); background:var(--cp-accent); cursor:pointer }
+button:hover { background:var(--cp-accent-hover) }
+button:disabled { cursor:wait; opacity:.6 }
+article button { width:100% }
+output { font-weight:600 }
+output::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; background:var(--cp-border-strong) }
+output[data-ok=true]::before { background:var(--cp-success) }
+output[data-ok=false]::before { background:var(--cp-danger) }
+ol { padding:0; list-style:none }
+li { padding:12px 0; border-bottom:1px solid var(--cp-border); overflow-wrap:anywhere; font:14px/1.6 Consolas,"Courier New",Courier,monospace }
+li[data-ok=false] { border-left:4px solid var(--cp-danger); padding-left:8px }
+</style>
+</head>
+<body>
+<main>
+  <header><strong>Parcel &amp; Pine</strong><small>AZURE SRE AGENT / CHECKOUT LAB</small></header>
+  <h1>Choose your delivery</h1>
+  <p>One field notebook &middot; Demo orders only. No payment or delivery.</p>
+  <section>
+    <article><h2>Standard</h2><p>3&ndash;5 business days</p><button data-mode="standard">Try standard checkout</button></article>
+    <article><h2>Express</h2><p>Next business day</p><button data-mode="express">Try express checkout</button></article>
+  </section>
+  <aside>
+    <output id="health">Checking /health</output>
+    <button data-mode="both">Run 10 checkouts</button>
+  </aside>
+  <h2>Request history</h2>
+  <p id="summary" aria-live="polite">Run a comparison to try each delivery method five times.</p>
+  <ol id="history"></ol>
+</main>
+<script>
+const health = document.querySelector('#health');
+const summary = document.querySelector('#summary');
+const list = document.querySelector('#history');
+const buttons = document.querySelectorAll('button');
+async function checkHealth() {
+  try {
+    const response = await fetch('/health', { signal: AbortSignal.timeout(8000) });
+    const ok = response.ok && (await response.json()).status === 'healthy';
+    health.dataset.ok = ok;
+    health.textContent = `/health ${response.status} · ${ok ? 'Healthy' : 'Check failed'}`;
+  } catch {
+    health.dataset.ok = false;
+    health.textContent = '/health unavailable';
+  }
+}
+async function checkout(mode) {
+  const item = document.createElement('li');
+  let ok = false;
+  try {
+    const response = await fetch('/api/checkout/' + mode, { signal: AbortSignal.timeout(8000) });
+    const data = await response.json();
+    ok = response.ok && data.result === 'confirmed';
+    item.textContent = `${data.utc} · ${mode} · HTTP ${response.status} · ${data.result} · ${data.elapsedMs} ms · ${data.requestId}`;
+  } catch {
+    item.textContent = `${new Date().toISOString()} · ${mode} · No valid app response. Check startup or connectivity.`;
+  }
+  item.dataset.ok = ok;
+  list.prepend(item);
+  if (list.children.length > 30) list.lastElementChild.remove();
+  return ok;
+}
+for (const button of buttons) button.addEventListener('click', async () => {
+  buttons.forEach(b => b.disabled = true);
+  const mode = button.dataset.mode;
+  const routes = mode === 'both' ? Array(5).fill(['standard', 'express']).flat() : [mode];
+  let confirmed = 0;
+  try {
+    summary.textContent = 'Checking delivery options…';
+    await checkHealth();
+    for (const route of routes) if (await checkout(route)) confirmed++;
+    summary.textContent = `${confirmed} of ${routes.length} confirmed in this run.`;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+});
+checkHealth();
+</script>
+</body>
+</html>
