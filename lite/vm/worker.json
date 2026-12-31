@@ -1,11 +1,12 @@
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
   "contentVersion": "1.0.0.0",
   "metadata": {
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "155956616600502943"
+      "templateHash": "220710207015273183"
     }
   },
   "parameters": {
@@ -97,8 +98,8 @@
   "variables": {
     "$fxv#0": "IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKdXNlcmFkZCAtLXN5c3RlbSAtLXVzZXItZ3JvdXAgLS1uby1jcmVhdGUtaG9tZSAtLXNoZWxsIC91c3Ivc2Jpbi9ub2xvZ2luIHNyZXdvcmtlcgppbnN0YWxsIC1kIC1vIHNyZXdvcmtlciAtZyBzcmV3b3JrZXIgLW0gMDc1MCAvdmFyL2xpYi9zcmUtb3JkZXJzCmluc3RhbGwgLWQgLW8gc3Jld29ya2VyIC1nIHNyZXdvcmtlciAtbSAwNzUwIC92YXIvbGliL3NyZS1vcmRlcnMvcmVjZWlwdHMKCmNhdCA+IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMgPDwnV09SS0VSJwojIS9iaW4vYmFzaApzZXQgLWV1byBwaXBlZmFpbAp3aGlsZSB0cnVlOyBkbwogICAgcmVjZWl2ZWQ9JChjYXQgcmVjZWl2ZWQpCiAgICBkb25lX2NvdW50PSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkKICAgIHJlY2VpdmVkPSQoKHJlY2VpdmVkICsgMSkpCiAgICBlY2hvICIkcmVjZWl2ZWQiID4gcmVjZWl2ZWQubmV3CiAgICBtdiByZWNlaXZlZC5uZXcgcmVjZWl2ZWQKICAgIG5leHQ9JCgoZG9uZV9jb3VudCArIDQpKQogICAgaWYgKChuZXh0ID4gcmVjZWl2ZWQpKTsgdGhlbiBuZXh0PSRyZWNlaXZlZDsgZmkKICAgIGlmIGVjaG8gIiRuZXh0IiA+IHJlY2VpcHRzL2NvbXBsZXRlZC5uZXcgJiYgbXYgcmVjZWlwdHMvY29tcGxldGVkLm5ldyByZWNlaXB0cy9jb21wbGV0ZWQ7IHRoZW4KICAgICAgICBkb25lX2NvdW50PSRuZXh0CiAgICBlbHNlCiAgICAgICAgZWNobyAiUmVjZWlwdCBjb21taXQgZmFpbGVkOyB3aWxsIHJldHJ5IiA+JjIKICAgIGZpCiAgICBlY2hvICJyZWNlaXZlZD0kcmVjZWl2ZWQgY29tcGxldGVkPSRkb25lX2NvdW50IHBlbmRpbmc9JCgocmVjZWl2ZWQgLSBkb25lX2NvdW50KSkiCiAgICBzbGVlcCAxMApkb25lCldPUktFUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvYmluL3NyZS1vcmRlcnMKY2QgL3Zhci9saWIvc3JlLW9yZGVycwplY2hvIDAgPiByZWNlaXZlZAplY2hvIDAgPiByZWNlaXB0cy9jb21wbGV0ZWQKY2hvd24gc3Jld29ya2VyOnNyZXdvcmtlciByZWNlaXZlZCByZWNlaXB0cy9jb21wbGV0ZWQKCmNhdCA+IC9ldGMvc3lzdGVtZC9zeXN0ZW0vc3JlLW9yZGVycy5zZXJ2aWNlIDw8J1VOSVQnCltVbml0XQpEZXNjcmlwdGlvbj1Xb3Jrc2hvcCBvcmRlciBwcm9jZXNzb3IKW1NlcnZpY2VdClVzZXI9c3Jld29ya2VyCldvcmtpbmdEaXJlY3Rvcnk9L3Zhci9saWIvc3JlLW9yZGVycwpFeGVjU3RhcnQ9L3Vzci9sb2NhbC9iaW4vc3JlLW9yZGVycwpSZXN0YXJ0PW9uLWZhaWx1cmUKUmVzdGFydFNlYz0xMApOb05ld1ByaXZpbGVnZXM9dHJ1ZQpbSW5zdGFsbF0KV2FudGVkQnk9bXVsdGktdXNlci50YXJnZXQKVU5JVAoKY2F0ID4gL3Vzci9sb2NhbC9zYmluL3NyZS1sYWIgPDwnT1BFUkFUT1InCiMhL2Jpbi9iYXNoCnNldCAtZXVvIHBpcGVmYWlsCmNkIC92YXIvbGliL3NyZS1vcmRlcnMKZGF0ZSAtdQpjYXNlICIkezE6LX0iIGluCiAgICByZWxlYXNlKSBjaG1vZCAwNTUwIHJlY2VpcHRzIDs7CiAgICByZXN0b3JlKSBjaG1vZCAwNzUwIHJlY2VpcHRzIDs7CiAgICBzdGF0dXMpIDs7CiAgICBldmlkZW5jZSkKICAgICAgICBzeXN0ZW1jdGwgc2hvdyBzcmUtb3JkZXJzIC1wIFVzZXIgLXAgQWN0aXZlU3RhdGUgLXAgTlJlc3RhcnRzIC1wIEFjdGl2ZUVudGVyVGltZXN0YW1wCiAgICAgICAgZGYgLWggLgogICAgICAgIHN0YXQgLWMgJyVuICVVOiVHICVhIGNoYW5nZWQ9JXonIC4gcmVjZWlwdHMgcmVjZWlwdHMvY29tcGxldGVkCiAgICAgICAgam91cm5hbGN0bCAtLXV0YyAtdSBzcmUtb3JkZXJzIC0tbm8tcGFnZXIgLW4gMTIgLW8gc2hvcnQtaXNvCiAgICAgICAgOzsKICAgICopIGVjaG8gJ0V4cGVjdGVkIHN0YXR1cywgZXZpZGVuY2UsIHJlbGVhc2Ugb3IgcmVzdG9yZScgPiYyOyBleGl0IDIgOzsKZXNhYwplY2hvICJyZWNlaXZlZD0kKGNhdCByZWNlaXZlZCkgY29tcGxldGVkPSQoY2F0IHJlY2VpcHRzL2NvbXBsZXRlZCkiCnN5c3RlbWN0bCBpcy1hY3RpdmUgc3JlLW9yZGVycwpPUEVSQVRPUgpjaG1vZCAwNzU1IC91c3IvbG9jYWwvc2Jpbi9zcmUtbGFiCnN5c3RlbWN0bCBkYWVtb24tcmVsb2FkCnN5c3RlbWN0bCBlbmFibGUgLS1ub3cgc3JlLW9yZGVycy5zZXJ2aWNlCg=="
   },
-  "resources": [
-    {
+  "resources": {
+    "network": {
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2024-05-01",
       "name": "[parameters('vnetName')]",
@@ -119,7 +120,7 @@
         ]
       }
     },
-    {
+    "firewall": {
       "type": "Microsoft.Network/networkSecurityGroups",
       "apiVersion": "2024-05-01",
       "name": "[parameters('nsgName')]",
@@ -142,7 +143,7 @@
         ]
       }
     },
-    {
+    "outbound": {
       "type": "Microsoft.Network/publicIPAddresses",
       "apiVersion": "2024-05-01",
       "name": "[parameters('publicIpName')]",
@@ -154,7 +155,7 @@
         "publicIPAllocationMethod": "Static"
       }
     },
-    {
+    "nic": {
       "type": "Microsoft.Network/networkInterfaces",
       "apiVersion": "2024-05-01",
       "name": "[parameters('nicName')]",
@@ -179,12 +180,15 @@
         ]
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]",
-        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
-        "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName'))]"
+        "firewall",
+        "network",
+        "outbound"
       ]
     },
-    {
+    "vm": {
+      "@options": {
+        "onlyIfNotExists": []
+      },
       "type": "Microsoft.Compute/virtualMachines",
       "apiVersion": "2024-07-01",
       "name": "[parameters('vmName')]",
@@ -234,10 +238,10 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Network/networkInterfaces', parameters('nicName'))]"
+        "nic"
       ]
     },
-    {
+    "investigator": {
       "condition": "[parameters('createAgent')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
@@ -459,7 +463,7 @@
         }
       }
     }
-  ],
+  },
   "outputs": {
     "vmId": {
       "type": "string",
@@ -471,7 +475,7 @@
     },
     "agentPortal": {
       "type": "string",
-      "value": "[if(parameters('createAgent'), reference(resourceId('Microsoft.Resources/deployments', 'sre-lite-agent'), '2025-04-01').outputs.portalUrl.value, '')]"
+      "value": "[if(parameters('createAgent'), reference('investigator').outputs.portalUrl.value, '')]"
     }
   }
 }

@@ -116,6 +116,8 @@ resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
   dependsOn: [network]
 }
 
+// A portal retry can supply a different SSH key, which Azure rejects on VM updates.
+@onlyIfNotExists()
 resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   name: vmName
   location: location
