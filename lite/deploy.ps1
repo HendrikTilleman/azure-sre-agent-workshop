@@ -1,9 +1,9 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
-    [ValidateSet('orders', 'webapp')]
-    [string]$Lab,
+    [ValidateSet('webapp')]
+    [string]$Lab = 'webapp',
+    [switch]$EnableFulfilment,
     [ValidatePattern('^[a-zA-Z0-9_()-][a-zA-Z0-9_.()-]{0,89}(?<!\.)$')]
     [string]$ResourceGroup = "rg-sre-$Lab-$([guid]::NewGuid().ToString('N').Substring(0,8))",
     [hashtable]$ResourceNames = @{},
@@ -20,7 +20,7 @@ function Invoke-Azure {
     if ($LASTEXITCODE -ne 0) { throw "Azure CLI failed: az $($args[0]) $($args[1]). Check the error above." }
 }
 
-$template = Join-Path $PSScriptRoot $(if ($Lab -eq 'webapp') { 'webapp/webapp.json' } else { 'orders.json' })
+$template = Join-Path $PSScriptRoot 'webapp\webapp.json'
 $parameters = (Get-Content -LiteralPath $template -Raw | ConvertFrom-Json -AsHashtable).parameters
 $names = @{}
 foreach ($key in $parameters.Keys) {
@@ -30,7 +30,7 @@ foreach ($key in $ResourceNames.Keys) {
     if (!$names.ContainsKey($key)) { throw "Unknown name parameter for ${Lab}: $key" }
     $value = $ResourceNames[$key]
     if ($value -isnot [string] -or $value -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.-]*$' -or
-        ($Lab -eq 'webapp' -and $value -cnotmatch '^[a-z0-9][a-z0-9-]*[a-z0-9]$') -or
+        $value -cnotmatch '^[a-z0-9][a-z0-9-]*[a-z0-9]$' -or
         $value.Length -lt $parameters[$key].minLength -or $value.Length -gt $parameters[$key].maxLength) {
         throw "Invalid resource name for $key."
     }
@@ -55,13 +55,11 @@ if ($ReuseResourceGroup) {
     if ($exists -ne 'true') { throw "Could not verify existing lab group $group." }
     $inventory = Invoke-Azure resource list --subscription $subscription -g $group --query '[].name' -o json | ConvertFrom-Json
     $conflicts = @($inventory | Where-Object { $_ -in $names.Values })
-    if ($Lab -eq 'webapp') {
-        $conflicts += @($inventory | Where-Object { $_ -match "^$($names.appName)-[a-z0-9]{13}$" })
-    }
+    $conflicts += @($inventory | Where-Object { $_ -match "^$($names.appName)-[a-z0-9]{13}$" })
     if ($conflicts.Count) { throw "Choose unused lab resource names. Already present: $($conflicts -join ', ')" }
     Write-Host "Reusing $group. Existing agent access and role assignments will not be changed."
 } elseif ($exists -ne 'false') {
-    throw "Could not confirm that $group is unused. To add the other Lite lab, verify the group and specify -ReuseResourceGroup."
+    throw "Could not confirm that $group is unused. For a dedicated group, verify the inventory and specify -ReuseResourceGroup."
 }
 
 $identityId = if (!$ReuseResourceGroup) {
@@ -79,10 +77,9 @@ if ($identityId) {
 
 Write-Host "`nBillable deployment: $($account.name) ($subscription) / $group / $location"
 foreach ($key in $names.Keys) { Write-Host "${key}: $($names[$key])" }
-if ($Lab -eq 'webapp') {
-    Write-Host 'Public HTTPS checkout app (name gets a unique suffix), Linux Basic B1 plan, Log Analytics and a Sev2 5xx alert.'
-} else {
-    Write-Host 'Consumption Logic App running once per minute and a Sev2 failed-run metric alert.'
+Write-Host 'Public HTTPS checkout app, Linux Basic B1 plan, Log Analytics and a Sev2 5xx alert.'
+if ($EnableFulfilment) {
+    Write-Host $parameters.enableFulfilment.metadata.description
 }
 if ($identityId) { Write-Host "Grant Reader on this new group only to $identityId ($($identity.principalId))." }
 if ((Read-Host 'Type DEPLOY to create these resources') -cne 'DEPLOY') {
@@ -95,6 +92,7 @@ if (!$ReuseResourceGroup) {
     Invoke-Azure group create --subscription $subscription -n $group -l $location -o none
 }
 $overrides = @("location=$location", 'createAgent=false')
+if ($EnableFulfilment) { $overrides += 'enableFulfilment=true' }
 $overrides += @(foreach ($key in $ResourceNames.Keys) { "$key=$($names[$key])" })
 Invoke-Azure deployment group create --subscription $subscription -g $group -n "lite-$Lab-start" `
     --mode Incremental --template-file $template --parameters @overrides --query properties.outputs -o json
@@ -107,10 +105,5 @@ if ($identityId) {
 }
 Write-Host "`nDeployment complete. Use these commands in PowerShell from the repository root:"
 Write-Host "az account set --subscription $subscription"
-if ($Lab -eq 'webapp') {
-    Write-Host 'Save appUrl, webAppId and logsWorkspaceId from the outputs. Continue in lite/webapp/README.md.'
-} else {
-    Write-Host "`$rg = '$group'; `$workflowName = '$($names.workflowName)'"
-    Write-Host "Use alert rule $($names.alertName) in your response plan."
-    Write-Host 'Continue at Check agent access in lite/README.md.'
-}
+Write-Host 'Save appUrl, webAppId and logsWorkspaceId. Continue in lite/webapp/README.md.'
+if ($EnableFulfilment) { Write-Host 'Save workflowId, fulfilmentStorage and fulfilmentAlert. Follow lite/README.md before enabling dispatch.' }

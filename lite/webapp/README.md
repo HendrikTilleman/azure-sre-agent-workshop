@@ -2,7 +2,7 @@
 
 Parcel & Pine sells a fictional notebook. You can load the storefront and place a standard order. Customers choosing express delivery report a timeout. Can SRE Agent explain why a healthy App Service is losing orders?
 
-This lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. It stores no orders, takes no payment and calls no third-party shipping service. You introduce the fault in Azure, not on the public site.
+This lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. The normal checkout buttons store no orders. Only the optional [fulfilment exercise](../README.md) queues synthetic order IDs and records dispatch receipts. No payments or real shipments occur.
 
 **Already deployed?** [Find your resources](#find-your-resources) and check your response plan before generating traffic. To create the agent yourself, use the [guided setup](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access).
 
@@ -14,8 +14,8 @@ This lab uses **real HTTP requests** and a **simulated shipping quote** inside t
 
 This creates a public app, a Linux Basic B1 hosting plan, a log workspace and an alert. These can incur charges. Use only a lab subscription and fictional data.
 
-1. Click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. If the Logic App lab already exists, select its group instead. Choose a region with Linux B1 capacity.
-2. For manual setup, clear **Create a billable Azure SRE Agent** and [create the agent after deployment](https://hendriktilleman.github.io/azure-sre-agent-workshop/#create). Leave it selected to provision an agent in Sweden Central with the workload. This requires role assignment permissions. Existing groups skip agent creation and permissions.
+1. Click **Deploy to Azure** above. On **Basics**, select the lab subscription. Under **Resource group**, select **Create new**, enter a name and select **OK**. Choose a region with Linux B1 capacity. For [missing orders](../README.md), also select **Add Parcel & Pine fulfilment**. This requires public Azure, Storage, Consumption Logic Apps and permissions to assign workload data roles. Otherwise leave it off.
+2. For manual setup, clear **Create a billable Azure SRE Agent** and [create the agent after deployment](https://hendriktilleman.github.io/azure-sre-agent-workshop/#create). Leave it selected to provision an agent in Sweden Central with the workload. This requires role assignment permissions. Existing groups skip agent creation and agent grants, not fulfilment roles.
 3. **Automatic investigation:** only with subscription administrator approval, select **Connect Azure Monitor and grant Monitoring Contributor on this subscription**. **Manual investigation:** leave it off. The rule can still fire in Azure Monitor.
 4. Click **Next → Lab settings**. Keep the defaults unless a name is in use. Click **Review + create**, check the subscription and group, then **Create**. Wait for **Deployment succeeded**. If it fails, open **Deployment details**, select the failed operation and inspect the error code. Don't deploy a second copy.
 
@@ -185,7 +185,7 @@ Follow the [deny, then approve exercise](../REVIEW.md#at-the-approval-card). Ref
 
 ## 5. Clean up
 
-In SRE Agent, open **Incidents → Triggers & response plans**, turn off `checkout-review` and confirm it shows **Off**. Under **Build + setup → Context → Knowledge sources**, remove only the ticket you added. Follow the [shared cleanup checklist](../REVIEW.md#after-the-lab). If retaining the Logic App, remove only the dedicated web app, alert, checkout workspace and unused App Service plan. **Stopping the app does not stop plan charges.**
+In SRE Agent, open **Incidents → Triggers & response plans**, turn off `checkout-review` and confirm it shows **Off**. Under **Build + setup → Context → Knowledge sources**, remove only the ticket you added. If continuing to [fulfilment](../README.md), keep the store and agent. Otherwise follow the [cleanup checklist](../REVIEW.md#after-the-lab). **Stopping the app does not stop plan charges.**
 
 ## Running the app locally
 

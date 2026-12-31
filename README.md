@@ -4,7 +4,7 @@
 
 # Azure SRE Agent deep dive
 
-**[Open the interactive course](https://hendriktilleman.github.io/azure-sre-agent-workshop/)** · Level 300 · 15 modules · 92 units · About 7½ hours, plus Azure provisioning
+**[Choose a topic](https://hendriktilleman.github.io/azure-sre-agent-workshop/#topics)** · Level 300 · Start with [21 minutes of SRE fundamentals](https://hendriktilleman.github.io/azure-sre-agent-workshop/#brief) without Azure, or follow the [full course](https://hendriktilleman.github.io/azure-sre-agent-workshop/#modules). Session times exclude provisioning.
 
 The store is up, but express orders fail. Configure an agent to investigate the alert, challenge its diagnosis with live evidence, and decide whether to approve a repair. Then verify that customers can check out again.
 
@@ -25,18 +25,17 @@ Choose one lab to start. The buttons open Azure portal forms. **Create** starts 
 | Lab | Investigation | Deploy |
 |---|---|---|
 | [Parcel & Pine](lite/webapp/README.md) | Why does only express checkout fail? Compare request IDs, logs and a [past incident](lite/webapp/knowledge/INC0058312.md). | [![Deploy Web App](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2Fwebapp.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2FcreateUiDefinition.json) |
-| [Order processing](lite/README.md) | Why does a Logic App start on schedule but reject orders? Compare two runs and restore the input contract. | [![Deploy Logic App](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
 | [Azure Observability Lab](AZURE.md) | [Correlate VM, AKS and app signals](WORKSHOP.md) in a separate group. Enable the **SRE Agent stage** and [finish setup in Cloud Shell](AZURE.md#deploy-in-the-azure-portal). | [![Deploy Azure Observability Lab](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
 
 ### Find your way around
 
-1. In the [Azure portal](https://portal.azure.com/), open **Resource groups → your lab group → Deployments**. Open the successful parent deployment → **Outputs**. Look for `webAppId` or `workflowId`, not the nested `sre-lite-agent` deployment.
+1. In the [Azure portal](https://portal.azure.com/), open **Resource groups → your lab group → Deployments**. For Parcel & Pine, open the successful parent deployment → **Outputs**. Look for `webAppId`, not the nested `sre-lite-agent` deployment.
 2. In [SRE Agent](https://sre.azure.com/), select your agent. Open **Incidents → Triggers & response plans**. Check **Azure Monitor connected** and that the matching plan is **On** and in **Review**. Connecting logs alone doesn't route alerts.
-3. For the Web App or Logic App, [install the repair skill](lite/REVIEW.md#before-the-incident) before introducing the fault. For the multi-resource lab, use **Restore Lab** in Control Center instead.
+3. For checkout, [install the repair skill](lite/REVIEW.md#before-the-incident) before introducing the fault. Dispatch recovery is operator-only. For the multi-resource lab, use **Restore Lab** in Control Center instead.
 
-### Share one group across both Lite labs
+### Optional Parcel & Pine scenario: accepted but not dispatched
 
-Deploy the Web App or Logic App first. For the second, choose the same subscription and **existing** lab group. The wizard adds the workload and its monitoring without creating an agent or changing permissions. Verify the original agent can see both workloads. Keep one incident connection and configure a separate response plan for each rule.
+Select **Add Parcel & Pine fulfilment** in the storefront wizard for the [43-minute missing orders exercise](https://hendriktilleman.github.io/azure-sre-agent-workshop/#dispatch). This adds billable storage, a disabled Logic App, a failed-run alert and scoped workload data roles. Follow the [activation and recovery guide](lite/README.md). The normal checkout exercise needs none of these extras.
 
 <details>
 <summary>PowerShell alternative to the portal</summary>
@@ -48,7 +47,7 @@ git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
 Set-Location .\azure-sre-agent-workshop
 ```
 
-For a single workload with an **existing agent**, run `.\lite\deploy.ps1 -Lab webapp` or `.\lite\deploy.ps1 -Lab orders`. To reuse a dedicated group, append `-ResourceGroup <group-name> -ReuseResourceGroup`. Check the subscription and resource names before confirming.
+With an **existing agent**, run `.\lite\deploy.ps1 -Lab webapp`. Append `-EnableFulfilment` for the optional scenario. To reuse a dedicated group without an existing store, append `-ResourceGroup <group-name> -ReuseResourceGroup`. Check the subscription, permissions and resource names before confirming.
 
 For the **multi-resource lab**, follow [the separate prerequisites and preparation steps](AZURE.md#prepare-the-official-sample). Do not run both deployment methods.
 

@@ -2,6 +2,11 @@ param location string = resourceGroup().location
 param createAgent bool = false
 @description('New agent only: connect Azure Monitor and grant Monitoring Contributor across the lab subscription. A response plan is still required.')
 param connectAzureMonitor bool = false
+@description('Add billable Queue Storage, dispatch receipts, a disabled Consumption Logic App, an alert and scoped workload data roles. Requires role assignment rights.')
+param enableFulfilment bool = false
+
+var storageName = 'pp${uniqueString(resourceGroup().id, appName)}'
+var queueUrl = 'https://${storageName}.queue.${environment().suffixes.storage}/orders'
 
 @minLength(3)
 @maxLength(12)
@@ -48,6 +53,9 @@ resource shop 'Microsoft.Web/sites@2023-12-01' = {
   name: '${appName}-${uniqueString(resourceGroup().id)}'
   location: location
   kind: 'app,linux'
+  identity: {
+    type: enableFulfilment ? 'SystemAssigned' : 'None'
+  }
   tags: { workshop: 'sre-lite-checkout' }
   properties: {
     serverFarmId: plan.id
@@ -60,16 +68,16 @@ resource shop 'Microsoft.Web/sites@2023-12-01' = {
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
       healthCheckPath: '/health'
-      appSettings: [
+      appSettings: concat([
         {
           name: 'WEBSITE_RUN_FROM_PACKAGE'
-          value: 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/fba676f14ab5340a671828d07f7251df13514c88/lite/webapp/checkout.zip'
+          value: 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/ec172a2169f480782ce845459a21efa178a77580/lite/webapp/checkout.zip'
         }
         {
           name: 'CHECKOUT_TIMEOUT_MS'
           value: '1200'
         }
-      ]
+      ], enableFulfilment ? [{ name: 'ORDER_QUEUE_URL', value: queueUrl }] : [])
     }
   }
 }
@@ -125,6 +133,18 @@ resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
+module fulfilment 'fulfilment.bicep' = if (enableFulfilment) {
+  name: 'parcel-fulfilment'
+  params: {
+    location: location
+    storageName: storageName
+    senderId: shop.identity.principalId
+  }
+}
+
+output workflowId string = enableFulfilment ? fulfilment!.outputs.workflowId : ''
+output fulfilmentAlert string = enableFulfilment ? fulfilment!.outputs.alertName : ''
+output fulfilmentStorage string = enableFulfilment ? storageName : ''
 output webAppId string = shop.id
 output appUrl string = 'https://${shop.properties.defaultHostName}'
 output logsWorkspaceId string = workspace.id

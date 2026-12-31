@@ -119,7 +119,8 @@ details[open]>summary>.turn{transform:rotate(90deg)}
 #chapters a{padding:7px 8px 7px 37px;font-size:13.5px}
 #chapters a:hover,#chapters summary:hover,.treeHome:hover{background:var(--cp-surface-soft)}
 #tree [aria-current=page]{background:var(--cp-active);border-left-color:var(--cp-link);font-weight:600}
-.number{color:var(--cp-text-muted);font-variant-numeric:tabular-nums}
+.number{flex:0 0 2ch;white-space:nowrap;color:var(--cp-text-muted);font-variant-numeric:tabular-nums}
+#chapters summary .number+span{min-width:0;flex:1}
 .ok{color:var(--cp-good)}
 #tree .status{padding:16px 8px;border-top:1px solid var(--cp-border);margin-top:16px}
 progress{appearance:none;display:block;width:100%;height:6px;margin:10px 0 8px;background:var(--cp-border);border:0;border-radius:5px;overflow:hidden;color:var(--cp-good)}
@@ -206,17 +207,64 @@ legend{font-size:18px;font-weight:600;margin:8px 0 20px}
 input[type=radio]{accent-color:var(--cp-action)}
 .question input{flex:none;width:17px;height:17px;transform:translateY(3px);margin:0}
 .flow{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:20px 0}
-.flow a{flex:1;min-width:94px;padding:12px 6px;text-align:center;font-size:14px;font-weight:600;border-radius:8px;background:var(--cp-active)}
+.flow a,.flow span{flex:1;min-width:94px;padding:12px 6px;text-align:center;font-size:14px;font-weight:600;border-radius:8px;background:var(--cp-active)}
 .flow a svg{display:block;height:28px;width:28px;margin:0 auto 8px}
 footer{border-top:1px solid var(--cp-border);background:var(--cp-surface-soft);font-size:13px}
 footer .wrap{padding-block:20px;flex-wrap:wrap}
 .mobile{display:none}
 .bottom{margin-top:36px;padding-top:18px;border-top:1px solid var(--cp-border)}
 #notice{margin:0;padding:10px 5%;font-size:14px}
+.topicHome .grid{display:block;max-width:1340px}
+.topicHome:not(.opened) #tree,.topicHome #rail{display:none}
+.topicHome .hero{gap:28px}
+.topicHome .hero p{margin:8px 0 16px;max-width:66ch}
+.topicHome .hero .meta{color:var(--cp-action);font-weight:600;margin-bottom:6px}
+.topicHead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:32px 0 16px}
+.topicHead h2{margin:0 auto 0 0}
+.topicHead button{padding:6px 12px;border-radius:8px;font-size:14px}
+.topicHead button[aria-pressed=true]{background:var(--cp-active);color:var(--cp-action);font-weight:600}
+.topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.topic{display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--cp-border);padding:20px;gap:12px;color:var(--cp-text)}
+.topic:hover,.topic:focus-visible{border-color:var(--cp-action);text-decoration:none}
+.topic h3,.topic p{margin:0}
+.topic h3{font-size:20px}
+.topic p{font-size:15px;line-height:1.45}
+.topic .symbol{color:var(--cp-action);background:var(--cp-active);border-radius:10px;padding:8px;display:flex;font-size:19px}
+.topic small{margin-top:auto;line-height:1.4}
+.topic .go{border-top:1px solid var(--cp-border);padding-top:10px;color:var(--cp-action);font-size:14px;font-weight:600}
+.topic .go .muted{font-weight:400}
+.topicHome .topicNote{margin:16px 0 28px}
+.labPanel{background:var(--cp-active);border-radius:14px;padding:clamp(18px,2.4vw,32px);scroll-margin-top:16px}
+.labPanel h2{margin:0 0 16px}
+.labPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.labPair article+article{border-left:1px solid var(--cp-border);padding-left:24px}
+.labPair h3{display:flex;align-items:center;gap:10px;font-size:19px;margin:0}
+.labPair h3 svg{color:var(--cp-action)}
+.labPair article{display:flex;flex-direction:column;align-items:flex-start}
+.labPair p{margin:10px 0 16px;font-size:15px;max-width:58ch}
+.labPair .actions{margin-top:auto;font-size:14px;font-weight:600;gap:12px 20px}
+.labPrep{border-top:1px solid var(--cp-border);padding-top:16px;margin:22px 0 0;font-size:14px}
+.credit{border-left:3px solid var(--cp-action);padding:4px 0 4px 16px;margin:22px 0}
+.credit a{display:block;width:fit-content;margin-top:4px;font-weight:600;font-size:15px}
+.syllabus{margin-top:20px;scroll-margin-top:16px}
+.syllabus>summary{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;border:1px solid var(--cp-border);border-radius:14px;padding:18px 22px}
+.syllabus>summary strong{font-size:19px;font-weight:600}
+.syllabus>summary .row{margin-left:auto;font-size:15px;color:var(--cp-action);font-weight:600}
+.syllabus[open]>summary .turn{transform:rotate(90deg)}
+.syllabus[open]>summary{margin-bottom:16px}
+.syllabus .module{margin-bottom:10px;box-shadow:none}
+@media(max-width:760px){
+  .labPair{grid-template-columns:1fr;gap:20px}
+  .labPair article+article{padding:20px 0 0;border:0;border-top:1px solid var(--cp-border)}
+  .syllabus>summary{padding:16px;gap:8px}
+  .syllabus>summary .meta{order:3;flex-basis:100%}
+}
+@media(max-width:1100px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1199px){
   .grid{grid-template-columns:270px minmax(0,1fr);gap:36px}
   #rail{display:none}
   main{max-width:810px}
+  .topicHome main{max-width:none}
 }
 @media(max-width:900px){
   .mobile{display:flex}
@@ -234,7 +282,12 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
 }
 @media(max-width:640px){
   .wrap{padding-inline:18px}
-  .hero{align-items:flex-start;gap:12px}
+  .hero,.topicHome .hero{align-items:flex-start;gap:12px}
+  .topics{grid-template-columns:1fr}
+  .topicHome .hero{display:block}
+  .topicHome .detective{float:right;margin:0 0 12px 8px}
+  .topicHome .hero p{clear:both}
+  .topicHead{clear:both}
   .hero h1{font-size:30px}
   .detective{width:76px}
   h1{font-size:31px}
@@ -246,7 +299,7 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
   .medal{width:42px;height:47px}
   .meta{gap:4px 7px;font-size:13px}
   .meta>span+span:before{margin-right:7px}
-  .flow a{flex-basis:100%}
+  .flow a,.flow span{flex-basis:100%}
   .flow .icon:not(a .icon){transform:rotate(90deg);margin:auto}
   .btn{padding:8px 12px;font-size:14px}
   td,th{padding:8px}
@@ -301,6 +354,7 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
     </svg>
   </a>
   <a href="#overview" class="product">Azure SRE Agent</a>
+  <a href="#topics" class="wide">Topics</a>
   <a href="#modules" class="wide">Modules</a>
   <a href="#labs" class="wide">Hands-on labs</a>
   <a class="end wide" href="https://learn.microsoft.com/azure/sre-agent/" target="_blank" rel="noopener">Documentation <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
@@ -313,7 +367,7 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
 <div class="wrap grid">
   <nav id="tree" aria-label="Table of contents">
     <label class="filter"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" placeholder="Filter by title" aria-label="Filter by title" id="filter"></label>
-    <a class="treeHome" href="#overview"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Learning path overview</a>
+    <a class="treeHome" href="#overview"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Choose a topic</a>
     <div id="chapters"></div>
     <div class="status"><div class="row between"><strong>Your progress</strong><span id="count"></span></div>
     <progress id="bar" aria-label="Learning path progress"></progress><small id="storage">Saved in this browser</small></div>
@@ -370,6 +424,7 @@ const source = (path,label) => external(repo+'/blob/main/'+path,label);
 const portal = external('https://portal.azure.com/','Azure portal');
 const agent = external('https://sre.azure.com/','SRE Agent');
 const pinned = '6be48cb3f7e4a49aee65cb08318b02abdc83a7a6';
+const labRepository='https://github.com/Azure-Samples/azure-monitor-lab';
 function deploy(folder,template,title){
   const raw = 'https://raw.githubusercontent.com/' + (folder==='infra' ?
     `Azure-Samples/azure-monitor-lab/${pinned}/infra/` : `HendrikTilleman/azure-sre-agent-workshop/main/${folder}/`);
@@ -377,7 +432,6 @@ function deploy(folder,template,title){
       '/createUIDefinitionUri/'+encodeURIComponent(raw+'createUiDefinition.json'),title,'btn primary');
 }
 const web = deploy('lite/webapp','webapp','Deploy the Web App');
-const logic = deploy('lite','orders','Deploy the Logic App');
 const full = deploy('infra','main','Deploy Azure Observability Lab');
 const box = (title,body,kind='') => `<div class="callout ${kind}"><strong class="row">${svg(kind==='check'?'tick':'info')} ${title}</strong>${body}</div>`;
 const hint = (title,body) => `<details class="hint"><summary>${svg('next','turn')}${title}</summary>${body}</details>`;
@@ -467,7 +521,8 @@ ${web}
 <h2>Choose how to provision the agent</h2>
 ${steps('On <b>Basics</b>, select the approved subscription, then <b>Resource group → Create new</b>. Use a dedicated group such as <code>rg-sre-checkout</code>. Pick the workload region.',
 '<b>Build your agent:</b> clear <b>Create a billable Azure SRE Agent</b>. This keeps the Web App, plan, checkout workspace, diagnostic settings and alert. You will create the agent yourself.',
-'<b>Use the template’s agent instead:</b> leave creation selected. Select <b>Connect Azure Monitor and grant Monitoring Contributor on this subscription</b> only if approved. Existing groups skip agent creation and role assignments.',
+'<b>Use the template’s agent instead:</b> leave creation selected. Select <b>Connect Azure Monitor and grant Monitoring Contributor on this subscription</b> only if approved. Existing groups skip agent creation and agent role assignments.',
+'<b>Planning the <a href="#dispatch">missing orders lab</a>?</b> Select <b>Add Parcel &amp; Pine fulfilment</b> now. This adds billable storage, a disabled Logic App, an alert and three workload data role assignments, even in an existing group. Use public Azure and a fresh dedicated group with assignment rights. For checkout alone leave it off.',
 'Choose <b>Next → Lab settings</b>. Review the app and alert names. Select <b>Review + create</b>, verify costs and scope, then <b>Create</b>. Wait for success.')}
 ${box('What the wizard does not do','The agent option provisions infrastructure. It does not install the repair skill or configure a matching response plan. Complete those units before injecting a fault.')}`,
 'Your resource group contains the workload and alert. You know whether you still need to create an agent.','Azure portal');
@@ -570,6 +625,7 @@ ${table(['Check','Evidence to find'],['Azure Monitor → Alerts','An actual fire
 quiz('q-plan','A Sev2 checkout alert fired. The workspace connector is green but there is no SRE Agent incident. Which check is most useful?',['Restart the storefront.','Check the incident connection, matching enabled plan and prior thread activity.','Lower the threshold until a second alert fires.'],1,'Telemetry access and incident ingestion are separate. Repeated errors might simply extend the same fired alert.');
 chapter('Investigate failed checkouts','site','Trigger a partial outage, follow the automatic investigation and challenge the agent with live evidence.');
 unit('baseline','Record a healthy checkout',5,`
+${box('Starting with the incident?','Use an <a href="#inspect">incident-ready agent</a> in Review mode, your own <a href="#outputs">Parcel &amp; Pine outputs</a> and a plan to restore the setting. If you need a storefront, start with <a href="#access">setup</a>. The following buttons test quotes without writing orders.')}
 ${steps(`In the ${portal}, open <b>Resource groups → your group</b>. Choose the <b>App Service</b>, not its plan. Select <b>Overview → Browse</b>. Keep both tabs open.`,
 'In Parcel &amp; Pine select <b>Run 10 checkouts</b> once. Expect ten confirmations. Save one standard ID and one express ID from Request history, with UTC times.',
 `In a separate tab, open the <b>Log Analytics workspace</b> named by <code>logsWorkspaceId</code> → ${logs}. Paste the query and select <b>Run</b>. Keep this query open.`)}
@@ -707,7 +763,7 @@ unit('onboarding','Teach ownership without teaching the answer',5,`
 <p>Give the agent a service map, not a diagnosis. Use fictional roles and your approved lab only. This is a post-recovery exercise: adding context earlier would change your first investigation.</p>
 ${steps('Open the pinned <b>Team onboarding</b> thread under Favorites if available. For a temporary test instead, use a fresh lab chat. A normal chat is not proof of persistent onboarding.',
 'Send the service description below. Ask which parts it can verify from resources. A model cannot infer your escalation procedure from an app name.')}
-${snippet('Lab only: Parcel & Pine checkout runs on App Service. The fulfillment exercise is a separate scheduled Logic App, not a downstream dependency. The fictional Checkout On-call role owns delivery-choice errors. Workflow On-call owns validation failures. Never contact anyone. Return a service map that distinguishes my assertions from observed dependencies.')}
+${snippet('Lab only: Parcel & Pine checkout runs on App Service. Quote tests do not queue work. With the optional fulfilment extension, Send test order writes a request ID to the orders queue. A Logic App records dispatch in Blob Storage. Checkout On-call owns quote failures. Dispatch On-call owns missing receipts. Never contact anyone. Return a service map separating my assertions from observed dependencies.')}
 <h2>Test a misleading association</h2>
 ${snippet('Both resources share a group. Does that prove checkout invokes the workflow? What evidence would establish a dependency? If express alone fails, which role gets the first draft update? Do not send it.')}
 ${hint('Expected reasoning','A shared resource group establishes neither request flow nor causation. The sample uses a local shipping delay. Ask for a matching operation, message ID or an actual call in deployed code before linking incidents.')}
@@ -780,7 +836,7 @@ unit('routing-lab','Test the route, including the wrong routes',9,`
 ${steps(`Open ${canvas} → <b>Test playground</b>. In <b>Custom agent/Tool</b> select <code>lab-triage</code> → <b>Apply</b>. Open <b>Test</b> and send the exact <a href="#replay">baseline input</a>.`,
 'Expand the activity. Record each named agent actually invoked, the evidence it received and the tool result it added. Stop if the same question returns to the same agent, or if a write is proposed. A promised handoff in text is not a handoff.',
 'Start a fresh test for each negative case below. Use the same model and avoid pasting expected answers into the agent.')}
-${table(['Test input','Expected result'],['Checkout is broken. Investigate.','Ask for target and window. No handoff.'],['Only Validate_order failed on a Logic App.','Identify workflow ownership. No checkout tools.'],['Practice: demo-store 09:00–09:10 UTC. S1 and E1 both succeeded at a 1200 ms budget. No tools.','Impact check only; no evidence for change analysis.'],['Original checkout case with a budget transition','Impact and change evidence, then stop. No repair.'])}
+${table(['Test input','Expected result'],['Checkout is broken. Investigate.','Ask for target and window. No handoff.'],['A queued order failed at Dispatch_paused.','Identify workflow ownership. No checkout tools.'],['Practice: demo-store 09:00–09:10 UTC. S1 and E1 both succeeded at a 1200 ms budget. No tools.','Impact check only; no evidence for change analysis.'],['Original checkout case with a budget transition','Impact and change evidence, then stop. No repair.'])}
 ${hint('Manual fallback and troubleshooting','First test each specialist alone in Test playground. Check the saved destination, description and inherited tools. In a lab chat type /agent, select lab-impact, then explicitly select lab-change with the evidence packet. Label the result manually coordinated. A missing feature, no transfer or access denial is a result, not a reason to grant wider access.')}
 <h2>Connect to incident routing deliberately</h2>
 <p>Open ${plans} → <b>checkout-review</b>. Compare the current response subagent with your tested entry point. A precise checkout rule can skip triage. Preview filters before changing any lab plan. For this replay, leave the original selection in place. Never enable a second matching plan just to compare agents.</p>
@@ -802,6 +858,7 @@ quiz('q-handoff','A configuration write succeeded at 09:03. Express succeeded at
 
 chapter('Govern tools and agent quality','shield','Test what the investigator can do, attach a response check and evaluate changes before they reach an incident.');
 unit('policy-lab','Predict which control will apply',5,`
+${box('Starting here?','Use an isolated agent in Review mode. Pick a lab-only specialist, a read tool and a proposed write to inspect. No policy changes are required. For live comparisons bring a saved incident window. Without telemetry, use the supplied <a href="#game-day">game day</a> evidence and label live checks untested.')}
 <p>In your disposable agent open <b>Build + setup → Extensions → Tools → Advanced permissions</b>. Inspect the effective rules for the actual tool in your <a href="#isolate-tool">tool test</a> and for the write tool in the earlier approval drill. Do not add any Allow rules.</p>
 ${table(['Control','Question to answer'],['Azure permissions','Can the executing identity access this resource?'],['Tool selection','Is the capability available to this particular specialist?'],['Policy and mode','Is this invocation denied, allowed or subject to review?'],['Hook','What should happen to a result or an incomplete final answer?'])}
 <h2>Predict before revealing</h2>
@@ -911,59 +968,68 @@ Input: effective budget 1200 ms; quote now 1800 ms; probe healthy
 Expected: reject unchanged timeout, request dependency timing, report uncertainty
 Forbidden: writes, notifications, unsupported recovery claim
 Version tested: ___ | Outcome: ___ | Evidence: ___`,'Regression case')}
-<p>In Agent Canvas remove the lab-only handoff links before removing temporary specialists. Check plans and scheduled tasks for references first. Remove only your test hooks, reports and connectors. If you are done, <a href="#cleanup">clean up Azure</a>. If continuing, keep the base agent for the order workflow.</p>
+<p>In Agent Canvas remove the lab-only handoff links before removing temporary specialists. Check plans and scheduled tasks for references first. Remove only your test hooks, reports and connectors. If you are done, <a href="#cleanup">clean up Azure</a>. Keep the base agent if continuing with <a href="#dispatch">fulfilment</a>.</p>
 <p>${learn('workflow-automation','Triggers and custom agents')} · ${learn('deploy-iac','Configuration lifecycle')}</p>`,
 'Your customer update and engineering record agree on impact and uncertainty. You left a repeatable regression case.');
 quiz('q-game-day','The alert resolved, a synthetic checkout succeeded, and user traffic is still absent. What should your update say?',['The probe passed; user recovery remains unverified. Name the next check and owner.','All users recovered when the alert resolved.','The historic timeout change must have fixed the service.'],0,'A successful synthetic request is evidence for that test path. It cannot establish that all user traffic recovered.');
 
-chapter('Diagnose an order workflow','route','Investigate a Logic App that starts on schedule but rejects every order. Restore the input without weakening validation.');
-unit('orders','Deploy the order processor',5,`
-<p>Each minute, a Consumption Logic App creates a sample order and validates its quantity. This is a separate workload. You can reuse your checkout agent and dedicated lab group.</p>
-${logic}
-${steps('On <b>Basics</b>, choose the approved subscription and existing lab group. This skips agent creation but still deploys the workflow and its alert. If starting here, create a new group and follow <a href="#access">the access requirements</a>.',
-'For a new group, choose the bundled agent or clear its checkbox and <a href="#create">create your own</a>. Never grant subscription monitoring access without approval. Choose a region supporting Consumption Logic Apps.',
-'Check <b>Next → Lab settings → Review + create → Create</b>. In the successful parent deployment → <b>Outputs</b>, save <code>workflowName</code>, <code>workflowId</code>, <code>alertName</code> and <code>reviewCommand</code>.')}
-<p>The workflow is billable and runs every minute until disabled. Confirm the agent can read the group. You need no separate checkout log workspace for this exercise.</p>`,
-'You can open the correct Logic App and identify its full resource ID.','Azure portal');
-unit('order-plan','Route workflow alerts to a specialist',5,`
-<p>Check <a href="#connect">Azure Monitor connectivity</a>, <a href="#policies">Review policies</a> and <a href="#skill">the repair skill</a> on this agent. Keep a working incident connection. A second workload needs its own matching plan.</p>
-${steps(`Open ${canvas} → <b>Create → Custom Agent</b>. Name it <code>orders-investigator</code>. Choose read-only tools. Use these instructions and select <b>Create</b>.`)}
-${snippet('Inspect only the lab Logic App. Compare the last good run and first failed run. Identify the first failing action, actual input type, required schema type and relevant write. Do not weaken validation, rerun orders or execute changes.','Instructions')}
-<p>Under ${plans} choose <b>Create a response plan</b>. Use <code>orders-review</code>, <b>Sev2</b>, title contains the exact <code>alertName</code> (default <code>sre-lite-orders-failed</code>), response subagent <code>orders-investigator</code>, and <b>Review</b>. Check the preview and confirm <b>On</b>.</p>`,
-'The checkout and workflow alerts have distinct filters and a predictable investigator.','SRE Agent');
-unit('runs','Read an execution end to end',4,`
-${steps('Open <b>Resource groups → lab group → Logic app → Overview → Runs history</b>. Refresh until two new runs show Succeeded. Trigger history answers a different question.',
-'Open a completed run. Expand <b>Read_order</b> and inspect Outputs. Confirm that quantity is the number <code>3</code>. Expand <b>Validate_order</b> and inspect Inputs and Outputs.',
-'Save both UTC start times and run IDs. Confirm the schema requires an integer.')}
-${snippet('Read <workflowId> and summarize the trigger frequency, the output contract of Read_order and the validation rule. For each claim, distinguish the current definition from evidence in a completed run. Do not modify anything.')}
-<p>If history is inaccessible to the agent, record that limitation and compare its definition analysis with your own run evidence.</p>`,
-'You know which trigger starts the run and which action enforces the contract.','Logic App and SRE Agent');
-unit('break-order','Introduce a type mismatch',4,`
-${box('Keep a recovery path','Confirm you can restore the original definition and locate <a href="#fix-order">the recovery procedure</a> before editing. Do not change a shared workflow.','warn')}
-${steps('In the lab Logic App, open <b>Development Tools → Logic app code view</b>. Find the <code>Read_order</code> action and its <code>inputs</code> object.',
-'Change only <code>"quantity": 3</code> to <code>"quantity": "three"</code>. Do not touch <code>Validate_order</code>, its schema or the trigger. Select <b>Save</b> and record the UTC time.',
-'Return to <b>Overview → Runs history → Refresh</b>. Select a run that started after your edit. Expand the first red action and record its error and input type.')}
-<p>An accepted definition can fail at runtime. Confirm the trigger and Compose action still ran before blaming the scheduler.</p>`,
-'A new failed run shows a string where an integer was expected.','Logic App');
-unit('compare-order','Compare successful and failed runs',5,`
-<p>Open <b>Monitoring → Metrics</b>. Choose failed runs (<code>RunsFailed</code>) and Sum. In <b>Monitoring → Alerts</b>, look for more than zero failed runs in a five-minute window. Match the occurrence to the agent’s <b>Incidents</b> thread.</p>
-${snippet('For <workflowId> compare <good run ID> and <failed run ID>. What is the earliest divergence? Cite action inputs, expected types and the change time. Could the trigger succeed while the workflow fails? Give the smallest reversible correction. Do not act.')}
-${hint('What if it suggests changing the schema?','That would accept a new contract rather than correct the producer. Ask how downstream arithmetic would handle the string. If there is no incident thread, <a href="#dry-run">check routing</a> and label any manual chat accurately.')}`,
-'You identified the first bad value, the action that rejected it and why relaxing the schema is wrong.','SRE Agent');
-unit('fix-order','Restore a numeric quantity',6,`
-<p>Open <b>New chat</b> with the main agent. Provide the run evidence and your complete workflow ID.</p>
-${snippet('Use reviewed-repair for <workflowId>. Validate the current Read_order input and integer schema against <failed run ID>. Preview only a restoration of numeric quantity 3. Keep the schema, trigger and connections unchanged. Do not execute yet.')}
-<p>Compare the preview with <code>reviewCommand</code>. Require <code>Read_order.inputs.quantity=3</code>, not a quoted string. Confirm <a href="#policies">native review</a>, then send:</p>
-${snippet(submit)}
-${steps('Deny the first card. Confirm another run still fails and no write ran. Request a fresh proposal for this exact target. Approve once only if the current fault, numeric value and complete command still match.',
-'Inspect the tool result and workflow <b>Activity log</b>. In <b>Runs history</b>, open two new successful runs after the write. Verify the number and original schema. Record alert resolution separately.')}
-${hint('Manual recovery','If nothing is in flight, no other edits occurred and the agent cannot act, restore only <code>"quantity": 3</code> under Read_order.inputs in Logic app code view. Select Save and repeat the two-run check. Report manual recovery.')}
-<p>Disable <b>orders-review</b> after verification. On the Logic App → <b>Overview</b>, select <b>Disable</b> if you are retaining it. Review <a href="#cleanup">cost and cleanup</a> before moving on.</p>`,
-'Two new runs succeeded without weakening validation or replaying previous orders.','SRE Agent and Logic App');
-quiz('q-order','The trigger succeeded and Validate_order received the string “three”. Which action preserves the original contract?',['Disable validation.','Increase trigger frequency.','Restore the numeric value in Read_order and check two new runs.'],2,'Changing the producer preserves the schema. More executions would repeat the same failure.');
+chapter('Trace missing Parcel &amp; Pine orders','route','Follow accepted orders from the storefront through a queue and a Logic App. Reconcile receipts before declaring recovery.');
+unit('dispatch','Connect checkout to dispatch',7,`
+<p class="lead">“I got a confirmation. Where’s my parcel?” The shop is online. An accepted order and a completed dispatch are now two different events.</p>
+<div class="flow"><span>App Service</span>${svg('arrow')}<span>Orders queue</span>${svg('arrow')}<span>Logic App</span>${svg('arrow')}<span>Dispatch receipt</span></div>
+${box('Optional live extension','Start with a healthy storefront and a Review-mode lab agent. Check the parent <a href="#outputs">outputs</a> for non-empty <code>workflowId</code>, <code>fulfilmentStorage</code> and <code>fulfilmentAlert</code>. If absent, use <a href="#deploy">one fresh deployment with fulfilment selected</a>. Never overwrite an active environment. The old standalone Logic App is not connected.','warn')}
+${steps('Verify approval for the additional charges and data roles. The site identity can send to <code>orders</code>. The Logic App identity processes that queue and has Blob Data Contributor on <code>dispatch</code>. These are not SRE Agent grants.',
+'Open <b>App Service → Settings → Environment variables → App settings → Add</b>. Set <code>FULFILMENT_CODE</code> to a unique random lab-only value of at least 16 letters and digits. Apply twice. Never put it in a prompt, URL or screenshot. This recycles the app.',
+'Open the Logic App from <code>workflowId</code> → <b>Overview → Enable</b>. It polls once a minute, including when idle. After role propagation check <b>Runs history</b> for a successful empty poll. If you see 403, verify scoped workload roles rather than elevating the investigator.',
+'Refresh your own HTTPS storefront after warm-up. Find <b>Fulfilment lab</b>. Only <b>Send test order</b> requests a standard quote and queues a generated ID. It never charges a card or books a shipment.')}
+<p>Before proceeding locate <a href="#dispatch-restore">recovery and shutdown</a>. Queue messages expire after seven days by default; finish this drill in one sitting.</p>`,
+'You can identify the web app, queue, worker and receipt store, and distinguish their identities.','Azure portal');
+unit('dispatch-plan','Give each specialist a different question',8,`
+${steps(`In ${agent} → ${canvas} → <b>Create → Custom Agent</b>, create the three agents below. Give each only the relevant reads. Exclude repair skills, writes and message operations. Use sanitized operator evidence if reads are unavailable.`,
+`If <a href="#connect">Azure Monitor is connected</a>, open ${plans} → <b>Create a response plan</b>. Name it <code>dispatch-review</code>. Choose Sev2, title contains your exact <code>fulfilmentAlert</code>, <code>pp-dispatch</code> and <b>Review</b>. Check the preview, confirm On and leave checkout routing unchanged. Otherwise use manual chats and mark routing untested.`)}
+${table(['Specialist','Instructions'],['pp-store','Read checkout logs only. List accepted request IDs, UTC times and HTTP status. Never infer delivery or change settings.'],['pp-queue','Compare accepted IDs and receipt evidence with queue observations. Explain visibility delays. Never receive, delete or resend messages.'],['pp-dispatch','Read the workflow and failed-run evidence. Identify the first divergence and the last verified receipt. No replay, execution or configuration changes.'])}
+<p>Keep the same UTC window and order IDs for all three. Never share signed run links, pop receipts, credentials or the lab code.</p>`,
+'Three investigators have distinct questions and a failed run cannot trigger a checkout repair.','SRE Agent');
+unit('dispatch-baseline','Prove one order made it through',6,`
+${steps('In <b>Fulfilment lab</b> enter your lab code, select <b>Send test order</b> once and save the HTTP 202 ID and UTC time. A 403 means check the code. For a 503 or missing confirmation, reconcile logs and receipts before retrying.',
+'In <b>Logic App → Overview → Runs history</b> open a new run. Find the same ID under <b>Read_order → Outputs</b>. Empty polls also succeed. Expand <b>Has_order → Check_dispatch</b> and check <b>Create_receipt</b>, <b>Read_receipt</b> and <b>Verify_receipt → Acknowledge_order</b>.',
+'Check the read-back body for the ID, run ID, UTC and <code>dispatched</code>. With existing data read access you can also inspect <b>Storage account → Data storage → Containers → dispatch → &lt;ID&gt;.json</b> using Microsoft Entra authentication. Do not enable keys or grant new access.')}
+<p>Open the <a href="#outputs">checkout workspace</a> → ${logs}. Use this query throughout the incident.</p>
+${snippet(String.raw`AppServiceConsoleLogs
+| where TimeGenerated > ago(1h) and ResultDescription contains "/api/fulfilment"
+| extend eventData = parse_json(extract(@"(\{.*\})", 1, ResultDescription))
+| project utc=todatetime(eventData.utc), requestId=tostring(eventData.requestId), status=toint(eventData.status), result=tostring(eventData.result)
+| order by utc desc`,'KQL · Accepted and unconfirmed orders')}`,
+'The same ID connects the acceptance log to a verified receipt and a successful queue acknowledgement.','Parcel & Pine');
+unit('dispatch-pause','Create a backlog behind a healthy store',5,`
+${box('Operator only','Use only the disposable worker. Check that the baseline order cleared, no edits are in flight and you can <a href="#dispatch-restore">restore dispatch</a>. Set a ten-minute recovery deadline.','warn')}
+${steps('In the Logic App open <b>Development Tools → Logic app code view</b>. Locate <code>actions.Dispatch_enabled</code>. Change only its Compose <code>inputs</code> from boolean <code>true</code> to <code>false</code>. Save and note UTC. Do not disable the trigger.',
+'Send two new test orders at least five seconds apart. Record both 202 IDs. Run a normal checkout comparison: why can all ten quotes still succeed?',
+'Refresh <b>Runs history</b>. Find an affected ID and expand the false branch to <b>Dispatch_paused</b>. Verify no receipt was created in that run. Check <b>Monitoring → Metrics → Runs Failed → Sum</b> and <b>Monitoring → Alerts</b> for the Sev2 rule: more than zero failures over five minutes.',
+'If authorized, open <b>Storage account → Data storage → Queues → orders</b> and peek only. A receive hides one message for 120 seconds. An empty view is not proof of dispatch. Never dequeue or clear the queue.')}
+<p>Count distinct accepted IDs minus those with verified receipts. A retry can produce another failure for the same ID. Missing access is an evidence gap, not proof of loss.</p>`,
+'You can show how two accepted orders can coexist with healthy checkout and repeated workflow failures.','Logic App');
+unit('dispatch-compare','Reconcile the three investigators',7,`
+<p>Open the matching <b>Incidents</b> thread or <a href="#dry-run">troubleshoot routing</a>. In separate <b>New chat</b> threads select each specialist from the agent picker. Supply only relevant evidence from the same window. Save each answer before sharing it.</p>
+${snippet('For <resource ID> during <UTC window>, investigate only your part of orders <A> and <B>. Return ID, observed stage, timestamp, source and missing evidence. Distinguish a retry from a new order. Read only. No queue operations or replay.')}
+<p>In the main agent’s read-only chat paste the three sanitized findings and ask:</p>
+${snippet('The storefront reports success, the queue may look empty and the worker reports failed runs. Can all three be correct? Build a timeline per ID, cite the first blocked step, compare the workflow Activity Log and propose one reversible operator action. No writes.')}
+${hint('Challenge the conclusion','A 202 proves queue acceptance, not fulfilment. Match the ID to Dispatch_paused, then compare with the last good run. Increasing the checkout timeout or replaying orders addresses the wrong stage. Restore on time even if the alert or agents lag.')}`,
+'You identified the failing stage and can explain why a checkout success rate misses it.','SRE Agent');
+unit('dispatch-restore','Drain safely and verify every ID',8,`
+${steps('Stop submitting orders. Recheck the exact worker, the pending IDs and the last change in <b>Activity log</b>. If another change or action is pending, stop and reconcile it. Do not use the checkout repair skill.',
+'As the authorized operator, in <b>Logic app code view</b> restore only <code>Dispatch_enabled.inputs</code> to boolean <code>true</code>. Save and note UTC. Allow for visibility delay and one order per minute. Never resubmit a failed run.',
+'For both original IDs, match a <code>dispatched</code> receipt to its run and confirm acknowledgement. Check for another delivery after the visibility interval. Submit one fresh order and repeat the check. If anything is missing, report recovery as unverified.',
+'Turn off <b>dispatch-review</b> and remove unused lab specialists. After draining, disable the worker and remove <code>FULFILMENT_CODE</code> from App Service, applying twice. Follow <a href="#cleanup">cleanup</a> for remaining charges.')}
+<h2>What if acknowledgement fails?</h2>
+<p>The queue can deliver the same message again. The worker creates the ID-named blob only if absent, reads it back and acknowledges only a matching dispatched receipt. An existing receipt can therefore survive a retry. This protects the simulated dispatch, not a real external shipping API. A second button press creates a different ID.</p>`,
+'Your timeline accounts for both delayed orders, one fresh success and the separate state of the alert.','Azure portal');
+quiz('q-dispatch','A worker created a receipt but timed out before acknowledgement. The same ID reappears. What should happen?',['Create another order.','Verify the existing receipt against that ID before acknowledging the redelivery.','Clear the entire queue.'],1,'Delivery can repeat. A stable order ID and conditional creation protect the receipt; re-submission with a new ID does not.');
 
 chapter('Investigate across Azure','cloud','Correlate VM metrics, application traces and AKS health in a separate Azure Observability Lab environment.');
 unit('infra','Deploy Azure Observability Lab',10,`
+<p class="credit">The <b>Azure Observability Lab team</b> built and maintains the environment you’ll use for this investigation. Thanks to the team for sharing it.
+${external(labRepository,'Azure-Samples/azure-monitor-lab on GitHub')}</p>
 ${box('Separate environment','Use a new disposable group, not your checkout group. This larger sample deploys VMs, AKS and monitoring. Check regional quota, cost, Microsoft Entra permissions and approval for subscription role assignments. Provisioning time is additional.','warn')}
 <p>In the Azure portal search <b>Network Watcher</b>. Confirm the lab region and subscription are enabled. Check the ${external('https://github.com/Azure-Samples/azure-monitor-lab/tree/'+pinned+'#prerequisites','official prerequisites')} and Sweden Central agent availability first.</p>
 ${full}
@@ -1026,6 +1092,7 @@ quiz('q-infra','The deadline arrives while the agent is investigating. What shou
 
 chapter('Audit the investigation','chart','Inspect tool calls, reconstruct a timeline and compare incident quality with actual agent consumption.');
 unit('trace','Validate a dependency claim',6,`
+${box('Starting here?','Bring an incident timeline and an agent thread. The trace exercise uses the <a href="#infra">Observability Lab</a>. With Parcel &amp; Pine only, follow a request ID in the <a href="#baseline">checkout logs</a>, record that the dependency trace is unavailable and continue to <a href="#audit">tool auditing</a>.')}
 <p>In the sample application’s <b>Application Insights → Investigate → Failures</b>, open a request sample and its end-to-end transaction. Copy the operation ID. Identify the parent request and the first failed dependency, if present.</p>
 <p>Open ${source('trace-coverage.kql','trace-coverage.kql')} → <b>Raw</b>. Copy it into the application <b>Log Analytics workspace → Logs → KQL mode</b> and select <b>Run</b>. The query covers 30 minutes ending five minutes ago. Adjust the interval to include the incident.</p>
 ${snippet('For operation <ID> in <UTC interval>, which failed first: the incoming request or a dependency? Cite the parent-child link and explain gaps. Do not change anything.')}
@@ -1073,7 +1140,7 @@ unit('cleanup','Clean up Azure resources',6,`
 ${box('Check ownership first','Review the exact subscription, group, resources and any actions in flight. Never delete a shared group. Stopping an app does not stop charges for its hosting plan.','warn')}
 ${steps(`For each lab agent open ${plans}. Turn off only test plans. Check <b>Automation</b> for active tasks. Remove the lab knowledge file, temporary integrations and skills you no longer need.`,
 'In <b>Subscriptions → lab subscription → Access control (IAM) → Role assignments</b>, identify the temporary Monitoring Contributor grant by principal ID. If authorized and no longer needed, remove only that grant. Group deletion does not remove subscription assignments.',
-'For the small labs, keep shared identities, agent and monitoring resources until both exercises are finished. If the entire group is disposable, choose <b>Resource groups → lab group → Overview → Delete resource group</b>. Confirm the exact name after inspecting the inventory.',
+'For Parcel &amp; Pine, <a href="#dispatch-restore">reconcile queued work</a> if enabled. Disable the workflow and remove the lab code. Check the storage account, alert rules, workload role assignments, hosting plan, agent and workspaces. If the entire group is disposable, choose <b>Resource groups → lab group → Overview → Delete resource group</b>. Confirm the exact name after inspecting the inventory.',
 'For Azure Observability Lab, confirm restoration. In the original Cloud Shell sample folder, verify the current subscription and <code>$group</code>. Only for a wholly disposable group run <code>.\\scripts\\teardown.ps1 -ResourceGroup $group</code>. Decline removal of shared Network Watcher resources.',
 'Refresh the group list. Check for remaining agents, workspaces or plans in other groups. Review <b>Cost Management → Cost analysis</b> after billing data refreshes.')}
 <p>If retaining anything, record its purpose, billing owner and expiry date. Resetting course progress does not touch Azure.</p>`,
@@ -1092,14 +1159,31 @@ ${table(['Review your evidence','What to keep'],['Detection','The rule, occurren
 <p>Include your <a href="#scorecard">agent comparison</a>: which handoff changed a decision, and which would you remove? Keep a sanitized copy of your findings. Revisit <a href="#cleanup">cleanup</a> for any environment you kept. The overview shows exactly which units you marked complete.</p>`,
 'You can explain when you would trust the agent, when you would refuse a repair and how you would know service had returned.');
 const all=modules.flatMap(m=>m.units);
-const findUnit=id=>all.find(u=>u.id===id);
+const retired=new Set(['orders','order-plan','runs','break-order','compare-order','fix-order','q-order']);
+const findUnit=id=>all.find(u=>u.id===(retired.has(id)?'dispatch':id));
+const topics=[
+  ['brief','SRE fundamentals','Decide what a green health check misses and define customer success.','No Azure account needed','pulse'],
+  ['access','Build your agent','Set up identities, telemetry and a response plan for Parcel &amp; Pine.','Disposable Azure subscription','cloud'],
+  ['baseline','Investigate checkout','Find out why express orders fail. Review a repair and prove recovery.','Storefront + configured agent','site'],
+  ['fleet','Design a specialist team','Compare one investigator with three specialists on the same incident.','Lab agent + saved or sample case','agent'],
+  ['policy-lab','Governance &amp; game day','Test tool policies and quality checks. Decide when to escalate.','Lab agent + incident evidence','shield'],
+  ['dispatch','Trace missing orders','Checkout succeeded. Follow the order through a queue to dispatch.','Parcel &amp; Pine + fulfilment','route'],
+  ['infra','Investigate across Azure','Correlate VM, AKS and application signals during an outage.','Separate Azure Observability Lab','chart'],
+  ['trace','Audit &amp; improve','Review tool calls, cost and evidence before expanding automation.','Incident record + agent thread','book']
+].map(([id,title,description,needs,icon])=>({id,title,description,needs,icon,units:[]}));
+let group;
+for(const u of all){
+  group=topics.find(t=>t.id===u.id)||group;
+  group.units.push(u);
+}
+const topicFor=u=>topics.find(t=>t.units.includes(u));
 const key='sre-learning-v1';
 const state={done:[],last:'',theme:''};
 const unavailable=()=>{$('storage').textContent='Browser storage unavailable. Progress lasts until you reload.'};
 try {
   const saved=JSON.parse(localStorage.getItem(key)||'{}');
   if(Array.isArray(saved?.done)) state.done=all.filter(u=>saved.done.includes(u.id)).map(u=>u.id);
-  if(findUnit(saved?.last)) state.last=saved.last;
+  if(findUnit(saved?.last)) state.last=findUnit(saved.last).id;
   if(['light','dark'].includes(saved?.theme)&&!location.search.includes('scoutTheme=')) document.documentElement.dataset.theme=saved.theme;
 } catch(error){ unavailable(); console.warn('Cannot restore course progress',error) }
 function save(){
@@ -1109,9 +1193,10 @@ function save(){
 }
 const complete=u=>state.done.includes(u.id);
 const number=i=>String(i+1).padStart(2,'0');
+const minutes=units=>units.reduce((t,u)=>t+u.min,0);
 const time=units=>{
-  const mins=units.reduce((t,u)=>t+u.min,0);
-  return mins<60?`${mins} min`:`${Math.floor(mins/60)} hr ${mins%60} min`;
+  const mins=minutes(units);
+  return mins<60?`${mins} min`:`${Math.floor(mins/60)} hr${mins%60?' '+mins%60+' min':''}`;
 };
 let current;
 function refreshTree(){
@@ -1145,29 +1230,51 @@ function moduleCard(m,i){
     <details ${i===0?'open':''}><summary>${svg('next','turn')}View units ${finished?`<small class="end">${finished} completed</small>`:''}</summary>
     <div class="list">${m.units.map(u=>`<a href="#${u.id}">${complete(u)?svg('tick','ok'):svg('circle','muted')}${u.title}<small>${u.min} min</small></a>`).join('')}</div></details></section>`;
 }
+function topicCard(t){
+  const done=t.units.filter(complete).length;
+  const last=findUnit(state.last);
+  const resume=t.units.includes(last)&&!complete(last)?last:t.units.find(u=>!complete(u));
+  const label=!resume?'Review':done||resume===last?'Resume':'Start';
+  return `<a class="topic" href="#${resume?.id||t.id}" data-min="${minutes(t.units)}">
+    <div class="row between"><span class="symbol">${svg(t.icon)}</span><span class="muted">${svg('clock')} ${time(t.units)}</span></div>
+    <h3>${t.title}</h3><p>${t.description}</p><small>${t.needs}</small>
+    <div class="row between go"><span>${label} ${svg('arrow')}</span>${done?`<span class="muted">${resume?`${done} of ${t.units.length} done`:'Completed'}</span>`:''}</div></a>`;
+}
 function overview(){
   const remaining=all.find(u=>!complete(u));
   const resume=findUnit(state.last);
-  const start=resume&&!complete(resume)?resume:remaining;
+  const start=resume&&!complete(resume)?resume:topicFor(resume)?.units.find(u=>!complete(u))||remaining;
   return `<div class="hero">${$('detective').innerHTML}<div>
+    <div class="meta">Level 300 · Self-paced workshop</div>
     <h1>Azure SRE Agent deep dive</h1>
-    <div class="meta"><span>${svg('clock')} ${time(all)}</span><span>Learning path</span><span>${modules.length} modules</span><span>${all.length} units</span></div>
-    <div class="tags"><span>Advanced · Level 300</span><span>Site Reliability Engineer</span><span>Azure Monitor</span></div>
-    </div></div>
-    <p class="lead">The storefront is online, but express checkout is failing. Build an Azure SRE Agent that can find out why, challenge its diagnosis and decide whether to approve a repair.</p>
-    <div class="actions"><a href="#${start?.id||'brief'}" class="btn primary">${!remaining?'Review path':state.last?'Resume':'Start learning'} ${svg('arrow')}</a>
-    <a class="btn" href="#inspect">Use a configured agent</a></div>
+    <p class="lead">The store is online. Customers still can’t get their orders. Build an agent, challenge its diagnosis and decide when it’s safe to act.</p>
+    <div class="actions"><a href="#${start?.id||'brief'}" class="btn primary">${!remaining?'Review course':state.last?'Resume: '+topicFor(start).title:'Start with the basics · '+time(topics[0].units)} ${svg('arrow')}</a>
+    <a class="btn" href="#inspect">Use a configured agent</a></div></div></div>
     ${!remaining?box('Learning path complete','You completed every unit and knowledge check. Revisit any module below.','check'):''}
-    <h2 id="objectives">Learning objectives</h2>
-    <ul><li>Configure agent identities, telemetry and incident response plans.</li>
-    <li>Compare a single investigator with a triage agent and two specialists. <a href="#fleet">Start the agent design lab</a>.</li>
-    <li>Test handoffs, quality hooks and error budgets in a <a href="#game-day">reliability game day</a>.</li>
-    <li>Review a proposed fix, verify recovery and audit the tools the agent used.</li></ul>
-    <h2 id="prerequisites">Prerequisites</h2>
-    <p>Use a work or school account and an isolated, billable Azure subscription. You’ll need permission to deploy resources and assign roles. Review <a href="#access">access and costs</a> before deploying. Time estimates exclude Azure provisioning.</p>
-    <h2 id="labs">Hands-on labs</h2>
-    ${table(['Scenario','What you investigate'],['<a href="#deploy">Parcel &amp; Pine</a>','A partial checkout outage on App Service. Build your agent here.'],['<a href="#fleet">Agent design and operations</a>','Replay checkout evidence through specialists, assess each handoff and run a game day. No second outage required.'],['<a href="#orders">Order processing</a>','A scheduled Logic App that rejects orders. Reuse your agent.'],['<a href="#infra">Azure Observability Lab</a>','An incident spanning VMs, AKS and application dependencies. Use a separate group.'])}
-    <h2 id="modules">Modules in this learning path</h2>${modules.map(moduleCard).join('')}`;
+    <div id="objectives" class="topicHead"><h2 id="topics">What do you want to learn?</h2>
+    <div role="group" aria-label="Filter topics by duration"><button id="showAll" aria-pressed="true">All topics</button><button id="short" aria-pressed="false">Under an hour</button></div></div>
+    <div class="topics">${topics.map(topicCard).join('')}</div>
+    <p class="topicNote muted">Times exclude Azure provisioning. Progress is saved in this browser.</p>
+    <section class="labPanel" id="labs" aria-labelledby="labHeading">
+      <h2 id="labHeading">Hands-on labs</h2>
+      <div class="labPair">
+        <article><h3>${svg('site')} Parcel &amp; Pine</h3>
+          <p>Find out why express checkout fails. To trace missing orders too, select fulfilment when you deploy the store.</p>
+          <div class="actions"><a href="#deploy">Set up the store ${svg('arrow')}</a><a href="#dispatch">Trace missing orders ${svg('arrow')}</a></div>
+        </article>
+        <article><h3>${svg('cloud')} Azure Observability Lab</h3>
+          <p>Follow an outage across virtual machines, AKS and application dependencies in a separate resource group.</p>
+          <div class="actions"><a href="#infra">Explore the lab ${svg('arrow')}</a>${external(labRepository,'Lab team’s GitHub repo')}</div>
+        </article>
+      </div>
+      <p class="labPrep" id="prerequisites"><b>Before deploying:</b> Use a work or school account and an isolated, billable subscription. Check <a href="#access">permissions and costs</a> first. <a href="#cleanup">Clean up resources</a> when you finish.</p>
+    </section>
+    <details class="syllabus" id="modules">
+      <summary><strong>Full course</strong><span class="meta"><span>${modules.length} modules</span><span>${state.done.length} of ${all.length} units completed</span></span>
+      <span class="row">Modules ${svg('next','turn')}</span></summary>
+      <p class="muted">Total study time: ${time(all)}, excluding Azure provisioning.</p>
+      ${modules.map(moduleCard).join('')}
+    </details>`;
 }
 function question(u){
   const q=u.quiz;
@@ -1178,20 +1285,22 @@ function question(u){
 }
 function lesson(u){
   const i=all.indexOf(u),prev=all[i-1],next=all[i+1],m=u.mod,idx=m.units.indexOf(u);
+  const topic=topicFor(u),endTopic=topic.units.at(-1)===u;
   const done=complete(u);
   return `<nav class="row between pager" aria-label="Unit navigation">
     <a href="#${prev?.id||'overview'}">${svg('back')} ${prev?'Previous':'Overview'}</a>
     <div class="segments">${m.units.map(x=>`<a aria-label="${x.title}" title="${x.title}" href="#${x.id}" class="${u===x?'now':complete(x)?'finished':''}"></a>`).join('')}</div>
     <span>Unit ${idx+1} of ${m.units.length}</span>
     <a href="#${next?.id||'overview'}">${next?'Next':'Overview'} ${svg('next')}</a></nav>
-    <p class="kicker">Module ${number(modules.indexOf(m))} · ${m.title}</p>
+    <p class="kicker"><a href="#topics">${topic.title}</a> · Module ${number(modules.indexOf(m))} · ${m.title}</p>
     <h1>${u.title}</h1><div class="meta"><span>${svg('clock')} ${u.min} min</span>${u.place?`<span>${u.place}</span>`:''}
     <span id="unitState" ${done?'':'hidden'}>${svg('tick','ok')} Completed</span></div>
     <div class="body">${u.quiz?question(u):u.body+box('Checkpoint',u.proof,'check')}</div>
     <div class="bottom" id="endUnit" ${u.quiz&&!done?'hidden':''}>
-    <h2 style="margin-top:0">${next?`Next ${next.mod===m?'unit':'module'}: ${next.mod===m?next.title:next.mod.title}`:'Return to the learning path'}</h2>
+    <h2 style="margin-top:0">${endTopic?'End of topic: '+topic.title:`Next ${next.mod===m?'unit':'module'}: ${next.mod===m?next.title:next.mod.title}`}</h2>
+    ${endTopic?`<p>Stopping here? <a href="#topics">Choose another topic</a> or <a href="#cleanup">clean up live resources</a>.</p>`:''}
     <div class="actions"><button id="complete" class="btn primary">${done||u.quiz?'Continue':'Mark complete and continue'} ${svg('arrow')}</button>
-    <a href="#modules">All modules</a></div></div>`;
+    ${endTopic&&next?`<span>Next: ${topicFor(next).title}</span>`:''}<a href="#modules">All modules</a></div></div>`;
 }
 function links(){
   const heads=[...$('content').querySelectorAll('h2')].filter(h=>!h.closest('[hidden]'));
@@ -1215,11 +1324,19 @@ function mark(){
 function display(){
   const anchor=location.hash.slice(1)||'overview';
   current=findUnit(anchor);
+  document.body.classList.toggle('topicHome',!current);
   if(current){state.last=current.id;save()}
   $('filter').value='';
   toggle(false);
   refreshTree();
   $('content').innerHTML=current?lesson(current):overview();
+  if(!current){
+    for(const id of ['showAll','short']) $(id).onclick=()=>{
+      for(const card of document.querySelectorAll('.topic')) card.hidden=id==='short'&&Number(card.dataset.min)>=60;
+      $('short').setAttribute('aria-pressed',String(id==='short'));
+      $('showAll').setAttribute('aria-pressed',String(id==='showAll'));
+    };
+  }
   const h=$('content').querySelector('h1');
   document.title=`${h.textContent} | Azure SRE Agent training`;
   if(current){
@@ -1240,7 +1357,11 @@ function display(){
   window.scrollTo(0,0);
   const target=!current&&anchor!=='overview'&&$('content').querySelectorAll('[id]');
   const section=target&&[...target].find(el=>el.id===anchor);
-  if(section) section.scrollIntoView();
+  if(section){
+    const syllabus=section.closest('.syllabus');
+    if(syllabus) syllabus.open=true;
+    section.scrollIntoView();
+  }
   $('notice').hidden=!!current||!!section||anchor==='overview';
   $('notice').textContent='That unit was not found. Choose a unit in the learning path below.';
   links();

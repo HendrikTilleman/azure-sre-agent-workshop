@@ -1,7 +1,8 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-foreach ($lab in 'orders','webapp') {
-    $folder = if ($lab -eq 'webapp') { Join-Path $PSScriptRoot 'webapp' } else { $PSScriptRoot }
+function Build-Storefront {
+    $lab = 'webapp'
+    $folder = Join-Path $PSScriptRoot 'webapp'
     $template = Join-Path $folder "$lab.json"
     az bicep build --file (Join-Path $folder 'main.bicep') --outfile $template
     if ($LASTEXITCODE) { throw "Compilation failed: $lab" }
@@ -12,10 +13,11 @@ foreach ($lab in 'orders','webapp') {
         location='[location()]'
         createAgent="[$createAgent]"
         connectAzureMonitor="[if($createAgent, basics('connectAzureMonitor'), false)]"
+        enableFulfilment="[basics('enableFulfilment')]"
     }
     $fields = foreach ($entry in $params.GetEnumerator()) {
         $key = $entry.Key
-        if ($key -in 'location','createAgent','connectAzureMonitor') { continue }
+        if ($key -in 'location','createAgent','connectAzureMonitor','enableFulfilment') { continue }
         $p = $entry.Value
         $label = $key -creplace '([A-Z])',' $1'
         $field = [ordered]@{
@@ -29,16 +31,13 @@ foreach ($lab in 'orders','webapp') {
             $field.constraints.regex = '^[a-z][a-z0-9]{2,11}$'
             $field.constraints.validationMessage = 'Use 3-12 lowercase letters or digits, starting with a letter.'
             $field.toolTip = 'A resource-group-specific suffix is added to avoid collisions.'
-        } elseif ($lab -eq 'webapp') {
+        } else {
             if ($key -eq 'appName') {
                 $field.label = 'Web app name prefix'
                 $field.toolTip = $p.metadata.description
             }
             $field.constraints.regex = "^[a-z0-9][a-z0-9-]{$($p.minLength-2),$($p.maxLength-2)}[a-z0-9]$"
             $field.constraints.validationMessage = "Use $($p.minLength)-$($p.maxLength) lowercase letters, digits or hyphens. Start and end with a letter or digit."
-        } elseif ($p.maxLength) {
-            $field.constraints.regex = "^[A-Za-z0-9][A-Za-z0-9-]{$($p.minLength-1),$($p.maxLength-1)}$"
-            $field.constraints.validationMessage = "Use $($p.minLength)-$($p.maxLength) letters, digits or hyphens, starting with a letter or digit."
         }
         $outputs[$key] = if ($key -eq 'agentPrefix') {
             "[if($newGroup, steps('workload').agentPrefix, '$($p.defaultValue)')]"
@@ -50,7 +49,7 @@ foreach ($lab in 'orders','webapp') {
         handler='Microsoft.Azure.CreateUIDef'; version='0.1.2-preview'
         parameters=[ordered]@{
             config=[ordered]@{basics=[ordered]@{
-                description="SRE Agent Lite: $lab. Use a new lab group or add only the workload to an existing group. New agents run in Sweden Central. Azure charges apply. For automatic investigation, connect Azure Monitor and create a Review response plan after deployment."
+                description="Parcel & Pine. Use a fresh lab group or an unused storefront name in a dedicated group. Existing groups skip agent creation. New agents run in Sweden Central. Azure charges apply. For automatic investigation, connect Azure Monitor and configure Review response plans after deployment."
                 resourceGroup=@{allowExisting=$true}
             }; isWizard=$true}
             basics=@([ordered]@{
@@ -65,6 +64,11 @@ foreach ($lab in 'orders','webapp') {
                 visible="[$createAgent]"
                 defaultValue=$false
                 toolTip='Only for an approved lab subscription. Grants the system identity monitoring write access across the subscription. Requires subscription role assignment and deployment rights. Create the response plan in SRE Agent after deployment.'
+            },[ordered]@{
+                type='Microsoft.Common.CheckBox'; name='enableFulfilment'
+                label='Add Parcel & Pine fulfilment (Storage, Logic App and workload data roles)'
+                defaultValue=$false
+                toolTip=$params.enableFulfilment.metadata.description
             })
             steps=@([ordered]@{name='workload'; label='Lab settings'; elements=@($fields)})
             outputs=$outputs
@@ -72,3 +76,4 @@ foreach ($lab in 'orders','webapp') {
     }
     $ui | ConvertTo-Json -Depth 20 | Set-Content (Join-Path $folder 'createUiDefinition.json') -Encoding utf8
 }
+Build-Storefront

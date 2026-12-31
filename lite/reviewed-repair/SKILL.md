@@ -14,26 +14,13 @@ First report the evidence with timestamps, current and expected values, the exac
 command below with the verified ID substituted, impact, rollback and verification
 plan. Stop at this preview. Do not run a write tool yet.
 
-## Allowed repairs
+## Allowed repair
 
-Choose exactly one branch. If the target or state differs, evidence is missing,
+Only the checkout timeout is in scope. If the target or state differs, evidence is missing,
 the fault has cleared or an operation is pending, stop and explain why.
 
-### Consumption Logic App
-
-For `Microsoft.Logic/workflows`, read the latest definition. Require the lab's
-`Every_minute` recurrence, `Read_order` Compose with quantity `"three"`,
-`Validate_order` ParseJson requiring integer quantity, and a recent validation
-failure. Preserve the trigger, schema, connections and alert. Restore integer 3:
-
-```text
-az resource update --ids "<workflowId>" --api-version 2019-05-01 --set properties.definition.actions.Read_order.inputs.quantity=3 --output none
-```
-
-After execution, read back the quantity and schema. Require two new successful
-runs started after the repair, with UTC times and IDs. Report alert state separately.
-Ask for Run history evidence if unavailable. The operator owns rollback to a
-previous definition; never inject the fault yourself.
+Never change downstream fulfilment. Do not edit a workflow, interact with queue
+messages, replay runs or write receipts. Escalate missing dispatch to the operator.
 
 ### App Service checkout
 
@@ -67,7 +54,7 @@ Only after the operator requests submission, recheck the target and fault, then
 submit the single matching command through the native Azure CLI write tool for
 one-time human approval. A chat message is not permission to execute. Never use
 an alternate tool, create a role assignment, change policy or approve on the
-operator's behalf. Do not run both branches, even in a shared group.
+operator's behalf.
 
 On denial or missing authorization, stop without retrying. On timeout or
 ambiguous results, reconcile the tool result, Azure Activity Log and fresh

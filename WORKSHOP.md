@@ -1,6 +1,6 @@
 # Azure SRE Agent | Multi-resource investigation
 
-**Full Azure Monitor Lab only.** For the two shorter labs, use [Logic App](lite/README.md) or [Web App](lite/webapp/README.md) instead. This workbook uses the full lab's application, virtual machines (VMs) and Azure Kubernetes Service (AKS) cluster.
+**Azure Observability Lab only.** For the storefront and its optional fulfilment scenario, use [Parcel & Pine](lite/webapp/README.md) instead. This workbook uses the full lab's application, virtual machines (VMs) and Azure Kubernetes Service (AKS) cluster.
 
 ### Set up your tabs
 

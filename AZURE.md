@@ -1,6 +1,6 @@
 # Azure SRE Agent | Live workshop
 
-**Full workshop only:** deploy the official [Azure-Samples/azure-monitor-lab](https://github.com/Azure-Samples/azure-monitor-lab) with the **Azure SRE Agent stage**. After setup, follow the [investigation workbook](WORKSHOP.md). For [Lite](lite/README.md) or the [Web App deep dive](lite/webapp/README.md), skip this guide.
+The **Azure Observability Lab team** created and maintains the [lab environment on GitHub](https://github.com/Azure-Samples/azure-monitor-lab). This workshop uses their environment with the **Azure SRE Agent stage** enabled. After setup, follow the [investigation workbook](WORKSHOP.md). For [Parcel & Pine](lite/webapp/README.md), skip this guide.
 
 **Choose one route.** For the browser route, complete [Deploy in the Azure portal](#deploy-in-the-azure-portal), including the Cloud Shell step, then skip to the checklist. For local PowerShell, start at [Prepare the official sample](#prepare-the-official-sample). If the environment already exists, [verify it](#ready-for-the-workshop) rather than creating a second copy.
 

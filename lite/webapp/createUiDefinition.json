@@ -5,7 +5,7 @@
   "parameters": {
     "config": {
       "basics": {
-        "description": "SRE Agent Lite: webapp. Use a new lab group or add only the workload to an existing group. New agents run in Sweden Central. Azure charges apply. For automatic investigation, connect Azure Monitor and create a Review response plan after deployment.",
+        "description": "Parcel & Pine. Use a fresh lab group or an unused storefront name in a dedicated group. Existing groups skip agent creation. New agents run in Sweden Central. Azure charges apply. For automatic investigation, connect Azure Monitor and configure Review response plans after deployment.",
         "resourceGroup": {
           "allowExisting": true
         }
@@ -28,6 +28,13 @@
         "visible": "[if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false)]",
         "defaultValue": false,
         "toolTip": "Only for an approved lab subscription. Grants the system identity monitoring write access across the subscription. Requires subscription role assignment and deployment rights. Create the response plan in SRE Agent after deployment."
+      },
+      {
+        "type": "Microsoft.Common.CheckBox",
+        "name": "enableFulfilment",
+        "label": "Add Parcel & Pine fulfilment (Storage, Logic App and workload data roles)",
+        "defaultValue": false,
+        "toolTip": "Add billable Queue Storage, dispatch receipts, a disabled Consumption Logic App, an alert and scoped workload data roles. Requires role assignment rights."
       }
     ],
     "steps": [
@@ -100,6 +107,7 @@
       "location": "[location()]",
       "createAgent": "[if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false)]",
       "connectAzureMonitor": "[if(if(equals(resourceGroup().mode, 'New'), basics('createAgent'), false), basics('connectAzureMonitor'), false)]",
+      "enableFulfilment": "[basics('enableFulfilment')]",
       "agentPrefix": "[if(equals(resourceGroup().mode, 'New'), steps('workload').agentPrefix, 'srestore')]",
       "appName": "[steps('workload').appName]",
       "planName": "[steps('workload').planName]",

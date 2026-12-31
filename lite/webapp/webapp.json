@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.46.1.21595",
-      "templateHash": "11322752903069320761"
+      "templateHash": "16420502592258730247"
     }
   },
   "parameters": {
@@ -22,6 +22,13 @@
       "defaultValue": false,
       "metadata": {
         "description": "New agent only: connect Azure Monitor and grant Monitoring Contributor across the lab subscription. A response plan is still required."
+      }
+    },
+    "enableFulfilment": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Add billable Queue Storage, dispatch receipts, a disabled Consumption Logic App, an alert and scoped workload data roles. Requires role assignment rights."
       }
     },
     "agentPrefix": {
@@ -58,6 +65,10 @@
       "maxLength": 64
     }
   },
+  "variables": {
+    "storageName": "[format('pp{0}', uniqueString(resourceGroup().id, parameters('appName')))]",
+    "queueUrl": "[format('https://{0}.queue.{1}/orders', variables('storageName'), environment().suffixes.storage)]"
+  },
   "resources": [
     {
       "type": "Microsoft.Web/serverfarms",
@@ -80,6 +91,9 @@
       "name": "[format('{0}-{1}', parameters('appName'), uniqueString(resourceGroup().id))]",
       "location": "[parameters('location')]",
       "kind": "app,linux",
+      "identity": {
+        "type": "[if(parameters('enableFulfilment'), 'SystemAssigned', 'None')]"
+      },
       "tags": {
         "workshop": "sre-lite-checkout"
       },
@@ -94,16 +108,7 @@
           "ftpsState": "Disabled",
           "minTlsVersion": "1.2",
           "healthCheckPath": "/health",
-          "appSettings": [
-            {
-              "name": "WEBSITE_RUN_FROM_PACKAGE",
-              "value": "https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/fba676f14ab5340a671828d07f7251df13514c88/lite/webapp/checkout.zip"
-            },
-            {
-              "name": "CHECKOUT_TIMEOUT_MS",
-              "value": "1200"
-            }
-          ]
+          "appSettings": "[concat(createArray(createObject('name', 'WEBSITE_RUN_FROM_PACKAGE', 'value', 'https://raw.githubusercontent.com/HendrikTilleman/azure-sre-agent-workshop/ec172a2169f480782ce845459a21efa178a77580/lite/webapp/checkout.zip'), createObject('name', 'CHECKOUT_TIMEOUT_MS', 'value', '1200')), if(parameters('enableFulfilment'), createArray(createObject('name', 'ORDER_QUEUE_URL', 'value', variables('queueUrl'))), createArray()))]"
         }
       },
       "dependsOn": [
@@ -458,9 +463,390 @@
           }
         }
       }
+    },
+    {
+      "condition": "[parameters('enableFulfilment')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "parcel-fulfilment",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "storageName": {
+            "value": "[variables('storageName')]"
+          },
+          "senderId": {
+            "value": "[reference(resourceId('Microsoft.Web/sites', format('{0}-{1}', parameters('appName'), uniqueString(resourceGroup().id))), '2023-12-01', 'full').identity.principalId]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.46.1.21595",
+              "templateHash": "11474676858101796612"
+            }
+          },
+          "parameters": {
+            "location": {
+              "type": "string"
+            },
+            "storageName": {
+              "type": "string"
+            },
+            "senderId": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "auth": {
+              "type": "ManagedServiceIdentity",
+              "audience": "https://storage.azure.com/"
+            },
+            "headers": {
+              "x-ms-version": "2023-11-03",
+              "x-ms-date": "@formatDateTime(utcNow(), 'R')"
+            },
+            "http": {
+              "authentication": "[variables('auth')]",
+              "headers": "[variables('headers')]",
+              "retryPolicy": {
+                "type": "none"
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Storage/storageAccounts",
+              "apiVersion": "2023-05-01",
+              "name": "[parameters('storageName')]",
+              "location": "[parameters('location')]",
+              "kind": "StorageV2",
+              "sku": {
+                "name": "Standard_LRS"
+              },
+              "properties": {
+                "allowBlobPublicAccess": false,
+                "allowSharedKeyAccess": false,
+                "defaultToOAuthAuthentication": true,
+                "supportsHttpsTrafficOnly": true,
+                "minimumTlsVersion": "TLS1_2"
+              }
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/queueServices",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}', parameters('storageName'), 'default')]",
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/queueServices/queues",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}/{2}', parameters('storageName'), 'default', 'orders')]",
+              "properties": {},
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/queueServices', parameters('storageName'), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}', parameters('storageName'), 'default')]",
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2023-05-01",
+              "name": "[format('{0}/{1}/{2}', parameters('storageName'), 'default', 'dispatch')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageName'), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Logic/workflows",
+              "apiVersion": "2019-05-01",
+              "name": "[format('sre-dispatch-{0}', parameters('storageName'))]",
+              "location": "[parameters('location')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "properties": {
+                "state": "Disabled",
+                "definition": {
+                  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+                  "contentVersion": "1.0.0.0",
+                  "triggers": {
+                    "Every_minute": {
+                      "type": "Recurrence",
+                      "recurrence": {
+                        "frequency": "Minute",
+                        "interval": 1
+                      }
+                    }
+                  },
+                  "actions": {
+                    "Receive_order": {
+                      "type": "Http",
+                      "inputs": "[union(variables('http'), createObject('method', 'GET', 'uri', format('{0}?numofmessages=1&visibilitytimeout=120', format('{0}orders/messages', reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageName')), '2023-05-01').primaryEndpoints.queue))))]",
+                      "runAfter": {}
+                    },
+                    "Read_order": {
+                      "type": "Compose",
+                      "inputs": "@xpath(xml(body('Receive_order')), 'string(/QueueMessagesList/QueueMessage/MessageText)')",
+                      "runAfter": {
+                        "Receive_order": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Dispatch_enabled": {
+                      "type": "Compose",
+                      "inputs": true,
+                      "runAfter": {
+                        "Read_order": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Has_order": {
+                      "type": "If",
+                      "expression": {
+                        "not": {
+                          "equals": [
+                            "@outputs('Read_order')",
+                            ""
+                          ]
+                        }
+                      },
+                      "runAfter": {
+                        "Dispatch_enabled": [
+                          "Succeeded"
+                        ]
+                      },
+                      "actions": {
+                        "Check_dispatch": {
+                          "type": "If",
+                          "expression": {
+                            "equals": [
+                              "@outputs('Dispatch_enabled')",
+                              true
+                            ]
+                          },
+                          "runAfter": {},
+                          "else": {
+                            "actions": {
+                              "Dispatch_paused": {
+                                "type": "Terminate",
+                                "inputs": {
+                                  "runStatus": "Failed",
+                                  "runError": {
+                                    "code": "DispatchPaused",
+                                    "message": "Dispatch paused. Order retained for redelivery."
+                                  }
+                                },
+                                "runAfter": {}
+                              }
+                            }
+                          },
+                          "actions": {
+                            "Create_receipt": {
+                              "type": "Http",
+                              "inputs": "[union(variables('http'), createObject('method', 'PUT', 'uri', format('{0}dispatch/@{{uriComponent(outputs(''Read_order''))}}.json', reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageName')), '2023-05-01').primaryEndpoints.blob), 'headers', union(variables('headers'), createObject('x-ms-blob-type', 'BlockBlob', 'If-None-Match', '*', 'Content-Type', 'application/json')), 'body', createObject('requestId', '@outputs(''Read_order'')', 'runId', '@workflow().run.name', 'dispatchedUtc', '@utcNow()', 'status', 'dispatched')))]",
+                              "runAfter": {}
+                            },
+                            "Read_receipt": {
+                              "type": "Http",
+                              "inputs": "[union(variables('http'), createObject('method', 'GET', 'uri', format('{0}dispatch/@{{uriComponent(outputs(''Read_order''))}}.json', reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageName')), '2023-05-01').primaryEndpoints.blob)))]",
+                              "runAfter": {
+                                "Create_receipt": [
+                                  "Succeeded",
+                                  "Failed"
+                                ]
+                              }
+                            },
+                            "Verify_receipt": {
+                              "type": "If",
+                              "expression": {
+                                "and": [
+                                  {
+                                    "equals": [
+                                      "@body('Read_receipt')?['requestId']",
+                                      "@outputs('Read_order')"
+                                    ]
+                                  },
+                                  {
+                                    "equals": [
+                                      "@body('Read_receipt')?['status']",
+                                      "dispatched"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "runAfter": {
+                                "Read_receipt": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "actions": {
+                                "Acknowledge_order": {
+                                  "type": "Http",
+                                  "inputs": "[union(variables('http'), createObject('method', 'DELETE', 'uri', format('{0}/@{{xpath(xml(body(''Receive_order'')), ''string(/QueueMessagesList/QueueMessage/MessageId)'')}}?popreceipt=@{{uriComponent(xpath(xml(body(''Receive_order'')), ''string(/QueueMessagesList/QueueMessage/PopReceipt)''))}}', format('{0}orders/messages', reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageName')), '2023-05-01').primaryEndpoints.queue))))]",
+                                  "runAfter": {}
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Mismatched_receipt": {
+                                    "type": "Terminate",
+                                    "inputs": {
+                                      "runStatus": "Failed",
+                                      "runError": {
+                                        "code": "ReceiptMismatch",
+                                        "message": "Order not acknowledged."
+                                      }
+                                    },
+                                    "runAfter": {}
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "outputs": {}
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders')]",
+              "name": "[guid(resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders'), parameters('senderId'), 'sender')]",
+              "properties": {
+                "principalId": "[parameters('senderId')]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'c6a89b2d-59bc-44d0-9896-0f6e12d7b80a')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders')]",
+              "name": "[guid(resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders'), resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName'))), 'processor')]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName'))), '2019-05-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8a0f0c08-91a1-4084-bc3d-661d67233fed')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/queueServices/queues', parameters('storageName'), 'default', 'orders')]",
+                "[resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', parameters('storageName'), 'default', 'dispatch')]",
+              "name": "[guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', parameters('storageName'), 'default', 'dispatch'), resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName'))), 'writer')]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName'))), '2019-05-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', parameters('storageName'), 'default', 'dispatch')]",
+                "[resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Insights/metricAlerts",
+              "apiVersion": "2018-03-01",
+              "name": "[format('{0}-failed', format('sre-dispatch-{0}', parameters('storageName')))]",
+              "location": "global",
+              "properties": {
+                "description": "Parcel & Pine: a fulfilment run failed. Reconcile accepted IDs with receipts.",
+                "enabled": true,
+                "severity": 2,
+                "scopes": [
+                  "[resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName')))]"
+                ],
+                "evaluationFrequency": "PT1M",
+                "windowSize": "PT5M",
+                "autoMitigate": true,
+                "criteria": {
+                  "odata.type": "Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria",
+                  "allOf": [
+                    {
+                      "name": "FailedRuns",
+                      "criterionType": "StaticThresholdCriterion",
+                      "metricNamespace": "Microsoft.Logic/workflows",
+                      "metricName": "RunsFailed",
+                      "timeAggregation": "Total",
+                      "operator": "GreaterThan",
+                      "threshold": 0
+                    }
+                  ]
+                },
+                "actions": []
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "workflowId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Logic/workflows', format('sre-dispatch-{0}', parameters('storageName')))]"
+            },
+            "alertName": {
+              "type": "string",
+              "value": "[format('{0}-failed', format('sre-dispatch-{0}', parameters('storageName')))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/sites', format('{0}-{1}', parameters('appName'), uniqueString(resourceGroup().id)))]"
+      ]
     }
   ],
   "outputs": {
+    "workflowId": {
+      "type": "string",
+      "value": "[if(parameters('enableFulfilment'), reference(resourceId('Microsoft.Resources/deployments', 'parcel-fulfilment'), '2025-04-01').outputs.workflowId.value, '')]"
+    },
+    "fulfilmentAlert": {
+      "type": "string",
+      "value": "[if(parameters('enableFulfilment'), reference(resourceId('Microsoft.Resources/deployments', 'parcel-fulfilment'), '2025-04-01').outputs.alertName.value, '')]"
+    },
+    "fulfilmentStorage": {
+      "type": "string",
+      "value": "[if(parameters('enableFulfilment'), variables('storageName'), '')]"
+    },
     "webAppId": {
       "type": "string",
       "value": "[resourceId('Microsoft.Web/sites', format('{0}-{1}', parameters('appName'), uniqueString(resourceGroup().id)))]"
