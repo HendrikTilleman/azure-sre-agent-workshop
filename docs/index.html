@@ -93,8 +93,9 @@ button:hover{color:var(--cp-action)}
 header,.strip{border-bottom:1px solid var(--cp-border)}
 header .wrap{min-height:62px;font-size:14px;gap:24px}
 header .wrap>a:not(.brand),.tool,footer a{color:var(--cp-text)}
-.brand{font-size:21px;font-weight:600;letter-spacing:-.5px;color:var(--cp-text)}
-.brand .icon{color:var(--cp-link);width:32px;height:32px}
+.brand{--cp-ink:#102A46;--cp-dot:#F5A30D;--cp-labs:#0674D6;min-width:0}
+html[data-theme="dark"] .brand{--cp-ink:#F6FAFF;--cp-dot:#FFB528;--cp-labs:#62BCFF}
+.brand svg{width:clamp(110px,12vw,164px);max-width:100%;height:auto}
 .product{font-size:18px;border-left:1px solid var(--cp-border-strong);padding-left:20px;font-weight:600}
 .end{margin-left:auto}
 .tool{gap:7px;min-height:36px;font-size:14px}
@@ -146,7 +147,15 @@ li{margin-bottom:9px;padding-left:3px}
 li::marker{color:var(--cp-text-muted)}
 .lead{font-size:18px;line-height:1.55;margin:24px 0}
 .hero{display:flex;align-items:center;gap:22px}
-.badge{width:112px;flex:none;color:var(--cp-link);display:block}
+.detective{
+  --cp-ink:color-mix(in srgb,light-dark(var(--cp-text),var(--cp-surface)),var(--cp-link) 26%);
+  --cp-shell:light-dark(var(--cp-surface),var(--cp-text));
+  width:clamp(112px,10vw,152px);flex:none;display:block
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .detective .lens{transition:transform .25s ease-out}
+  .detective:hover .lens{transform:translate(4px,5px)}
+}
 .hero h1{margin-bottom:12px}
 .meta,.muted,small{color:var(--cp-text-muted);font-size:14px}
 .meta>span+span:before{content:"·";margin-right:10px}
@@ -226,14 +235,13 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
   .strip .wrap{flex-wrap:wrap;gap:6px 16px}
   .strip .tool{font-weight:600;min-height:44px}
   .product{padding-left:14px;font-size:16px}
-  .brand{font-size:18px;gap:6px}
-  .brand .icon{width:26px}
+  .product{white-space:nowrap}
 }
 @media(max-width:640px){
   .wrap{padding-inline:18px}
   .hero{align-items:flex-start;gap:12px}
   .hero h1{font-size:30px}
-  .badge{width:66px}
+  .detective{width:76px}
   h1{font-size:31px}
   h2{font-size:24px}
   .lead{font-size:17px}
@@ -280,7 +288,24 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
 </defs></svg>
 <a class="skip" href="#content">Skip to content</a>
 <header><nav class="wrap row" aria-label="Primary">
-  <a href="#overview" class="brand"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Learn</a>
+  <a href="#overview" class="brand" aria-label="HNDRK.Labs home">
+    <svg viewBox="0 0 710 104" aria-hidden="true" fill-rule="evenodd">
+      <g fill="var(--cp-ink)">
+        <path d="M10 12H29V42H49L36 60H29V92H10ZM63 12H82V92H63V60H43L56 42H63Z"/>
+        <path d="M95 92V12H113L149 60V12H167V92H149L113 44V92Z"/>
+        <path d="M180 12H211C237 12 253 28 253 52S237 92 211 92H180ZM199 29V75H210C225 75 233 67 233 52S225 29 210 29Z"/>
+        <path d="M264 12H299C319 12 331 22 331 39C331 51 325 60 314 64L334 92H311L294 67H283V92H264ZM283 29V51H298C307 51 312 47 312 40S307 29 298 29Z"/>
+        <path d="M344 12H363V45L393 12H417L385 46L418 92H395L372 60L363 70V92H344Z"/>
+      </g>
+      <circle cx="435" cy="82" r="11" fill="var(--cp-dot)"/>
+      <g fill="var(--cp-labs)">
+        <path d="M459 12H472V80H509V92H459Z"/>
+        <path d="M561 34H573V92H561V84Q554 93 541 93C525 93 513 80 513 63S525 33 541 33Q554 33 561 42ZM543 44C533 44 526 52 526 63S533 82 543 82 561 74 561 63 553 44 543 44Z"/>
+        <path d="M587 9H600V42Q607 33 620 33C636 33 648 46 648 63S636 93 620 93Q607 93 599 84V92H587ZM618 44C608 44 600 52 600 63S608 82 618 82 635 74 635 63 628 44 618 44Z"/>
+        <path d="M699 40L693 49Q685 43 676 43C671 43 668 46 668 49C668 53 672 54 681 57C693 60 701 64 701 75C701 86 692 93 678 93Q664 93 653 84L660 75Q669 83 679 83C685 83 689 80 689 76C689 72 684 70 675 68C663 65 656 61 656 50C656 40 665 33 678 33Q690 33 699 40Z"/>
+      </g>
+    </svg>
+  </a>
   <a href="#overview" class="product">Azure SRE Agent</a>
   <a href="#modules" class="wide">Learning path</a>
   <a href="#labs" class="wide">Hands-on labs</a>
@@ -306,17 +331,38 @@ footer .wrap{padding-block:20px;flex-wrap:wrap}
 <footer><div class="wrap row between"><span>Independent Azure SRE Agent training · Community learning path</span>
   <div class="actions"><a href="https://github.com/HendrikTilleman/azure-sre-agent-workshop" target="_blank" rel="noopener">GitHub</a>
   <button id="reset">Reset progress</button></div></div></footer>
-<template id="badge">
-  <svg class="badge" aria-hidden="true" viewBox="0 0 120 140">
-    <path d="M24 87h35l-17 52-13-13-19 6z" fill="var(--cp-action)"/>
-    <path d="M61 87h35l14 45-19-6-13 13z" fill="var(--cp-link)"/>
-    <path d="m60 2 53 29v61l-53 31L7 92V31Z" fill="var(--cp-action)" stroke="var(--cp-surface)" stroke-width="3"/>
-    <path d="m60 8 47 27v54l-47 27-47-27V35Z" fill="var(--cp-link)" stroke="var(--cp-surface)" stroke-width="2"/>
-    <path d="M13 89V35L60 8l47 27Z" fill="var(--cp-sheen)" opacity=".4"/>
-    <path d="M13 89 107 35v54l-47 27z" fill="var(--cp-action)" opacity=".7"/>
-    <path d="M39 77a16 16 0 0 1 0-32 22 22 0 0 1 43 4 14.5 14.5 0 0 1 0 28Z" fill="var(--cp-surface)"/>
-    <path d="M30 62h15l7-13 9 24 8-18 5 7h16" fill="none" stroke="var(--cp-action)" stroke-width="4" stroke-linejoin="round"/>
-    <path d="m60 83 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="var(--cp-warning)"/>
+<template id="detective">
+  <svg class="detective" aria-hidden="true" viewBox="0 0 160 144" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="78" cy="74" r="63" fill="var(--cp-active)"/>
+    <ellipse cx="80" cy="129" rx="69" ry="6" fill="var(--cp-link)" opacity=".13"/>
+    <path d="M20 93C-4 82 2 56 16 48M61 15c17-14 39-7 48 8" fill="none" stroke="var(--cp-link)" stroke-width="2" stroke-dasharray="2 6" opacity=".6"/>
+    <path d="M123 17q1 11 10 12-9 1-10 12-1-11-10-12 9-1 10-12M15 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="var(--cp-warning)"/>
+    <g stroke="var(--cp-ink)" stroke-width="3">
+      <path d="M45 76Q26 121 58 121T75 77Z" fill="var(--cp-link)"/>
+      <path d="M47 79q-8 15-2 25t27 1l-1-23Z" fill="var(--cp-shell)"/>
+      <path d="M35 89q-19 4-13 18t15-2l5-13Z" fill="var(--cp-shell)"/>
+      <g transform="rotate(9 57 57)">
+        <path d="M53 34V18" stroke-width="4"/>
+        <circle cx="53" cy="16" r="6" fill="var(--cp-warning)"/>
+        <rect x="14" y="45" width="86" height="23" rx="8" fill="var(--cp-link)"/>
+        <rect x="22" y="29" width="70" height="54" rx="21" fill="var(--cp-shell)"/>
+        <rect x="34" y="40" width="51" height="32" rx="14" fill="var(--cp-ink)" stroke="none"/>
+        <path d="M51 52v6m20-6v6" stroke="var(--cp-shell)" stroke-width="6"/>
+        <path d="M58 63q3 3 6 0" stroke="var(--cp-link)" fill="none"/>
+      </g>
+      <path d="m88 95 28-10 32 10v28l-31 13-29-12Z" fill="color-mix(in srgb,var(--cp-warning) 55%,var(--cp-shell))"/>
+      <path d="m117 106 31-11v28l-31 13Z" fill="var(--cp-warning)"/>
+      <path d="m88 95 29 11m-20 12 8 3" fill="none"/>
+      <path d="m128 88-30 11v10l7 3v-11l31-10Z" fill="var(--cp-shell)" stroke="none"/>
+      <g class="lens">
+        <path d="m78 103 23-24" stroke-width="10"/>
+        <rect x="67" y="94" width="19" height="17" rx="8" fill="var(--cp-shell)" transform="rotate(-38 76 102)"/>
+        <circle cx="115" cy="66" r="24" fill="var(--cp-link)"/>
+        <circle cx="115" cy="66" r="18" fill="var(--cp-shell)" stroke-width="2"/>
+        <path d="M102 67h6l4-10 6 18 4-9h6" fill="none" stroke="var(--cp-action)" stroke-width="3.5"/>
+      </g>
+    </g>
+    <path d="m139 45 6-6m-2 15 9-2" stroke="var(--cp-link)" stroke-width="3"/>
   </svg>
 </template>
 <script>
@@ -869,7 +915,7 @@ function overview(){
   const remaining=all.find(u=>!complete(u));
   const resume=findUnit(state.last);
   const start=resume&&!complete(resume)?resume:remaining;
-  return `<div class="hero">${$('badge').innerHTML}<div>
+  return `<div class="hero">${$('detective').innerHTML}<div>
     <h1>Azure SRE Agent deep dive</h1>
     <div class="meta"><span>${svg('clock')} ${time(all)}</span><span>Learning path</span><span>${modules.length} modules</span><span>${all.length} units</span></div>
     <div class="tags"><span>Advanced · Level 300</span><span>Site Reliability Engineer</span><span>Azure Monitor</span></div>
