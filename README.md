@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="lite/README.md"><strong>Start Lite</strong></a> &nbsp; · &nbsp;
+  <a href="lite/README.md"><strong>Logic App</strong></a> &nbsp; · &nbsp;
   <a href="lite/webapp/README.md"><strong>Web App deep dive</strong></a> &nbsp; · &nbsp;
   <a href="WORKSHOP.md"><strong>Full workshop</strong></a> &nbsp; · &nbsp;
   <a href="https://sre.azure.com/">Open SRE Agent</a>
@@ -16,13 +16,30 @@
 
 ## Start here
 
-Choose one exercise. The two Lite labs are independent and do not require the full sample, AKS or a Control Center.
+**Joining a class?** Click a **lab name** below. If your instructor already deployed the lab, do not click **Deploy to Azure**. Ask for the subscription, resource group (the container for the lab resources), agent name and who will operate the lab. In a shared class only one operator changes settings or generates test traffic.
+
+**Running your own lab?** Choose one row. The Lite labs are independent and use a browser. The **Deploy to Azure** button opens a form; **Create** starts a billable deployment. Use a dedicated lab subscription, never production.
 
 | Lab | Resources and investigation | Launch |
 |---|---|---|
-| **[Lite: start here](lite/README.md)** | Consumption Logic App and failed-run alert | [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
+| **[Lite: Logic App](lite/README.md)** | Follow one order through a scheduled workflow and find the step that failed. | [![Deploy Logic App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Forders.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2FcreateUiDefinition.json) |
 | **[Lite: Web App deep dive](lite/webapp/README.md)** | The store is healthy, but express checkout returns HTTP 504. Investigate the live app, logs and alert. | [![Deploy Web App to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2Fwebapp.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FHendrikTilleman%2Fazure-sre-agent-workshop%2Fmain%2Flite%2Fwebapp%2FcreateUiDefinition.json) |
 | **[Full workshop](WORKSHOP.md)** | Azure Monitor Lab, custom agents and response plans. Select **Enable SRE Agent stage** in the wizard. | [![Deploy full workshop to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json) |
+
+### Find your way around
+
+Keep the guide open. Open the following destinations in separate tabs using the same work or school account. **A → B** means select **A**, then **B**. Replace anything in `<angle brackets>` with your own value, without the brackets.
+
+| Where | What to do there |
+|---|---|
+| [Azure portal](https://portal.azure.com/) | In the top search bar, enter **Resource groups**, select that service, then your lab group. On **Overview**, use the **Type** column to distinguish the app from its hosting plan, logs and alert rule. |
+| Azure Monitor | In the same portal, search **Monitor**. **Metrics** charts numbers over time, **Logs** shows individual events and **Alerts** shows when a rule actually fired. The **Activity log** on a resource records Azure changes, not individual customer requests. |
+| [Azure SRE Agent](https://sre.azure.com/) | Select your lab agent. **New chat** starts a manual conversation. **Incidents** is where you find investigations started by an alert. |
+| Parcel & Pine (Web App only) | On the Azure **App Service → Overview**, select **Browse**. Click the checkout buttons here, not in Azure Monitor. |
+
+**Find your deployment values:** In your resource group, select **Deployments** (or its link on **Overview**). Open the successful deployment for your lab, then **Outputs**. Choose the parent deployment showing `workflowId` or `webAppId`, not the nested `sre-lite-agent` deployment. Copy the **Value** beside the output name. A resource ID is the full path starting with `/subscriptions/`, not a browser URL. You can also open the resource → **Properties → Resource ID**.
+
+**L200:** follow the numbered steps, confirm a healthy baseline and verify recovery. **L300:** also test automatic incident routing, challenge the agent's diagnosis and audit the approved change. A manual investigation is fine when routing is unavailable; record which path you used.
 
 ### Human-reviewed remediation
 
@@ -37,8 +54,8 @@ Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per
 
 ### Share one group across both Lite labs
 
-1. **First lab:** deploy either workload into a new, dedicated group. Leave **Create a billable Azure SRE Agent** selected unless you already have an agent. Save the subscription, group name and agent link.
-2. **Second lab, now or later:** open the other button and select the same subscription and **existing** group. The wizard deploys only the workload. It skips agent creation, monitoring infrastructure and new role assignments. Check for resource name conflicts before selecting **Create**.
+1. **First lab:** on **Basics**, select the lab subscription, then **Resource group → Create new**. Enter a name such as `rg-sre-workshop` and select **OK**. Choose the workload region. Leave **Create a billable Azure SRE Agent** selected unless you already have one. Decide on [alert routing](#before-generating-alerts) before selecting **Next**.
+2. **Second lab, now or later:** open the other button and select the same subscription and **existing** group. The wizard skips creating another agent and its role assignments. It still creates the new workload's monitoring resources. Check for conflicting names in **Lab settings**.
 3. **Use the first agent:** open the original agent link and ask it to list both workloads. The first wizard's read permissions cover new resources in the group. If you supplied your own agent, verify its scope. Selecting an existing group does not discover or configure an agent.
 
 The Web App deploys a public demo storefront on a billable Linux Basic B1 plan, a dedicated log workspace and an HTTP 5xx alert. No SSH keys or local build are needed. Review costs before choosing **Review + create → Create**. Keep the shared group and agent until both labs are finished.
@@ -51,16 +68,23 @@ With **Create a billable Azure SRE Agent** selected, the same deployment adds a 
 
 **One portal step remains:** open **SRE Agent → Incidents → Triggers & response plans**. Verify **Azure Monitor connected** and create a matching **Review** plan before introducing the fault. Follow the [Web App setup](lite/webapp/README.md#connect-azure-monitor-before-triggering-the-incident) or [Logic App setup](lite/README.md#connect-azure-monitor-before-triggering-the-incident). Existing agents are not modified: connect once and add a plan per alert rule. If subscription access is unavailable, use a manual chat instead.
 
-**Local alternative (existing agent):** From a clone of this repo, run `pwsh -File .\lite\deploy.ps1 -Lab orders` or `pwsh -File .\lite\deploy.ps1 -Lab webapp`. The script deploys directly to the Azure subscription you confirm. Use only one deployment method.
+<details>
+<summary>Alternative for operators: deploy Lite from PowerShell instead of the portal</summary>
+
+Use only one deployment method. Open PowerShell 7 with Git and Azure CLI installed, then run:
+
+```powershell
+git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
+cd azure-sre-agent-workshop
+```
+
+From the repository root, run `.\lite\deploy.ps1 -Lab orders` or `.\lite\deploy.ps1 -Lab webapp`. This path uses an existing agent. Check the subscription and proposed resources before typing `DEPLOY`.
 
 To add the other workload to an existing group, use `.\lite\deploy.ps1 -Lab webapp -ResourceGroup rg-sre-workshop -ReuseResourceGroup` (or `-Lab orders`). Substitute your group name. The launcher checks for conflicting resource names and leaves group permissions unchanged.
 
 **Resource names are prefilled.** Keep the Lite template defaults or edit individual names before deploying. The full workshop uses the official wizard's **Name prefix** (`amlab` by default) rather than individual overrides. Participants select their subscription, region and resource group in Azure. The local launcher suggests a unique group unless you pass `-ResourceGroup`.
 
-<details>
-<summary>Optional PowerShell name overrides</summary>
-
-Run from PowerShell 7. Omitted names keep their defaults. The Web App adds a resource-group-specific suffix to `appName` for DNS uniqueness.
+Optional name overrides: omitted names keep their defaults. The Web App adds a resource-group-specific suffix to `appName` for DNS uniqueness.
 
 ```powershell
 .\lite\deploy.ps1 -Lab orders -ResourceGroup rg-orders-demo -ResourceNames @{workflowName='demo-orders'; alertName='demo-failures'}
@@ -69,7 +93,9 @@ Run from PowerShell 7. Omitted names keep their defaults. The Web App adds a res
 
 </details>
 
-**Full workshop:** check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) before launching. Complete the Cloud Shell configuration after the wizard. The remaining agenda and Control Center instructions apply only to this path.
+## Full workshop only
+
+If you chose Lite, continue in the [Logic App](lite/README.md) or [Web App](lite/webapp/README.md) guide. The rest of this page is for the full Azure Monitor Lab. Instructors should check [prerequisites and portal steps](AZURE.md#deploy-in-the-azure-portal) before launching and complete the Cloud Shell configuration after the wizard.
 
 | Your situation | First step |
 |---|---|
@@ -152,7 +178,7 @@ Check the alert title and severity against the enabled plan. Confirm the Azure M
 
 ## Deploy the lab
 
-**Instructors only.** In PowerShell 7, prepare the workshop files:
+**Instructors only.** If you used the full workshop button, [finish the Cloud Shell steps](AZURE.md#deploy-in-the-azure-portal) instead. For a local deployment, open PowerShell 7 and prepare the workshop files:
 
 ```powershell
 git clone https://github.com/HendrikTilleman/azure-sre-agent-workshop.git
