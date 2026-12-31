@@ -1,5 +1,7 @@
 # Troubleshoot an Azure SRE Agent investigation
 
+> Companion to the [web course](https://hendriktilleman.github.io/azure-sre-agent-workshop/). Start there.
+
 ## When a thread does not open
 
 1. In **Azure portal → Monitor → Alerts**, filter by group and UTC interval. Open the occurrence, not the rule. Confirm the target, title, severity and monitor condition. Do not repeat the disruption.

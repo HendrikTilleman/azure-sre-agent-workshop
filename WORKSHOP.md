@@ -1,5 +1,7 @@
 # Azure SRE Agent | Multi-resource investigation
 
+> Companion to the [web course](https://hendriktilleman.github.io/azure-sre-agent-workshop/#infra). Start there.
+
 **Azure Observability Lab only.** For the storefront and its optional fulfilment scenario, use [Parcel & Pine](lite/webapp/README.md) instead. This workbook uses the full lab's application, virtual machines (VMs) and Azure Kubernetes Service (AKS) cluster.
 
 ### Set up your tabs

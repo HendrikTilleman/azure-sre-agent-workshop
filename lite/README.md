@@ -1,5 +1,7 @@
 # Parcel & Pine | Accepted, but never dispatched
 
+> Companion to the [web course](https://hendriktilleman.github.io/azure-sre-agent-workshop/#dispatch). Start there.
+
 This is an optional extension of the [storefront](webapp/README.md), not a second deployment. Follow the [interactive investigation](https://hendriktilleman.github.io/azure-sre-agent-workshop/#dispatch) for specialist instructions, KQL and the incident exercise.
 
 **Send test order** → App Service standard quote → Storage queue `orders` → Consumption Logic App → private blob `dispatch/<requestId>.json`. HTTP 202 means the queue accepted the synthetic ID. A matching receipt represents simulated dispatch. Nothing is shipped. Normal checkout buttons are quote tests only.

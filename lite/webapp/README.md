@@ -1,5 +1,7 @@
 # Web App deep dive | The store is up. Why can't I check out?
 
+> Companion to the [web course](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access). Start there.
+
 Parcel & Pine sells a fictional notebook. You can load the storefront and place a standard order. Customers choosing express delivery report a timeout. Can SRE Agent explain why a healthy App Service is losing orders?
 
 This lab uses **real HTTP requests** and a **simulated shipping quote** inside the app. The normal checkout buttons store no orders. Only the optional [fulfilment exercise](../README.md) queues synthetic order IDs and records dispatch receipts. No payments or real shipments occur.

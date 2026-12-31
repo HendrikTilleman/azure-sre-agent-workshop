@@ -1,5 +1,7 @@
 # Review one repair in Azure SRE Agent
 
+> Companion to the [web course](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access). Start there.
+
 This page has two visits. **Before the fault**, set up the skill once and return to your lab. **After diagnosis**, return to [the approval card](#at-the-approval-card). A skill is a set of instructions for the agent. It does not grant permission to change Azure.
 
 ## Before the incident
