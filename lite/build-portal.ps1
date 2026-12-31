@@ -12,6 +12,26 @@ foreach ($lab in 'orders','worker') {
         $key = $entry.Key
         if ($key -in 'location','createAgent') { continue }
         $p = $entry.Value
+        if ($key -eq 'sshPublicKey') {
+            $outputs[$key] = "[steps('workload').vmCredentials.sshPublicKey]"
+            [ordered]@{
+                name='vmCredentials'
+                type='Microsoft.Compute.CredentialsCombo'
+                osPlatform='Linux'
+                label=[ordered]@{
+                    authenticationType='Authentication type'
+                    sshPublicKey='SSH public key'
+                }
+                defaultValue=[ordered]@{
+                    authenticationType='sshPublicKey'
+                    generateNewSshKey=$true
+                    sshKeyName='sre-orders-vm-key'
+                }
+                constraints=@{required=$true}
+                options=@{hidePassword=$true}
+            }
+            continue
+        }
         $label = $key -creplace '([A-Z])',' $1'
         $field = [ordered]@{
             name=$key; type='Microsoft.Common.TextBox'
@@ -19,11 +39,7 @@ foreach ($lab in 'orders','worker') {
             defaultValue=[string]$p.defaultValue
             constraints=@{required=$true}
         }
-        if ($key -eq 'sshPublicKey') {
-            $field.label = 'OpenSSH public key (never your private key)'
-            $field.constraints.regex = '^ssh-(rsa|ed25519) [A-Za-z0-9+/]+=*( .*)?$'
-            $field.constraints.validationMessage = 'Paste a single OpenSSH public key.'
-        } elseif ($key -eq 'agentPrefix') {
+        if ($key -eq 'agentPrefix') {
             $field.constraints.regex = '^[a-z][a-z0-9]{2,11}$'
             $field.constraints.validationMessage = 'Use 3-12 lowercase letters or digits, starting with a letter.'
             $field.toolTip = 'A resource-group-specific suffix is added to avoid collisions.'

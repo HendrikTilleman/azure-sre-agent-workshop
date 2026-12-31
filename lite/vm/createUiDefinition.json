@@ -27,14 +27,23 @@
         "label": "Lab settings",
         "elements": [
           {
-            "name": "sshPublicKey",
-            "type": "Microsoft.Common.TextBox",
-            "label": "OpenSSH public key (never your private key)",
-            "defaultValue": "",
+            "name": "vmCredentials",
+            "type": "Microsoft.Compute.CredentialsCombo",
+            "osPlatform": "Linux",
+            "label": {
+              "authenticationType": "Authentication type",
+              "sshPublicKey": "SSH public key"
+            },
+            "defaultValue": {
+              "authenticationType": "sshPublicKey",
+              "generateNewSshKey": true,
+              "sshKeyName": "sre-orders-vm-key"
+            },
             "constraints": {
-              "regex": "^ssh-(rsa|ed25519) [A-Za-z0-9+/]+=*( .*)?$",
-              "validationMessage": "Paste a single OpenSSH public key.",
               "required": true
+            },
+            "options": {
+              "hidePassword": true
             }
           },
           {
@@ -163,7 +172,7 @@
     "outputs": {
       "location": "[location()]",
       "createAgent": "[basics('createAgent')]",
-      "sshPublicKey": "[steps('workload').sshPublicKey]",
+      "sshPublicKey": "[steps('workload').vmCredentials.sshPublicKey]",
       "vmSize": "[steps('workload').vmSize]",
       "vmName": "[steps('workload').vmName]",
       "osDiskName": "[steps('workload').osDiskName]",

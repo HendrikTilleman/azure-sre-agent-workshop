@@ -10,7 +10,11 @@ This is a standalone live exercise. You don't need the Logic App, AKS or the ful
 
 The worker bootstrap is embedded. The VM has a Standard public IP for outbound access and denies inbound connections. The [portal setup](../../README.md#start-here) creates a billable SRE Agent in Sweden Central by default. Clear that option to use an existing agent.
 
-Select your lab subscription and a new group. The default is `Standard_B2ats_v2` (Basv2, 2 vCPUs, 1 GiB RAM). If unavailable, choose another x64 size supported in your region and subscription. Paste your OpenSSH **public** key only. Review costs and select **Review + create → Create**. Open the `agentPortal` deployment output if you created an agent.
+Select your lab subscription and a new group. The default is `Standard_B2ats_v2` (Basv2, 2 vCPUs, 1 GiB RAM). If unavailable, choose another x64 size supported in your region and subscription.
+
+Under **SSH public key source**, choose **Generate new key pair** and keep or change `sre-orders-vm-key`. Alternatively, select a public key stored in Azure or paste your own public key. Never paste a private key.
+
+Review costs and select **Review + create → Create**. For a new key, select **Download private key and create resource** and store the downloaded file securely. The lab uses VM Run Command, so you won't need to connect over SSH. Open the `agentPortal` deployment output if you created an agent.
 
 The VM, OS disk, virtual network, subnet, network security group, inbound rule, public IP, network interface and IP configuration each have an editable default name. Changing the VM name also sets its Linux hostname; the other names are independent.
 
