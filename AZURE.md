@@ -14,7 +14,7 @@ Check the [deployment tools and permissions](README.md#prerequisites) first. Con
 
 Use this path **or** the scripted deployment below, not both. First confirm Network Watcher is available in your chosen region using the [official portal prerequisites](https://github.com/Azure-Samples/azure-monitor-lab/tree/6be48cb3f7e4a49aee65cb08318b02abdc83a7a6#option-1-deploy-to-azure-portal-no-local-setup).
 
-[![Deploy now: full lab in Azure portal](docs/deploy-now.svg)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json)
+[![Deploy full workshop to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2Fmain.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FAzure-Samples%2Fazure-monitor-lab%2F6be48cb3f7e4a49aee65cb08318b02abdc83a7a6%2Finfra%2FcreateUiDefinition.json)
 
 1. Select the isolated subscription, new resource group and region. Enter the requested values. In **Optional stages**, check **Enable SRE Agent stage (incident investigation)**. It defaults to off. Review costs and permissions before selecting **Create**.
 2. When deployment succeeds, open [Cloud Shell](https://shell.azure.com/) in PowerShell. In a fresh directory, run the matching configuration script with the same tenant, subscription, group and prefix as the wizard:
