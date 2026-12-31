@@ -4,12 +4,13 @@
 
 # Azure SRE Agent deep dive
 
-**[Open the interactive course](https://hendriktilleman.github.io/azure-sre-agent-workshop/)** · Level 300 · 11 modules · 68 units · About 5 hours, plus Azure provisioning
+**[Open the interactive course](https://hendriktilleman.github.io/azure-sre-agent-workshop/)** · Level 300 · 15 modules · 92 units · About 7½ hours, plus Azure provisioning
 
 The store is up, but express orders fail. Configure an agent to investigate the alert, challenge its diagnosis with live evidence, and decide whether to approve a repair. Then verify that customers can check out again.
 
 - **[Build your agent](https://hendriktilleman.github.io/azure-sre-agent-workshop/#access)** — deploy the workload and monitoring, then configure identities, telemetry, a specialist subagent, a response plan and a repair skill.
 - **[Use a configured agent](https://hendriktilleman.github.io/azure-sre-agent-workshop/#inspect)** — verify your existing environment before generating traffic. The deployment wizard can create an agent, but it doesn't install the skill or create your response plan.
+- **[Already investigated the checkout incident?](https://hendriktilleman.github.io/azure-sre-agent-workshop/#fleet)** Reuse its evidence in modules 8–11. Compare one investigator with a [three-agent handoff](https://hendriktilleman.github.io/azure-sre-agent-workshop/#handoffs), measure accuracy, elapsed time and consumption, and test a [quality hook](https://hendriktilleman.github.io/azure-sre-agent-workshop/#stop-hook). Then lead a [game day](https://hendriktilleman.github.io/azure-sre-agent-workshop/#game-day) without breaking the app again.
 
 Progress is saved in your browser. To use a local copy, open [docs/index.html](docs/index.html) on GitHub, select **Download raw file**, then open it in your browser. The exercises still require Azure.
 
