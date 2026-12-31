@@ -1306,7 +1306,7 @@ function links(){
   const heads=[...$('content').querySelectorAll('h2')].filter(h=>!h.closest('[hidden]'));
   $('rail').innerHTML=(heads.length?`<h2>In this ${current?'unit':'learning path'}</h2>`+
     heads.map((h,i)=>`<a class="local" href="#${h.id||current.id}">${h.closest('.bottom')?'Continue':h.id==='modules'?'Modules':h.textContent}</a>`).join('')+'<hr>':'')+
-    `<h2>Lab resources</h2>${agent}${portal}<a href="#dry-run">Troubleshoot alerts</a><a href="#cleanup">Clean up resources</a>`;
+    `<h2>Lab resources</h2>${agent}${portal}${external(labRepository,'Azure Observability Lab')}<a href="#dry-run">Troubleshoot alerts</a><a href="#cleanup">Clean up resources</a>`;
   const anchors=[...$('rail').querySelectorAll('.local')];
   anchors.forEach((a,i)=>a.onclick=e=>{e.preventDefault();heads[i].scrollIntoView();});
   window.onscroll=()=>{
