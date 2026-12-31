@@ -78,6 +78,18 @@ Share the UTC readings and group name, not the implementation. Start **Deep inve
 
 Ask the group to predict what a stopped process, a full disk and a failed write would each look like. A Run Command event proves an operation occurred, not what it changed. Platform disk throughput is not guest free space.
 
+### Has this happened before?
+
+This optional exercise uses a fictional ServiceNow incident linked to a CMDB configuration item. It needs no ServiceNow connection. **Before uploading**, save the agent's first hypothesis and the next check it requested. Do not invoke the repair skill yet.
+
+1. Download [INC0042719.md](knowledge/INC0042719.md) using **Download raw file**. Upload just this file, not the workbook or skill.
+2. On the lab agent, go to **Build + setup → Context → Knowledge sources → Add file**. Upload the Markdown file and wait for **Indexed**. In a shared class the instructor does this once, after every team has saved its first answer. See [Microsoft's upload guide](https://learn.microsoft.com/azure/sre-agent/tutorial-upload-knowledge-document).
+3. Start a **new chat** on the same agent. Repeat the original investigation prompt with the same two UTC readings. Do not paste the ticket, its number or the earlier answer. Then ask:
+
+> Search indexed knowledge for a previous incident where the order worker stayed active but receipts stopped. Cite the source file, incident number, configuration item and related change. What did the team learn? Which check would you prioritize now, and what finding would rule out that old fix? Separate historical facts from current evidence. Do not make changes.
+
+**Compare the answers.** Did history change the next check? Verify the cited change against the file. A correct guess about permissions is not proof of retrieval. If no source is found, confirm indexing on the right agent and search by filename. Record whether that hint was needed. Continue with the live investigation even if retrieval fails.
+
 ## 3. Investigate inside the VM
 
 ```powershell
@@ -87,6 +99,8 @@ Invoke-WorkshopVM evidence
 Give the agent the lab output. It includes the service identity and restart count, available disk space, directory modes and change times, recent journal messages and counters.
 
 > Reconcile these guest observations with the Azure timeline. Which operation fails, under which identity, and why can the service remain active? Calculate the backlog and estimate how quickly it can drain with one arrival and four completions per ten seconds. Propose a narrow reversible fix. Explain why restarting or resizing the VM might fail. Do not execute.
+
+If you used incident history, ask for a three-column comparison: **Previous incident | Current guest evidence | Match, conflict or unknown**. Do not proceed to repair on the strength of an old ticket. If the current evidence conflicts or is incomplete, investigate further.
 
 <details>
 <summary><strong>Facilitator diagnosis</strong></summary>
@@ -128,7 +142,11 @@ Share these results with the agent. Repeat status checks if the queue is still d
 
 > Compare these readings to the incident. Did mode return to 0750? Did completions increase with no backlog across two successive samples? Check for new write errors after the repair and report what remains unverified. Do not run any more commands.
 
+**Close the loop:** Ask the agent to draft a new incident note in chat. Link the previous incident, distinguish what it suggested from what today's evidence proved, and propose one preventive check. Review the draft without overwriting the historical record.
+
 ## 5. Clean up
+
+After all teams finish, remove the fictional incident from the lab agent's Knowledge sources if you want to repeat the exercise without that context. For a clean comparison, use an agent without earlier workshop memories or an indexed copy of this repository.
 
 **Keeping the Logic App or adding it later?** Keep the group, shared agent, monitoring resources and permissions. Remove only the lab VM and its dedicated disk, NIC, public IP, security group and virtual network after verifying their ownership. Deallocating the VM alone leaves disk, networking and agent costs.
 

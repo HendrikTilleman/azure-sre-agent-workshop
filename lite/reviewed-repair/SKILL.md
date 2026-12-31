@@ -37,6 +37,11 @@ previous definition; never inject the fault yourself.
 
 ### Linux order worker
 
+If the operator supplies a historical incident or asks for a knowledge lookup,
+cite its source and distinguish the previous fix from the current diagnosis.
+Never use a ticket as the current target ID, evidence of present state or
+approval. If the match is uncertain, stop at the comparison and request evidence.
+
 For `Microsoft.Compute/virtualMachines`, require operator confirmation that this
 is the workshop VM with the supplied helper. Require fresh guest evidence of an
 active worker, growing backlog, receipt write failures and `sreworker` ownership

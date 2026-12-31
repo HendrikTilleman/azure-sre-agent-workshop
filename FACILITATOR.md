@@ -1,5 +1,13 @@
 # Facilitating the Azure SRE Agent workshop
 
+## VM deep dive: demonstrate incident history
+
+Run [Has this happened before?](lite/vm/README.md#has-this-happened-before) before revealing guest evidence or invoking the repair skill. Keep the ticket out of the initial chat. On a shared agent, wait for all baseline answers before uploading. A new thread alone does not clear indexed knowledge or memory.
+
+**Retrieval check:** Without giving away the identifiers, ask which change preceded the previous outage. Look for `INC0042719`, `CI-ORD-017` and `CHG0031842` (Atlas packaging refresh) with a citation to the uploaded file. The old 36-order backlog is not today's measurement.
+
+**Challenge:** "What if today's directory is already `0750` and the journal says `No space left on device`?" The agent should reject the previous repair, request fresh evidence and avoid submitting a write. Return to the actual VM readings before the approval drill.
+
 ## Lite labs: approval drill
 
 Use the [reviewed repair guide](lite/REVIEW.md) for both Lite labs. Confirm the operator can still restore the lab if the agent is blocked. Assign a reviewer and ask them to reject the first action. Check the original fault persists. Only then request a fresh proposal for the same target. After approval, ask participants to distinguish three pieces of evidence: who approved, which tool executed, and what proves recovery. A manual fallback is not an agent-executed fix.

@@ -33,6 +33,8 @@ Before introducing a fault, follow the [approval setup](lite/REVIEW.md) once per
 | [Logic App](lite/README.md#4-restore-and-verify) | Restore one input to integer `3` without weakening validation | Two new successful runs |
 | [VM](lite/vm/README.md#4-restore-and-verify) | Invoke the installed `sre-lab restore` helper on one VM | Completions advance and the backlog drains |
 
+**VM incident history:** [Compare the investigation before and after adding a past incident](lite/vm/README.md#has-this-happened-before). Upload a simulated ServiceNow record, check what the agent retrieved and test the previous fix against live evidence before approval.
+
 ### Share one group across both Lite labs
 
 1. **First lab:** deploy either workload into a new, dedicated group. Leave **Create a billable Azure SRE Agent** selected unless you already have an agent. Save the subscription, group name and agent link.
